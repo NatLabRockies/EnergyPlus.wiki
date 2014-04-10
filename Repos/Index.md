@@ -1,5 +1,3 @@
-> [Wiki](Home)
-
 # Repositories
 
 EnergyPlus is contained on a set of Github repositories, each of which has a specific goal/scope.
@@ -8,7 +6,7 @@ EnergyPlus is contained on a set of Github repositories, each of which has a spe
 
 This is the core development repository. The contents of this repository is limited to text-based files (source code and scripts). The repo includes CMake commands to compile  the EnergyPlus executable, with added libraries and other binaries as the source code is added. The repo should also include the code used for doing tests on a single build (code unit tests, reverse design-day tests).
 
-## [[EnergyPlusDevSupport|http://www.github.com/NREL/EnergyPlusDevSupport]]
+## [[EnergyPlusDevSupport|http://www.github.com/NREL/EnergyPlusTest]]
 
 This is the development support repository. This contains things that developers will typically need, but would unnecessarily muddy up the source code repository. Things found here include:
 

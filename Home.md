@@ -1,15 +1,13 @@
-> **Wiki**
-
 # EnergyPlus
 
 ## Main Development Topics
 
 - [[Repository Structure|/Repos/Index.md]]
-	- EnergyPlusTeam
-	- EnergyPlusDevSupport (EnergyPlusTest)
-	- EnergyPlusBuildSupport
-	- EnergyPlusArchive
-	- EnergyPlusRelease
+	- [[EnergyPlusTeam|http://www.github.com/NREL/EnergyPlusTeam]]
+	- [[EnergyPlusDevSupport|http://www.github.com/NREL/EnergyPlusTest]]
+	- [[EnergyPlusBuildSupport|http://www.github.com/NREL/EnergyPlusBuildSupport]]
+	- [[EnergyPlusArchive|http://www.github.com/NREL/EnergyPlusArchive]]
+	- [[EnergyPlusRelease|http://www.github.com/NREL/EnergyPlusRelease]]
 - Developer Information
 	- Development Environment
 	- Compilers
