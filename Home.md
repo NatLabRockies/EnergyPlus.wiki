@@ -2,7 +2,7 @@
 
 ## Main Development Topics
 
-- [[Repository Structure|http://www.github.com/EnergyPlusTeam/wiki/Repos/Index.md]]
+- [[Repository Structure|Repos/Index]]
 	- [[EnergyPlusTeam|http://www.github.com/NREL/EnergyPlusTeam]]
 	- [[EnergyPlusDevSupport|http://www.github.com/NREL/EnergyPlusTest]]
 	- [[EnergyPlusBuildSupport|http://www.github.com/NREL/EnergyPlusBuildSupport]]
