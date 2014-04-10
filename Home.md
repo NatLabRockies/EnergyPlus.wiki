@@ -8,11 +8,9 @@
 	- [[EnergyPlusBuildSupport|http://www.github.com/NREL/EnergyPlusBuildSupport]]
 	- [[EnergyPlusArchive|http://www.github.com/NREL/EnergyPlusArchive]]
 	- [[EnergyPlusRelease|http://www.github.com/NREL/EnergyPlusRelease]]
-- Developer Information
-	- Development Environment
-	- Compilers
-	- Testing
+- [[Developer Information|Dev Index]]
 - Performance
-- Meeting Information
-	- [[20140402 SanFrancisco Autodesk|Meeting 20140402]]
+- Meetings
+	- [[20140402 SanFrancisco|Meeting 20140402]]
+	- 201406XX Seattle
 	
