@@ -2,6 +2,10 @@
 
 Here lies information to help developers get their systems up and running quickly.
 
+## Working with Git
+
+Could put lots of information in here, but more likely just links.  Provide a basic workflow for Windows (what client?), including branches and pull requests.  Maybe a couple what-ifs (i.e., "I made changes in my local develop branch, what now?" -- stash)
+
 ## Build Dependencies
 
 CMake (get it from ...here...)
