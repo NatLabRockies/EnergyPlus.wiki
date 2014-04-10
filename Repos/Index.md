@@ -1,3 +1,5 @@
+> [Wiki](Home)
+
 # Repositories
 
 EnergyPlus is contained on a set of Github repositories, each of which has a specific goal/scope.
