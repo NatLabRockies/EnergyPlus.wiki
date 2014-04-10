@@ -9,7 +9,7 @@
 	- [[EnergyPlusArchive|http://www.github.com/NREL/EnergyPlusArchive]]
 	- [[EnergyPlusRelease|http://www.github.com/NREL/EnergyPlusRelease]]
 - [[Developer Information|Dev Index]]
-- Performance
+- [[Performance|Performance Index]]
 
 ## Meeting Notes and Other Info
 - [[20140402 SanFrancisco|Meeting 20140402]]
