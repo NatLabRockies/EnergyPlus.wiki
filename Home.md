@@ -2,7 +2,7 @@
 
 ## Main Development Topics
 
-- [[Repository Structure|/Repos/Index.md]]
+- [Repository Structure][Repos/Index.md]
 	- EnergyPlusTeam
 	- EnergyPlusDevSupport (EnergyPlusTest)
 	- EnergyPlusBuildSupport
