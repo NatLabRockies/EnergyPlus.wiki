@@ -1,5 +1,6 @@
 # Prepare For Test Deployment
 
+ - correct use of multiple compilers for non-VisualStudio
  - Refactor configuration into input yaml file
  - Pass location of yaml file (repository / local) to ci.rb
  - Create script (update_ci.rb) for grabbing ci.rb and current configuration from github so that the process it automatically and continuously updating.
