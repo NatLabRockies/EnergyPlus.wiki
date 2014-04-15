@@ -2,7 +2,7 @@
 
  - ~~correct use of multiple compilers for non-VisualStudio~~
  - ~~Refactor configuration into input yaml file~~
- - Pass location of yaml file (repository / local) to ci.rb
+ - ~~Pass location of yaml file (repository / local) to ci.rb~~
  - Create script (update_ci.rb) for grabbing ci.rb and current configuration from github so that the process it automatically and continuously updating.
  - Add timeout settings for ruby calls to external processes
  - Ensure that ctest timeout is set to something reasonable
