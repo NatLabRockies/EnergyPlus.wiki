@@ -4,13 +4,13 @@
  - ~~Refactor configuration into input yaml file~~
  - ~~Pass location of yaml file (repository / local) to ci.rb~~
  - Create script (update_ci.rb) for grabbing ci.rb and current configuration from github so that the process it automatically and continuously updating.
- - Add timeout settings for ruby calls to external processes
- - Ensure that ctest timeout is set to something reasonable
+ - ~~Add timeout settings for ruby calls to external processes~~
+ - ~~Ensure that ctest timeout is set to something reasonable~~
  - Add code comments
  - Add config options
   - enable / disable clean up of build folders
   - logging verbosity
-  - enable / disable posting to github
+  - ~~enable / disable posting to github~~
   - set build type per compiler
  - autofind cmake on windows, assume running from git bash on windows
 
