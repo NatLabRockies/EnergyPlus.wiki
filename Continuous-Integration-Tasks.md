@@ -12,7 +12,7 @@
   - logging verbosity
   - ~~enable / disable posting to github~~
   - set build type per compiler
- - autofind cmake on windows, assume running from git bash on windows
+ - ~~autofind cmake on windows, assume running from git bash on windows~~
 
 # Perform test deployment
 
