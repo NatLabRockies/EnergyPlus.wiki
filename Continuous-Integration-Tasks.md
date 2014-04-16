@@ -16,7 +16,7 @@
 
 # Perform test deployment
 
- - Get new github repo created: NREL/energyplus-build-results (or use a personal one, lefticus/energyplus-build-results, if necessary for now)
+ - ~~Get new github repo created: NREL/energyplus-build-results (or use a personal one, lefticus/energyplus-build-results, if necessary for now)~~ Using personal for now http://github.com/lefticus/energyplus_build_results
  - Set up windows / mac / linux systems running the update_ci.rb
  - Verify they are running
  - Enable posting to github
