@@ -10,6 +10,7 @@
 	- [[EnergyPlusRelease|http://www.github.com/NREL/EnergyPlusRelease]]
 - [[Developer Information|Dev Index]]
 - [[Performance|Performance Index]]
+- [[String Migration|Migrating to std::string]]
 - [[Packaging|Packaging Index]]
 
 ## Meeting Notes and Other Info
