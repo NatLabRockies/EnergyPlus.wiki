@@ -4,6 +4,7 @@
 
 - [[Repository Structure|Repos Index]]
 	- [[EnergyPlusTeam|http://www.github.com/NREL/EnergyPlusTeam]]
+		- [[File Organization and Naming|TeamOrgNaming]]
 	- [[EnergyPlusDevSupport|http://www.github.com/NREL/EnergyPlusTest]]
 	- [[EnergyPlusBuildSupport|http://www.github.com/NREL/EnergyPlusBuildSupport]]
 	- [[EnergyPlusArchive|http://www.github.com/NREL/EnergyPlusArchive]]
