@@ -1,3 +1,8 @@
+ * [Part 0: Automated Analysis](Coding Standards Part 0 Automated Analysis)
+ * [Part 1: Style](Coding Standards Part 1 Style)
+ * [Part 2: Performance and Safety](Coding Standards Part 2 Performance and Safety)
+ * [Part 3: References and Further Reading](Coding Standards Part 3 References and Further Reading)
+
 # References and Further Reading
 
 
