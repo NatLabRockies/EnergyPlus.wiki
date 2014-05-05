@@ -1,3 +1,8 @@
+ * [Part 0: Automated Analysis](CodingStandardsPart0AutomatedAnalysis)
+ * [Part 1: Style](CodingStandardsPart1Style)
+ * [Part 2: Performance and Safety](CodingStandardsPart2PerformanceAndSafety)
+ * [Part 3: References and Further Reading](CodingStandardsPart3ReferencesAndFurtherReading)
+
 # C++ Coding Standards Part 2: Performance and Safety
 
 ## Limit Variable Scope
