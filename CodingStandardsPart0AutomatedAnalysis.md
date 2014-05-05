@@ -1,3 +1,8 @@
+ * [Part 0: Automated Analysis](CodingStandardsPart0AutomatedAnalysis)
+ * [Part 1: Style](CodingStandardsPart1Style)
+ * [Part 2: Performance and Safety](CodingStandardsPart2PerformanceAndSafety)
+ * [Part 3: References and Further Reading](CodingStandardsPart3ReferencesAndFurtherReading)
+
 # C++ Coding Standards Part 0: Automated Code Analysis
 
 Automated analysis is the main advantage to working with a modern statically typed compiled language like C++. Code analysis tools can inform us when we have implemented an operator overload with a non-canonical form, when we should have made a method const, or when the scope of a variable can be reduced.
