@@ -8,6 +8,8 @@ This will be translated to our wiki pages.
 
 For access to this, please contact geof at: gsawaya at eplus-accel dot gov
 
+Here are some of the possible pages that will be generated:
+
 - Compilation speed
 - Profiling
 - Steps taken to improve performance that succeeded
