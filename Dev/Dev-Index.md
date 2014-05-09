@@ -35,7 +35,9 @@ General Compiler Option Notes:
 ### Windows
 
 * MinGW GCC 4.8.x or later: 64-bit package from [MinGW-w64](http://sourceforge.net/projects/mingw-w64/files/Toolchains%20targetting%20Win64/Personal%20Builds/mingw-builds/) is suggested
+  * MinGW GCC 4.9.0 appears to be working well in preliminary tests but should be considered experimental for now: GCC X.X.0 releases are not always production stable.
 * Intel C++ 14.0.3 or later
+  * 14.0.2 could build the EnergyPlus debug build but the release build failed with ICEs on a few files.
 * Visual C++ 2013: Bugs cause some limits with ObjexxFCL functionality and may require some work-arounds
 
 ## Testing Information
