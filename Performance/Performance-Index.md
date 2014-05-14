@@ -1,5 +1,7 @@
 # Performance
 
+(note: see https://eplus-accel.lbl.gov/reports/ for some performance profiles -- login 'red_fish', 'swim77Deep')
+
 Here we can talk about performance.  
 
 Software performance (and I think we're mostly talking about execution time) is a daunting issue, and encompasses many considerations, such as:
