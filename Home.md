@@ -13,6 +13,7 @@
 - [[Performance|Performance Index]]
 - [[String Migration|Migrating to stdstring]]
 - [[Packaging|Packaging Index]]
+- [[Git/GitHub Information|Git Page]]
 
 ## Meeting Notes and Other Info
 - [[20140402 SanFrancisco|Meeting 20140402]]
