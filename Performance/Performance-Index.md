@@ -1,6 +1,11 @@
 # Performance
+* [Introduction](#intro)
+* [Models](perf models)
+* [Current Performance](current perf)
+* [Improvements](perf improvements)
+* [Failed Attempts](perf failed)
 
-(note: see https://eplus-accel.lbl.gov/reports/ for some performance profiles -- login 'red_fish', 'swim77Deep')
+<a name=intro></a>## Introduction
 
 Here we can talk about performance.  
 
