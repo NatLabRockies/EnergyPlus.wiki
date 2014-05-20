@@ -17,6 +17,9 @@ There are many alternatives for working with Git and remotes such as GitHub.  So
 
 ## Misc notes to be sorted out nicely later
 
+*** GitWiki
+Working with 'Git flavored Markdown': [Article](https://help.github.com/articles/github-flavored-markdown)
+
 ### TortoiseGit
 
 #### Storing username/password
