@@ -29,3 +29,5 @@ Additional things that are nice to know:
 
 ## References & Further Reading
 * [Netlib's Directory of Freely Available Software for Linear Algebra](http://www.netlib.org/utk/people/JackDongarra/la-sw.html)
+* A study of matrix solvers (a little old, but maybe illustrative?)
+(http://link.springer.com/chapter/10.1007%2F3-540-44839-X_86)
