@@ -32,6 +32,8 @@ Additional things that are nice to know:
 * **License:** modified BSD (no advertising clause)
 * **Cost:** free
 * **Performance:** Not sure how it compares, but the routines are hardware tuned (from tuned binaries to an install time tuning feature)
+* **Sparse/Dense:** Dense
+* **Direct/Iterative:** Direct
 * **Size:** 4.7 MB (tarball)
 * **Maturity:** Since 1997?  Based on venerable BLAS ('79) and LAPACK ('92)
 
