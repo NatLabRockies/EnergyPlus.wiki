@@ -2,16 +2,23 @@ This page is dedicated to help developers reach a consensus on external librarie
 
 Currently, we are considering the use of a linear algebra solving library (for use in the CalcScriptF routine of HeatBalanceIntRadExchange).  We've obtained performance improvements in this area using an LU decomposition solver for linear systems (using the Atlas implementation of LAPACK).
 
+There are a number of other areas where linear algebra solving libraries might be useful elsewhere in the code. Examples include:
+* Any areas of multi-dimensional heat transfer
+* Any solver (e.g., plant solver?) where multiple conservation equations are solved simultaneously
+
 For each entry on the page, we should at least include the following:
 
 * General description -- what is the main purpose of the library
 * Portability / What platforms are supported and to what degree (does it require Unix emulation for Windows?)
+* Source code language(s)
 * License
 * Cost
 
 Additional things that are nice to know:
 
 * Performance (relative to other packages?)
+* Direct/Iterative
+* Sparse/Dense Matrices?
 * Size
 * Maturity
 * Support
