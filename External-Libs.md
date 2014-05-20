@@ -26,3 +26,6 @@ Additional things that are nice to know:
 * **Performance:** Not sure how it compares, but the routines are hardware tuned (from tuned binaries to an install time tuning feature)
 * **Size:** 4.7 MB (tarball)
 * **Maturity:** Since 1997?  Based on venerable BLAS ('79) and LAPACK ('92)
+
+## References & Further Reading
+* [Netlib's Directory of Freely Available Software for Linear Algebra](http://www.netlib.org/utk/people/JackDongarra/la-sw.html)
