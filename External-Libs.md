@@ -38,6 +38,8 @@ Additional things that are nice to know:
 * **Maturity:** Since 1997?  Based on venerable BLAS ('79) and LAPACK ('92)
 * **Support:** Active SourceForge (4/14) with issue tracker, errata
 
+## Lis
+
 ## References & Further Reading
 * [Netlib's Directory of Freely Available Software for Linear Algebra](http://www.netlib.org/utk/people/JackDongarra/la-sw.html)
 * A study of matrix solvers (a little old, but maybe illustrative?)
