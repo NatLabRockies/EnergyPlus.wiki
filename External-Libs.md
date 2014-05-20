@@ -1,0 +1,28 @@
+This page is dedicated to help developers reach a consensus on external libraries that may be used for some specialized function in EnergyPlus.
+
+Currently, we are considering the use of a linear algebra solving library (for use in the CalcScriptF routine of HeatBalanceIntRadExchange).  We've obtained performance improvements in this area using an LU decomposition solver for linear systems (using the Atlas implementation of LAPACK).
+
+For each entry on the page, we should at least include the following:
+
+* General description -- what is the main purpose of the library
+* Portability / What platforms are supported and to what degree (does it require Unix emulation for Windows?)
+* License
+* Cost
+
+Additional things that are nice to know:
+
+* Performance (relative to other packages?)
+* Size
+* Maturity
+* Support
+
+***
+
+## Atlas
+* **Description:** From their FAQ: > ATLAS stands for Automatically Tuned Linear Algebra Software. ATLAS is both a research project and a software package. This FAQ describes the software package. ATLAS's purpose is to provide portably optimal linear algebra software. The current version provides a complete BLAS API (for both C and Fortran77), and a very small subset of the LAPACK API. For all supported operations, ATLAS achieves performance on par with machine-specific tuned libraries.
+* **Supported platforms:** Linux / Mac / Windows (with Cygwin, apparently)
+* **License:** modified BSD (no advertising clause)
+* **Cost:** free
+* **Performance:** Not sure how it compares, but the routines are hardware tuned (from tuned binaries to an install time tuning feature)
+* **Size:** 4.7 MB (tarball)
+* **Maturity:** Since 1997?  Based on venerable BLAS ('79) and LAPACK ('92)
