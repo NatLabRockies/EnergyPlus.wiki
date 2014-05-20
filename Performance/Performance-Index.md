@@ -1,5 +1,8 @@
 # Performance
 
+* hi there
+* * indented 2nd level?
+
 (note: see https://eplus-accel.lbl.gov/reports/ for some performance profiles -- login 'red_fish', 'swim77Deep')
 
 Here we can talk about performance.  
@@ -8,7 +11,7 @@ Software performance (and I think we're mostly talking about execution time) is 
 
 * The General Definition.
 
-** Who cares about E+ performance?  (and a bridge to that question: why do we care [about performance]?)
+* Who cares about E+ performance?  (and a bridge to that question: why do we care [about performance]?)
 
 *** What are the performance frontiers that building energy modeling practitioners are encountering?  
 
