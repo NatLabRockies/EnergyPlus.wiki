@@ -5,7 +5,7 @@
 * [Improvements](perf improvements)
 * [Failed Attempts](perf failed)
 
-<a name=intro></a>## Introduction
+## Introduction <a name=intro></a>
 
 Here we can talk about performance.  
 
