@@ -11,6 +11,8 @@ This section describes the performance of the model [prj10](https://github.com/N
 
 ### [Geof's optimizations -- applied to initial c++ release](https://github.com/NREL/EnergyPlusDevSupport/tree/master/Performance/checkpoints/cpp_init_geofOpt)
 
+[Code](https://github.com/NREL/EnergyPlusDevSupport/tree/geof_speedup/Energy-Plus-Cpp)
+
 This version is where the following optimizations are applied to the initial C++ release:
 
 * a rewrite of _WriteSurfaceShadowing_, using techniques of loop combining and eliminating redundant checks
@@ -18,7 +20,7 @@ This version is where the following optimizations are applied to the initial C++
 * parallelization of CalcScriptF (including calls to CalcScriptF)
 * some data structure optimization (for cache performance improvement) -- extracting certain data items from existing (large) structures to form smaller structures, and promoting others to their own arrays (i.e. AOS, or array of structures, to SOA, or structure of arrays)
 
-![gprof dot call graph](https://github.com/NREL/EnergyPlusDevSupport/blob/master/Performance/checkpoints/cpp_init_geofOpt/graph.svg)
+[gprof dot call graph](https://github.com/NREL/EnergyPlusDevSupport/blob/master/Performance/checkpoints/cpp_init_geofOpt/graph.svg)
 
 Here's the gprof data:
 
@@ -61,9 +63,12 @@ This gave a 1.57x improvement over the initial C++ code.
 
 
 ### [C++ Strings](https://github.com/NREL/EnergyPlusDevSupport/tree/master/Performance/checkpoints/cpp_strings)
+
+[Code](https://github.com/NREL/EnergyPlusTeam/commit/201000c2297c8deafed16872dfe4e0eda05086c9)
+
 This milestone is where _std::string_ was introduced to replace the fixed length string objects.
 
-![gprof dot call graph](https://github.com/NREL/EnergyPlusDevSupport/blob/master/Performance/checkpoints/cpp_strings/graph.pdf)
+[gprof dot call graph](https://github.com/NREL/EnergyPlusDevSupport/blob/master/Performance/checkpoints/cpp_strings/graph.pdf)
 
 Top of the gprof output file:
 
@@ -105,9 +110,11 @@ The improvement over the initial C++ version is **2.13x**!
 
 ### [Initial C++ translation](https://github.com/NREL/EnergyPlusDevSupport/tree/master/Performance/checkpoints/cpp_base)
 
+[Code](https://github.com/NREL/EnergyPlusTeam/commit/e635eded3dfbbc1c7b5e5d2b78022ce13b855931)
+
 This is the first code from the C++ translation.
 
-![gprof dot call graph](https://github.com/NREL/EnergyPlusDevSupport/blob/master/Performance/checkpoints/cpp_base/graph.pdf)
+[gprof dot call graph](https://github.com/NREL/EnergyPlusDevSupport/blob/master/Performance/checkpoints/cpp_base/graph.pdf)
 
 Top of the gprof output file:
 
@@ -145,7 +152,7 @@ You can also see that the execution time is over double that of the baseline.
 
 ### [Fortran 8.0](https://github.com/NREL/EnergyPlusDevSupport/tree/master/Performance/checkpoints/Fortran_8.0)
 This run serves as a performance baseline.  
-![gprof dot call graph](https://github.com/NREL/EnergyPlusDevSupport/blob/master/Performance/checkpoints/Fortran_8.0/graph.pdf)
+[gprof dot call graph](https://github.com/NREL/EnergyPlusDevSupport/blob/master/Performance/checkpoints/Fortran_8.0/graph.pdf)
 
 Here are the top lines from the **gprof** flat profile:
 
