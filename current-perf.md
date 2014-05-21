@@ -178,6 +178,6 @@ Each sample counts as 0.01 seconds.
   0.76   5008.89    40.48 3660161018     0.00     0.00  __solarshading_MOD_determinepolygonoverlap
 ```
 
-You can see from the profile that the top processor cycle consumers are _WriteSurfaceShadowing_, _CalcInteriorRadiantExchange_ (and its descendant in the call graph, _CalcMatrixInverse_, which is used in the routine _CalcScriptF_.
+You can see from the profile that the top processor cycle consumers are _WriteSurfaceShadowing_, _CalcInteriorRadiantExchange_ (and its descendant in the call graph, _CalcMatrixInverse_, which is used in the routine _CalcScriptF_).
 
 * **Execution time:**  2:01:54 real,7252.78 user, 30.16 sys
