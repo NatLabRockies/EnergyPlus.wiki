@@ -141,7 +141,7 @@ With the profile data, you can see that it is very similar to the baseline (Fort
 
 You can also see that the execution time is over double that of the baseline.
 
-# **Execution time:** 4:35:45 real,16486.17 user, 10.09 sys
+* **Execution time:** 4:35:45 real,16486.17 user, 10.09 sys
 
 ### [Fortran 8.0](https://github.com/NREL/EnergyPlusDevSupport/tree/master/Performance/checkpoints/Fortran_8.0)
 This run serves as a performance baseline.  
