@@ -31,7 +31,7 @@ Software performance (and I think we're mostly talking about execution time) is 
 
   * C++ gives us code with a more transparent path to the **metal**, i.e. the machine level instructions
 
-  * There are hiccups -- performance has suffered
+  * There are hiccups -- performance has suffered. *Edit: EnergyPlus C++ is in its post-conversion performance tuning phase. Performance is advancing rapidly and should reach Fortran parity for tuned cases by June 2014.*
 
     * The bright side: we have our work laid out for us -- we have many models for which we know the execution time differentials **and** for which we can generate profiling data 
 
@@ -53,9 +53,9 @@ What do we know now?  We have a few issues on hand:
 
 * C++ translation issues
 
-  * Fixed length string representation used in E+ along with the operations upon these were a performance problem before the translation to C++.  The replacement of the emulation of Fortran FLSs with C++ standard strings is still being evaluated, but **appears** to have had a major impact to _len_trim_ bottlenecks and the like.  We do need to analyze the effects of this change overall
+  * Fixed length string representation used in E+ along with the operations upon these were a performance problem before the translation to C++.  The replacement of the emulation of Fortran FLSs with C++ standard strings is still being evaluated, but **appears** to have had a major impact to _len_trim_ bottlenecks and the like.  We do need to analyze the effects of this change overall. *Edit: The C++ has been migrated to std::string and many slow string operations and unnecessary string creations have been addressed. Additional string usage tuning is possible but much of the string-related slowness has been fixed.*
 
-  * There are (predicted) issues with Fortran emulated arrays, mostly with slicing and other __pass by value__ semantics
+  * There are (predicted) issues with Fortran emulated arrays, mostly with slicing and other __pass by value__ semantics. *Edit: Array slicing and passing tricks are done with lightweight proxy arrays so to clarify they are pass by value but no array data copying occurs, although there is still a bit of overhead for the proxy creation at the time of call so strength reduction to array pass by reference is a good tuning step for high call count functions.*
 
   * (more to come on this issue)
 
