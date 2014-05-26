@@ -39,6 +39,7 @@ General Compiler Option Notes:
 * Intel C++ 14.0.3 or later
   * 14.0.2 could build the EnergyPlus debug build but the release build failed with ICEs on a few files.
 * Visual C++ 2013: Bugs cause some limits with ObjexxFCL functionality and may require some work-arounds
+  * Update 2 (mid-May 2014 release) fixes some bugs and allows us to remove some ugly/slow work-arounds: **Please install Update 2**
 
 ## Testing Information
 
