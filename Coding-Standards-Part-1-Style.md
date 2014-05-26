@@ -20,17 +20,21 @@ are common examples. snake_case has the advantage that it can also work with spe
 
  * Types start with capitals: `MyClass`
  * functions and variables start with lower case: `myMethod`
+   * *Do we want to specify a preference for my_method over myMethod? The former is probably more common now. Qt and some libs use the latter. An exclusion when the case is vital to the meaning should be allowed.*
  * constants are all capital: `const int PI=3.14159265358979323;`
+   * *That is more common for macros. Could be informative to readers on the other hand sometimes the constness is an implementation detail that shouldn't leak into the point of use. Also, it emphasizes the constants visually when they may be relatively unimportant:* `foo( arg, ROUTINENAME )` *is not lovely.*
 
 *Note that the C++ standard does not follow any of these guidelines. Everything in the standard is lowercase only.*
 
 ### Distinguish Private Object Data
 
 Name private data with a `m_` prefix to distinguish it from public data.
+* *Name decorating by storage type is needed to distinguish the data from its accessors but putting the decoration at the front of the name obscures readability. Suggest `x` for public data, `x_` for private data, `x()` for accessors for readability.*
 
 ### Distinguish Function Parameters
 
 Name function parameters with an `t_` prefix.
+* *Suggest we reconsider this. Overemphasizes source of variable and sort of anti-OO in the sense that in a local scope the source of a variables is an external implementation detail.*
 
 ### Well formed example
 
@@ -122,6 +126,8 @@ int myFunction(bool t_b)
 }
 ```
 
+*There are good arguments for both tab and space indenting. Tabs have some benefits: 1) User controls indenting they want to see in their IDE, 2) With visual indent set to 3 or above commenting out lines doesn't break indentation alignment (this is very nice!), 3) Files are slightly smaller and thus should be very slightly faster to compile.*
+
 ## {} are required for blocks. 
 Leaving them off can lead to semantic errors in the code.
 
@@ -165,6 +171,7 @@ if (x && y && myFunctionThatReturnsBool()
 }
 ```
 
+*Converted code is currently unwrapped pending decision on line wrapping. Since IDEs can soft-wrap for you one option is to leave lines unwrapped and let the user control visual wrapping to make best use of their display and preferences. Wrapping lines is hard to do nicely and some editors (looking at you, emacs!) do silly things with aligning wrapped lines on function parentheses that creates a maintenance burden.*
 
 ## Use "" For Including Local Files
 ... `<>` is [reserved for system includes](http://blog2.emptycrate.com/content/when-use-include-verses-include).
@@ -188,6 +195,11 @@ if (x && y && myFunctionThatReturnsBool()
 #include <string>
 #include "MyHeader.hpp"
 ```
+
+*The reason for* `<path/MyHeader.hpp>` *is two-fold:*
+* *Search semantics for* "MyHeader.hpp" *are not fully specified in the language and thus creates a potential portability problem. Search with* `<>` *is precisely specified. This is particularly important for cross-platform projects where you may want precise override control to pick up different headers depending on the platform/compiler (for a cleaner more maintainable approach than an* `#ifdef` *mess).*
+* *Putting a namespace path in front of the header file name prevents header name collisions between the application and a library or 2 application namespaces.*
+* *These reasons are why projects like Boost use the* `<boost/header.hpp>` *style.*
 
 ## Initialize Member Variables
 ...with the member initializer list
