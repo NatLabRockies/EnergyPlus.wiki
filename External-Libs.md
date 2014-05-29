@@ -1,10 +1,12 @@
 This page is dedicated to help developers reach a consensus on external libraries that may be used for some specialized function in EnergyPlus.
 
-Currently, we are considering the use of a linear algebra solving library (for use in the CalcScriptF routine of HeatBalanceIntRadExchange).  We've obtained performance improvements in this area using an LU decomposition solver for linear systems (using the Atlas implementation of LAPACK).
+Currently, we are considering the use of a linear algebra solving library (for use in the CalcScriptF routine of HeatBalanceIntRadExchange).  We've obtained performance improvements in this area using an LU decomposition solver for linear systems (using the Atlas implementation of LAPACK). 
 
 There are a number of other areas where linear algebra solving libraries might be useful elsewhere in the code. Examples include:
 * Any areas of multi-dimensional heat transfer
 * Any solver (e.g., plant solver?) where multiple conservation equations are solved simultaneously
+
+The radiative exchange calculation requires a dense matrix solver since the exchange from each surface depends on every other "visible" surface in the zone. Most other applications can probably utilize sparse matrix solvers since each equation has relatively few unknowns (e.g., only the neighboring cell temperatures for multi-dimensional heat transfer).
 
 For each entry on the page, we should at least include the following:
 
