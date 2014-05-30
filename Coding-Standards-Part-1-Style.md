@@ -20,7 +20,7 @@ are common examples. snake_case has the advantage that it can also work with spe
 
  * Types start with capitals: `MyClass`
  * functions and variables start with lower case: `myMethod`
-   * *Do we want to specify a preference for my_method over myMethod? The former is probably more common now. Qt and some libs use the latter. An exclusion when the case is vital to the meaning should be allowed.*
+   * [SM] *Do we want to specify a preference for my_method over myMethod? The former is probably more common now. Qt and some libs use the latter. An exclusion when the case is vital to the meaning should be allowed.*
  * constants are all capital: `const int PI=3.14159265358979323;`
    * [SM] *That is more common for macros. Could be informative to readers on the other hand sometimes the constness is an implementation detail that shouldn't leak into the point of use. Also, it emphasizes the constants visually when they may be relatively unimportant:* `foo( arg, ROUTINENAME )` *is not lovely.*
 
