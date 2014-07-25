@@ -36,6 +36,14 @@ Each test in a file should have the same ''TestCaseName'' and a different ''Test
 
 Tests may include some application object declarations, operations, and function calls interspersed with some gtest check statements, such as `EXPECT_EQ( a, b );`, which says that `a` and `b` should be equal. If the check fails then the test fails and gtest will report the test and line number where the failure occurred.
 
+## Running Tests
+
+The tests will build into a single executable that runs all the tests. To run a subset of the tests you can add a `--gtest-filter` argument such as:
+```
+EnergyPlus_unit --gtest-filter="MyClassTest.*"
+```
+to run all tests within one test case. Other wildcard usage is supported to run, for example, a set of tests with similar test names.
+
 ## Getting Fancier
 
 There are a bunch of different checks beyond `EXPECT_EQ`. Some of other ones are `EXPECT_NE`, `EXPECT_LT`, `EXPECT_GT`, `EXPECT_LE`, `EXPECT_GE`, `EXPECT_TRUE`, and `EXPECT_FALSE`. There are checks that are tolerant for floating point values such as `EXPECT_DOUBLE_EQ` to allow for some roundoff and since precision can vary across platforms/compilers/builds.
@@ -46,7 +54,7 @@ To run tests on components that need some external state set up the tests use a 
 
 Some strategies for growing the unit testing coverage of EnergyPlus:
 * Tackle the easier code first:
-  * Code with fewer dependencies, esp. on global data
+  * Code with fewer dependencies, esp. on global data: setting up the state to run meaningful tests of functions with many dependencies is hard to do, which is why some codes use "mock" objects just for testing.
   * Simple functions with clearly defined inputs, outputs, and actions
 * Skip hard-to-test functions that are expected to be refactored soon into OO code
 * Add unit tests for any new classes and functions
