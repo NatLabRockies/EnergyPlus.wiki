@@ -12,7 +12,7 @@ We are using Googletest, also known as gtest. It offers a lot of nice capabiliti
 * Filtering so that only certain tests are run (good while trying to correct test failures)
 * Nice colored reports
 
-**Googletest documentation can be found [here}(https://code.google.com/p/googletest/wiki/Documentation).**
+**Googletest documentation can be found [here](https://code.google.com/p/googletest/wiki/Documentation).**
 
 ## Writing Tests
 
