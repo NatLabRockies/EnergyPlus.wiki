@@ -45,10 +45,14 @@ To run tests on components that need some external state set up the tests use a 
 ## Strategy
 
 Some strategies for growing the unit testing coverage of EnergyPlus:
-* Tackle the easy code first:
+* Tackle the easier code first:
   * Code with fewer dependencies, esp. on global data
   * Simple functions with clearly defined inputs, outputs, and actions
+* Skip hard-to-test functions that are expected to be refactored soon into OO code
 * Add unit tests for any new classes and functions
 * Most EnergyPlus classes are just containers at this point so there isn't much to test but as functions are brought into the classes tests should be added
 * For code that is too hard to unit test currently at least use assertions to verify pre and post conditions
 * As you work on code think about refactoring it to make it unit test friendly
+
+## Tips
+* "Death" tests are nice but can slow down unit test runs on Windows (badly with MinGW GCC) and cause problems when multithreading test runs due to forking on Linux. Probably best to stay away from them or put them in a separate set of tests to be run manually, unthreaded only.
