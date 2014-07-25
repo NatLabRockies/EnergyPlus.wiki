@@ -19,11 +19,28 @@ We are using Googletest, also known as gtest. It offers a lot of nice capabiliti
 Writing tests is simple:
 * Add a file (if it doesn't exist) with a name of the form _MyClass_.unit.cc or _MyFunction_.unit.cc
   * Copying an existing file is a quick way to get the boilerplate structure
+* Add the file name to the test_src list in CMakeLists.txt in the unit directory
 * Include the necessary headers for the code being tested
 * Add using declarations to simplify the names you must type
 * Add tests, where each test can include as few or as many checks as you want
 
+The body of the simplest kind of test looks like this:
+```cpp
+TEST( TestCaseName, TestName )
+{
+  ... // Test body goes here
+}
+```
+
+Each test in a file should have the same ''TestCaseName'' and a different ''TestName''. CamelCase without underscores is suggested to avoid internal gtest problems at macro expansion time.
+
 Tests may include some application object declarations, operations, and function calls interspersed with some gtest check statements, such as `EXPECT_EQ( a, b );`, which says that `a` and `b` should be equal. If the check fails then the test fails and gtest will report the test and line number where the failure occurred.
+
+## Getting Fancier
+
+There are a bunch of different checks beyond `EXPECT_EQ`. Some of other ones are `EXPECT_NE`, `EXPECT_LT`, `EXPECT_GT`, `EXPECT_LE`, `EXPECT_GE`, `EXPECT_TRUE`, and `EXPECT_FALSE`. There are checks that are tolerant for floating point values such as `EXPECT_DOUBLE_EQ` to allow for some roundoff and since precision can vary across platforms/compilers/builds.
+
+To run tests on components that need some external state set up the tests use a class where the setup normally happens in the constructor and the teardown (to restore the prior state) happens in the destructor. The DataPlant.unit.cc file has an example of setup/teardown. Note that `TEST_F` is then used for the tests instead of `TEST`.
 
 ## Strategy
 
