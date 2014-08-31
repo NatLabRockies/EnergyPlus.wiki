@@ -38,6 +38,7 @@ General Compiler Option Notes:
   * MinGW GCC 4.9.0 appears to be working well in preliminary tests but should be considered experimental for now: GCC X.X.0 releases are not always production stable.
 * Intel C++ 14.0.3 or later
   * 14.0.2 could build the EnergyPlus debug build but the release build failed with ICEs on a few files.
+  * 15.0 seems to work fine: small numerical differences compared to 14.0 seen with release build.
 * Visual C++ 2013: Bugs cause some limits with ObjexxFCL functionality and may require some work-arounds
   * Update 2 (mid-May 2014 release) fixes some bugs and allows us to remove some ugly/slow work-arounds: **Please install Update 2**
 
