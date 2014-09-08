@@ -10,6 +10,8 @@ Don't try to have global/namespace or class static constant values dependent on 
 
 There are too many C++ gotchas and best practices to list here but some good resources are listed below.
 * [C++ Reference](http://en.cppreference.com/w/)
+* [C++ Reference Guide](http://www.informit.com/guides/guide.aspx?g=cplusplus)
+* [C++ Annotations](http://www.icce.rug.nl/documents/cplusplus/)
 * [C++ FAQ Lite](http://www.parashift.com/c++-faq/)
 * [C++ Tutorial](http://www.learncpp.com/)
 * [C++ Tutorials](http://www.cs.wustl.edu/~schmidt/C++/index.html)
