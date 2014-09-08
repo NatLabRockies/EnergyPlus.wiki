@@ -7,8 +7,6 @@ Don't try to have global/namespace or class static constant values dependent on 
 ## Resources
 
 ### C++ Resources
-
-There are too many C++ gotchas and best practices to list here but some good resources are listed below.
 * [C++ Reference](http://en.cppreference.com/w/)
 * [C++ Reference Guide](http://www.informit.com/guides/guide.aspx?g=cplusplus)
 * [C++ Annotations](http://www.icce.rug.nl/documents/cplusplus/)
@@ -21,3 +19,4 @@ There are too many C++ gotchas and best practices to list here but some good res
 
 ### OO Resources
 * [OO Tips](http://ootips.org/)
+* [Design Patterns](http://sourcemaking.com/design_patterns)
