@@ -1,4 +1,4 @@
-## C++ Gotchas
+## C++ Tips
 
 ### Static Initialization Order Bugs
 
