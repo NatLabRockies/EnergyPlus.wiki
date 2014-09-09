@@ -17,16 +17,16 @@ Profilers vary in the information provided, their run-time efficiency, and the a
 
 ### String Processing
 
-EnergyPlus can spend a lot of time in string processing for some inputs. A lot of string overhead was reduced in 2014 tuning work but more can be done.
+EnergyPlus can spend a lot of time in string processing for some inputs. A lot of string overhead was reduced in the 2014 tuning work but more can be done.
 * Avoid case-insenstive operations where not needed.
-* Reduce passing string literals to std::string arguments (which requires string construction) in hot spots by making static std::string with those literals. Alternatively, provide function overloads that have C style (char *) string arguments (and operate on them without creating std::strings from them).
-* Use efficient std::string and ObjexxFCL string.functions functions where appropriate.
+* Reduce passing string literals to std::string arguments (which requires string construction) in hot spots by making static `std::string`s from those literals. Alternatively, provide function overloads that have C style (char *) string arguments (and operate on them without creating std::strings from them).
+* Use efficient `std::string` and ObjexxFCL string.functions functions where appropriate.
 
 ### I/O
 
-* C++ stream i/o is slow and the Fortran FORMAT system emulation provided by ObjexxFCL on top of it is, by necessity, even slower. I/o hot spots should be migrated to lower level C-style (sprintf, etc.) calls, taking care to avoid i/o on files already opened by the stream system.
+* C++ stream i/o is slow and the Fortran FORMAT system emulation provided by ObjexxFCL on top of it is, by necessity, even slower. I/o hot spots should be migrated to lower level C-style (`sprintf`, etc.) calls, taking care to avoid i/o on files already opened by the stream system.
  * Some fast C++ stream-like implementations can be considered but are probably not necessary
-* Use ObjexxFCL gio::Fmt format objects instead of std::string for reused formats (avoid reparsing overhead)
+* Use ObjexxFCL `gio::Fmt` format objects instead of `std::string` for reused formats (avoid reparsing overhead)
 * InputProcessor is complex and slow in C++ due to the i/o and string processing.
   * If replacement by an XML system is pending it is not worth expending effort on it, but the XML i/o system should be written with performance in mind and leveraging fast XML libraries.
   * Case-sensitive input files are suggested but with a warning/fixup layer so that internal input processing code can use faster case-sensitive operations.
@@ -38,7 +38,7 @@ EnergyPlus can spend a lot of time in string processing for some inputs. A lot o
 * Change proxy arguments to pass by reference (or value if small) if possible:
   * FArrayNA and FArrayNS proxies aren't needed if all callers pass the expected rank/dimension FArrayND.
   * Eliminate Optional argument proxies in favor of overloaded functions with and without the arguments or C++ style default values that can flag "not present".
-* Don't pass string literals to std::string arguments: they force string construction on each call.
+* Don't pass string literals to `std::string` arguments: they force string construction on each call.
 
 ### General
 * Avoid heap allocations whenever possible: they are very slow!
@@ -64,3 +64,16 @@ When reviewing a performance-critical function, there are clues to help identify
 * Arrays of objects being looped over in hot spots to find a subset of interest: containers of shared-ownership smart pointers for the specific subset could be more efficient.
 * Arrays being repeatedly copied to temporary arrays, de/reallocated, and copied back in are probably best converted to containers that can grow/shrink more efficiently. At the least, using more efficient FArray `redimension` calls will improve performance.
 * Arrays that act as linked lists, queues, sets, maps are obvious candidates for replacement by the appropriate C++ Standard Library container.
+
+### Algorithms
+
+Algorithms with lower big-*O* complexity and/or higher performance may be possible for many EnergyPlus hot spots.  It is not practical to list faster algorithms here but good algorithms books and other resources should be consulted.
+
+Algorithm areas that might be relevant for EnergyPlus (please add/revise!) could include:
+* Computational Geometry algorithms may be helpful in speeding up surface-related computations.
+* Ray tracing and scene graph approaches to avoiding unnecessary computations by skipping ("culling") those for inactive or not visible objects may be useful.
+* Spatial sorting data structures and lookup algorithms may reduce the effort of Zone X Surface nested loops by avoiding expending effort for non-contributing surface pairs.
+
+### Object-Oriented Design
+
+Refactoring procedural code to an object-oriented design will not, in general, provide major performance gains on its own, but, for example, simply replacing the repeated deep `if` blocks that perform dispatch based on what are effectively types with a single virtual function call could be a performance benefit (as well as a code maintenance win). And a side effect of a clean, OO design may to be enable more efficient operations in a more natural way. Common [design patterns](http://en.wikipedia.org/wiki/Design_Patterns) may be applicable to EnergyPlus computations and their use could bring speed gains.
