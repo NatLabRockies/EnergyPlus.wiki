@@ -1,0 +1,55 @@
+Bringing the C++ EnergyPlus into the range of ~5x faster than the Fortran EnergyPlus should be achievable by continuing the tuning work performed by Objexx in 2014 and the performance work of Geof Sawaya and others. An overview of performance tuning methods is presented here with the hope that developers will use and add to this.
+
+Performance improvement can be slow and difficult work and there is no cookbook for it: effective results depends on understanding where the time is being spent and finding the right changes to make it faster. Tuning the code without breaking it is also a challenge: expanding the EnergyPlus testing "safety net" should be a priority in addition to performance work. There can be many causes of slowness and each has its own solution.  But some of the typical tuning changes are outlined here.
+
+## Profiling
+
+Performance tuning should normally be based on profiling the code for the cases of interest. Guesses about where the code performance-critical "hot spots" are is unlikely to be accurate. Tuning parts of the code that are not hot spots is at best a wasted effort and at worst may introduce bugs and/or unnecessary code complexity. (In some cases code refactored for speed can also become more clear and elegant, but that is not our focus here.)
+
+Profilers vary in the information provided, their run-time efficiency, and the accuracy of their results. Using multiple profilers on multiple platforms is best. Here are some notes and recommendations on profilers:
+* gprof doesn't report system (i/o, string, etc.) calls, which are currently heavily used in EnergyPlus.
+* prof (Linux) provides system call information and good drill-down capability but the source-level annotation does not appear to be accurate/helpful in most cases.
+* VTune (Intel) provides a lot of information and a GUI but its source-level annotation is also not helpful.
+
+## Keyhole Tuning
+
+"Keyhole" tuning includes localized changes that don't alter the program design in a broader way. Some of these found useful with EnergyPlus are outlined below.
+
+### String Processing
+
+EnergyPlus can spend a lot of time in string processing for some inputs. A lot of string overhead was reduced in 2014 tuning work but more can be done.
+* Avoid case-insenstive operations where not needed.
+* Reduce passing string literals to std::string arguments (which requires string construction) in hot spots by making static std::string with those literals. Alternatively, provide function overloads that have C style (char *) string arguments (and operate on them without creating std::strings from them).
+* Use efficient std::string and ObjexxFCL string.functions functions where appropriate.
+
+### I/O
+
+* C++ stream i/o is slow and the Fortran FORMAT system emulation provided by ObjexxFCL on top of it is, by necessity, even slower. I/o hot spots should be migrated to lower level C-style (sprintf, etc.) calls, taking care to avoid i/o on files already opened by the stream system.
+ * Some fast C++ stream-like implementations can be considered but are probably not necessary
+* Use ObjexxFCL gio::Fmt format objects instead of std::string for reused formats (avoid reparsing overhead)
+* InputProcessor is complex and slow in C++ due to the i/o and string processing.
+  * If replacement by an XML system is pending it is not worth expending effort on it, but the XML i/o system should be written with performance in mind and leveraging fast XML libraries.
+  * Case-sensitive input files are suggested but with a warning/fixup layer so that internal input processing code can use faster case-sensitive operations.
+
+### General
+* Avoid heap allocations whenever possible: they are slow!
+* Use local loop accumulators/variables in hot spots: pass-by-reference arguments require an extra deference step on each access.
+* Hoist redundant expensive computations out of performance-critical loops.
+* Unrolling hot spot loops with small bodies may benefit performance (compilers can do some unrolling for you). 
+* Use FArray "linear indexing" in hot spots to replace 2+ dimensional lookups: see the ObjexxFCL FArray documentation for details.
+
+### High Call Count Functions
+* Inline small, hot spot functions by moving their implementations into header files where the declaration was and adding the `inline` keyword before the return type.
+  * When a function is too large/complex to get compilers to inline it you may be able to extract a small core inlineable function that handles most calls and have it call the (non-inline) larger, rarely used code for error or special case handling.
+* Make function-local expensive to construct (arrays, strings, anything that does heap allocation, ...) const or initialized-on-each-call objects static.
+* Change proxy arguments to pass by reference (or value if small) if possible:
+  * FArrayNA and FArrayNS proxies aren't needed if all callers pass the expected rank/dimension FArrayND.
+  * Eliminate Optional argument proxies in favor of overloaded functions with and without the arguments or C++ style default values that can flag "not present".
+* Don't pass string literals to std::string arguments: they force string construction on each call.
+
+
+ Use efficient utility calls:
+  ObjexxFCL pow_N and root_N in place of std::pow calls with integer exponents
+ Conditionals:
+  switch statement is faster than if block with many conditions
+
