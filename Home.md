@@ -14,6 +14,7 @@
 - [[String Migration|Migrating to stdstring]]
 - [[Unit Testing|Unit Testing]]
 - [[Development Tips & Resources|Development-Tips-&-Resources]]
+- [[Performance Tuning|Performance-Tuning]]
 - [[External Library Research|External Libs]]
 - [[Packaging|Packaging Index]]
 - [[Git/GitHub Information|Git Page]]
