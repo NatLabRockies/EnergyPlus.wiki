@@ -36,7 +36,7 @@ EnergyPlus can spend a lot of time in string processing for some inputs. A lot o
   * When a function is too large/complex to get compilers to inline it you may be able to extract a small core inlineable function that handles most calls and have it call the (non-inline) larger, rarely used code for error or special case handling.
 * Make function-local expensive to construct (arrays, strings, anything that does heap allocation, ...) const or initialized-on-each-call objects static.
 * Change proxy arguments to pass by reference (or value if small) if possible:
-  * FArray*N*A and FArray*N*S proxies aren't needed if all callers pass the expected rank/dimension FArray*N*D.
+  * FArrayNA and FArrayNS proxies aren't needed if all callers pass the expected rank/dimension FArrayND.
   * Eliminate Optional argument proxies in favor of overloaded functions with and without the arguments or C++ style default values that can flag "not present".
 * Don't pass string literals to std::string arguments: they force string construction on each call.
 
@@ -53,4 +53,14 @@ EnergyPlus can spend a lot of time in string processing for some inputs. A lot o
 
 ## Refactoring for Performance
 
-Sometimes more invasive, cross-cutting changes can be made to data structures and/or algorithms to obtain a big performance improvement.
+Sometimes more invasive, cross-cutting changes can be made to data structures and/or algorithms to obtain a big performance improvement. This can arise when a simpler approach is used for prototype code or code that wasn't expected to be a hot spot turns out to be used heavily. In EnergyPlus we also have the Fortran legacy style where all data structures are arrays, which affects data and algorithm performance: often there are faster data structures and algorithms we can build in C++.
+
+
+### Data Structures
+
+Arrays are inefficient as general purpose containers for data structures that are more naturally linked lists, sets, queues, hashes/maps, and growable/shrinkable vectors. The C++ Standard Library offers a number of good data structures and others can be built by using them or writing special purpose containers. Each container has its own big-*O* complexity and smaller scale performance profile. Choosing or designing the right container can depend on the relative frequency of different types of operations: add/remove, lookup, sort, etc. The performance aspects of different containers may take time to learn but often a good choice is apparent.
+
+When reviewing a performance-critical function, there are clues to help identify data structures that may benefit from refactoring:
+* Arrays of objects being looped over in hot spots to find a subset of interest: containers of shared-ownership smart pointers for the specific subset could be more efficient.
+* Arrays being repeatedly copied to temporary arrays, de/reallocated, and copied back in are probably best converted to containers that can grow/shrink more efficiently. At the least, using more efficient FArray `redimension` calls will improve performance.
+* Arrays that act as linked lists, queues, sets, maps are obvious candidates for replacement by the appropriate C++ Standard Library container.
