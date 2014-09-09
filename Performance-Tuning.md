@@ -31,25 +31,26 @@ EnergyPlus can spend a lot of time in string processing for some inputs. A lot o
   * If replacement by an XML system is pending it is not worth expending effort on it, but the XML i/o system should be written with performance in mind and leveraging fast XML libraries.
   * Case-sensitive input files are suggested but with a warning/fixup layer so that internal input processing code can use faster case-sensitive operations.
 
-### General
-* Avoid heap allocations whenever possible: they are slow!
-* Use local loop accumulators/variables in hot spots: pass-by-reference arguments require an extra deference step on each access.
-* Hoist redundant expensive computations out of performance-critical loops.
-* Unrolling hot spot loops with small bodies may benefit performance (compilers can do some unrolling for you). 
-* Use FArray "linear indexing" in hot spots to replace 2+ dimensional lookups: see the ObjexxFCL FArray documentation for details.
-
 ### High Call Count Functions
 * Inline small, hot spot functions by moving their implementations into header files where the declaration was and adding the `inline` keyword before the return type.
   * When a function is too large/complex to get compilers to inline it you may be able to extract a small core inlineable function that handles most calls and have it call the (non-inline) larger, rarely used code for error or special case handling.
 * Make function-local expensive to construct (arrays, strings, anything that does heap allocation, ...) const or initialized-on-each-call objects static.
 * Change proxy arguments to pass by reference (or value if small) if possible:
-  * FArrayNA and FArrayNS proxies aren't needed if all callers pass the expected rank/dimension FArrayND.
+  * FArray*N*A and FArray*N*S proxies aren't needed if all callers pass the expected rank/dimension FArray*N*D.
   * Eliminate Optional argument proxies in favor of overloaded functions with and without the arguments or C++ style default values that can flag "not present".
 * Don't pass string literals to std::string arguments: they force string construction on each call.
 
+### General
+* Avoid heap allocations whenever possible: they are very slow!
+* Use local loop accumulators/variables in hot spots: pass-by-reference arguments require an extra deference step on each access.
+* Hoist redundant expensive computations out of performance-critical loops.
+* Unrolling hot spot loops with small bodies may benefit performance (compilers can do some unrolling for you). 
+* Use FArray "linear indexing" in hot spots to replace 2+ dimensional lookups: see the ObjexxFCL FArray documentation for details.
+* Use efficient utility functions:
+  * ObjexxFCL pow_*N* and root_*N* in place of `std::pow` calls with integer exponents.
+* Conditionals:
+  * A `switch` statement is faster than an `if` block with many conditions.
 
- Use efficient utility calls:
-  ObjexxFCL pow_N and root_N in place of std::pow calls with integer exponents
- Conditionals:
-  switch statement is faster than if block with many conditions
+## Refactoring for Performance
 
+Sometimes more invasive, cross-cutting changes can be made to data structures and/or algorithms to obtain a big performance improvement.
