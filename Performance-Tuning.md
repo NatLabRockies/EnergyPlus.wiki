@@ -32,6 +32,7 @@ EnergyPlus can spend a lot of time in string processing for some inputs. A lot o
   * Case-sensitive input files are suggested but with a warning/fixup layer so that internal input processing code can use faster case-sensitive operations.
 
 ### High Call Count Functions
+
 * Inline small, hot spot functions by moving their implementations into header files where the declaration was and adding the `inline` keyword before the return type.
   * When a function is too large/complex to get compilers to inline it you may be able to extract a small core inlineable function that handles most calls and have it call the (non-inline) larger, rarely used code for error or special case handling.
 * Make function-local expensive to construct (arrays, strings, anything that does heap allocation, ...) const or initialized-on-each-call objects static.
@@ -40,7 +41,33 @@ EnergyPlus can spend a lot of time in string processing for some inputs. A lot o
   * Eliminate Optional argument proxies in favor of overloaded functions with and without the arguments or C++ style default values that can flag "not present".
 * Don't pass string literals to `std::string` arguments: they force string construction on each call.
 
+### Array Resizing
+
+Heap allocations are very expensive. FArrays are not designed as grow/shrink-friendly data structures, which means that they do a heap allocation every time you resize them. In the long run, containers that need to grow and shrink a lot are probably better moved to suitable containers such as std::vector or std::set (depending on the usage expected). Until then, the Fortranic method used to resize arrays in EnergyPlus can be done twice as efficiently by using FArray redimension operations. This means changing code that might be of this form:
+```cpp
+TempArray.allocate( nArray + 1 ); // Allocation
+TempArray( {1,nArray} ) = Array;  // Array copy (and slice creation)
+Array.deallocate();
+++nArray;
+Array.allocate( nArray ); // Allocation
+Array = TempArray; // Array copy
+TempArray.deallocate();
+```
+to
+```
+Array.redimension( ++nArray );  // Allocation + array copy
+```
+
+The redimension method uses C++ swap operations internally to avoid the second allocation and copy. Reducing the lines of code is also beneficial for code quality and clarity.
+* The redimension call can also take a second argument that is a value to fill in any new elements created by the redimensioning.
+* If you don't need to preserve existing values use the (faster) dimension operation.
+* The EnergyPlus functions that encapsulated the Fortran style array resizing were changed to 1-line inline functions that call redimension to keep the interface that developers are used to but for new code there is no reason not to call redimension directly.
+* An FArray variant that is grow/shrink friendly (at the cost of some extra space) like std::vector may be added.
+
+This change to existing code may be done by developers over the next few months so focus on using redimension in new code.
+
 ### General
+
 * Avoid heap allocations whenever possible: they are very slow!
 * Use local loop accumulators/variables in hot spots: pass-by-reference arguments require an extra deference step on each access.
 * Hoist redundant expensive computations out of performance-critical loops.
