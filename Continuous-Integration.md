@@ -25,7 +25,7 @@ of EnergyPlus.
 
 ## TODO
 
-# Prepare For Test Deployment
+### Prepare For Test Deployment
 
  - ~~correct use of multiple compilers for non-VisualStudio~~
  - ~~Refactor configuration into input yaml file~~
@@ -41,20 +41,20 @@ of EnergyPlus.
   - set build type per compiler
  - ~~autofind cmake on windows, assume running from git bash on windows~~
 
-# Perform test deployment
+### Perform test deployment
 
  - ~~Get new github repo created: NREL/energyplus-build-results (or use a personal one, lefticus/energyplus-build-results, if necessary for now)~~ Using personal for now http://github.com/lefticus/energyplus_build_results
  - Set up windows / mac / linux systems running the update_ci.rb
  - Verify they are running
  - Enable posting to github
 
-# Get integrations working
+### Get integrations working
 
  - Execute all example idfs
   - save data
   - sanity check on simple pass/fail of execution of simulation
 
-# Get regressions working
+### Get regressions working
 
  - After execution of integration test, run numerical comparison vs baseline (master is baseline for develop, develop is baseline for everything else)
  - Out of spec comparisons are considered failures *note: with multiple build machines, it might be hard or impossible to do these at test time, due to not knowing if the baseline data is done yet*
