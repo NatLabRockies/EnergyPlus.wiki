@@ -16,7 +16,6 @@
 - [[Development Tips & Resources|Development-Tips-&-Resources]]
 - [[Performance Tuning|Performance-Tuning]]
 - [[External Library Research|External Libs]]
-- [[Packaging|Packaging Index]]
 - [[Git/GitHub Information|Git Page]]
 
 ## Meeting Notes and Other Info
