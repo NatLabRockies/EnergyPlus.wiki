@@ -10,7 +10,7 @@
 	- [[EnergyPlusArchive|http://www.github.com/NREL/EnergyPlusArchive]]
 	- [[EnergyPlusRelease|http://www.github.com/NREL/EnergyPlusRelease]]
 - [[Developer Information|Dev Index]]
-- [[Performance|Performance Index]]
+- [[Performance|Performance]]
 - [[String Migration|Migrating to stdstring]]
 - [[Unit Testing|Unit Testing]]
 - [[Development Tips & Resources|Development-Tips-&-Resources]]
@@ -23,5 +23,4 @@
 - [[20140423 IterationDemo|Meeting 20140423]]
 - [[20140507 IterationDemo|Meeting 20140507]]
 - [[20140521 IterationDemo|Meeting 20140521]]
-- 201406XX Seattle
 	
