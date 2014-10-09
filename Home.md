@@ -17,6 +17,7 @@
 - [[Performance Tuning|Performance-Tuning]]
 - [[External Library Research|External Libs]]
 - [[Git/GitHub Information|Git Page]]
+- [[Continuous Integration|Continuous Integration]]
 
 ## Meeting Notes and Other Info
 - [[20140402 SanFrancisco|Meeting 20140402]]
