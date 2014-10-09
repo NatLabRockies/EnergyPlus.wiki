@@ -1,3 +1,5 @@
+## Setup
+
 Continuous Integration is facilitated through the use of the [decent_ci](https://github.com/lefticus/decent_ci) system.
 
 The files `.decent_ci.yaml`, `.decent_ci-Linux.yaml`, `.decent_ci-Windows.yaml` and `.decent_ci-MacOS.yaml` in the root
