@@ -1,10 +1,12 @@
 # Enhanced Compiler Optimization Options
 
-* Link-Time-Optimization (LTO) - Optimizations performed during the linking phase of the compilation process. 
+*These compiler optimizations are distinct and can be applied in combination on my platforms.*
+
+- Link-Time-Optimization (LTO) - Optimizations performed during the linking phase of the compilation process. 
 
    Normally the linker simply assembles object files into an executable or library. With LTO, the linker looks for optimizations in how code from one object file calls code in another object file. This requires additional flags to be passed at compile time and causes a significant slowdown during the link phase of compilation.
 
-* Profiler Guided Optimization (PGO) - Optimizations applied in response to real-world application data.
+- Profiler Guided Optimization (PGO) - Optimizations applied in response to real-world application data.
 
    The optimizer typically has to make guesses about which code paths are most likely to be executed. With Profiler Guided Optimization, the compiler is fed data about real-world typical application usage and uses that to tune the optimized code.
 
@@ -20,26 +22,26 @@ Using our current automated build process with CMake, it is possible to have aut
 
 ### GCC on Linux
 
-* Link-Time-Optimization 10-20% improvement (longer the simulation, better improvement)
-* Profiler Guided Optimization ~10%
-* Combined - ~21% (~2 hours to build to get the entire benefit)
+- Link-Time-Optimization 10-20% improvement (longer the simulation, better improvement)
+- Profiler Guided Optimization ~10%
+- Combined - ~21% (~2 hours to build to get the entire benefit)
 
 ### Clang on MacOS
 
 The compiler provided by Apple (based on clang 3.4) does not have the correct options to support Profiler Guilded Optimizations, nor the required tools for processing of the profile data. Therefor, some of the tests were conducted using the [official build of clang 3.5 for MacOS](http://llvm.org/releases/download.html#3.5).
 
-* Link-Time-Optimization ~6% improvement (Stock 3.4)
+- Link-Time-Optimization ~6% improvement (Stock 3.4)
 
   *Note: the `-flto` compiler flag which is used is basically undocumented, but it seems to work.*
 
-* Profiler Guided Optimization - Not yet tested
-* Combined - ~15% speed up. (Official 3.5)
+- Profiler Guided Optimization - Not yet tested
+- Combined - ~15% speed up. (Official 3.5)
 
 ### MSVC on Windows
 
-* Link-Time-Optimization ~3% improvement (~1.5 hrs to build)
-* Profiler Guided Optimization - ~18% improvement (~2.5hrs round trip build time)
-* Combined - Indistinguishable from Profiler Guided Optimization, PGO implies LTO
+- Link-Time-Optimization ~3% improvement (~1.5 hrs to build)
+- Profiler Guided Optimization - ~18% improvement (~2.5hrs round trip build time)
+- Combined - Indistinguishable from Profiler Guided Optimization, PGO implies LTO
 
 ## Caveats and Potential Problems
 
@@ -47,9 +49,7 @@ The compiler provided by Apple (based on clang 3.4) does not have the correct op
 
 One aspect of PGO is that it moves infrequently used code out of the core application, so that frequently used code resides closer together. It's possible that we might choose profiling data that would de-optimize corner cases, and code that was not exercised during the profiling phase. This may be acceptable behavior, but it might also cause unacceptable slowdowns for untested cases.
 
-### LTO 
-
-There are some potential issues with our dynamic library creation on Linux and MacOS when utilizing LTO that still needs to be fully investigated, to make sure there is no problem with runtime linking to dynamic libraries that were compiled with LTO to executables that were not compiled with LTO.
+However, I have not seen an actual problem with this.
 
 ### Build Layout Changes
 
@@ -57,6 +57,9 @@ To get the full advantage of LTO on Unix, we needed to modify the dependent libr
 
 MSVC's linker is sensitive to the size of the object it is creating. With LTO enabled the EnergyPlusLib static library was growing too large for the linker to handle. Because of this we had to arbitrarily split the EnergyPlusLib library into 2 halves. Ultimately this will probably result in faster compiler times for the average user, since linking should use less memory during normal builds. However, the structure is slightly odd in the CMakeLists.txt file, and it is non-obvious which library should contain a newly added file (it doesn't matter, either will work equally well).
 
+### Linux 
+
+To get the full performance advantage of LTO on Linux, the EnergyPlus executable must be statically linked to EnergyPlusLib. The result is that the `libEnergyPlusAPI.so` on Linux is a second class citizen, only able to optimize for PGO, and not get the advantages of LTO.
 
 ## CMake Options and Build Workflow
 
