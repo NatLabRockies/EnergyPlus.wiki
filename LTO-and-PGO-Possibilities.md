@@ -1,6 +1,6 @@
 # Enhanced Compiler Optimization Options
 
-*These compiler optimizations are distinct and can be applied in combination on my platforms.*
+*These compiler optimizations are distinct and can be applied in combination on my platforms. Build flags are prototyped on [github](https://github.com/NREL/EnergyPlus/tree/82213900-InvestigateLTO).*
 
 - Link-Time-Optimization (LTO) - Optimizations performed during the linking phase of the compilation process. 
 
@@ -60,6 +60,10 @@ MSVC's linker is sensitive to the size of the object it is creating. With LTO en
 ### Linux 
 
 To get the full performance advantage of LTO on Linux, the EnergyPlus executable must be statically linked to EnergyPlusLib. The result is that the `libEnergyPlusAPI.so` on Linux is a second class citizen, only able to optimize for PGO, and not get the advantages of LTO.
+
+### MacOS / Clang
+
+To get the best results on MacOS, we must use an after market compiler. This does not introduce any runtime dependencies, only compile time. Also, the PGO process currently requires a human step to merge the profile data before the final build is completed on MacOS / Clang builds.
 
 ## CMake Options and Build Workflow
 
