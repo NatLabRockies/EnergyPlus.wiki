@@ -135,7 +135,7 @@ DYLD_LIBRARY_PATH=/Users/jason/clang+llvm-3.5.0-macosx-apple-darwin/lib make -j3
 
 ### GCC On Linux
 
-#### LTO + RGO Full Annual 
+#### LTO + PGO Full Annual 
 
 ```sh
 jason@jason-VirtualBox:~/EnergyPlusTeam-build-2$ ctest -R "integration.RefBldg.*Office"
@@ -152,7 +152,7 @@ Test project /home/jason/EnergyPlusTeam-build-2
 Total Test time (real) = 178.27 sec
 ```
 
-#### LTO + RGO
+#### LTO + PGO
 
 ```sh
 jason@jason-VirtualBox:~/EnergyPlusTeam-build-2$ ctest -R "integration.RefBldg.*Office"
@@ -202,7 +202,7 @@ Test project /home/jason/EnergyPlusTeam-build-2
 Total Test time (real) =  14.10 sec
 ```
 
-#### RGO Only, Full Annual
+#### PGO Only, Full Annual
 
 ```sh
 jason@jason-VirtualBox:~/EnergyPlusTeam-build-2$ ctest -R "integration.RefBldg.*Office"
@@ -219,7 +219,7 @@ Test project /home/jason/EnergyPlusTeam-build-2
 Total Test time (real) = 220.87 sec
 ```
 
-#### RGO Only
+#### PGO Only
 
 ```sh
 jason@jason-VirtualBox:~/EnergyPlusTeam-build-2$ ctest -R "integration.RefBldg.*Office"
@@ -409,6 +409,39 @@ Test project C:/Programming/EnergyPlusTeam-build
 Total Test time (real) =  18.28 sec
 ```
 
+#### LTO, Full Annual
+
+```sh
+$ ctest -R "integration.RefBldg.*Office" -C Release
+Test project C:/Programming/EnergyPlusTeam-build
+    Start 899: integration.RefBldgLargeOfficeNew2004_Chicago
+1/3 Test #899: integration.RefBldgLargeOfficeNew2004_Chicago ....   Passed  115.89 sec
+    Start 900: integration.RefBldgMediumOfficeNew2004_Chicago
+2/3 Test #900: integration.RefBldgMediumOfficeNew2004_Chicago ...   Passed   69.41 sec
+    Start 907: integration.RefBldgSmallOfficeNew2004_Chicago
+3/3 Test #907: integration.RefBldgSmallOfficeNew2004_Chicago ....   Passed   52.86 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) = 238.73 sec
+```
+
+#### LTO
+
+```sh
+$ ctest -R "integration.RefBldg.*Office" -C Release
+Test project C:/Programming/EnergyPlusTeam-build
+    Start 899: integration.RefBldgLargeOfficeNew2004_Chicago
+1/3 Test #899: integration.RefBldgLargeOfficeNew2004_Chicago ....   Passed    8.58 sec
+    Start 900: integration.RefBldgMediumOfficeNew2004_Chicago
+2/3 Test #900: integration.RefBldgMediumOfficeNew2004_Chicago ...   Passed    6.20 sec
+    Start 907: integration.RefBldgSmallOfficeNew2004_Chicago
+3/3 Test #907: integration.RefBldgSmallOfficeNew2004_Chicago ....   Passed    4.98 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =  20.38 sec
+```
 
 #### Baseline, Full Annual 
 
@@ -442,38 +475,4 @@ Test project C:/Programming/EnergyPlusTeam-build-nolto
 100% tests passed, 0 tests failed out of 3
 
 Total Test time (real) =  20.75 sec
-```
-
-#### LTO, Full Annual
-
-```sh
-$ ctest -R "integration.RefBldg.*Office" -C Release
-Test project C:/Programming/EnergyPlusTeam-build
-    Start 899: integration.RefBldgLargeOfficeNew2004_Chicago
-1/3 Test #899: integration.RefBldgLargeOfficeNew2004_Chicago ....   Passed  115.89 sec
-    Start 900: integration.RefBldgMediumOfficeNew2004_Chicago
-2/3 Test #900: integration.RefBldgMediumOfficeNew2004_Chicago ...   Passed   69.41 sec
-    Start 907: integration.RefBldgSmallOfficeNew2004_Chicago
-3/3 Test #907: integration.RefBldgSmallOfficeNew2004_Chicago ....   Passed   52.86 sec
-
-100% tests passed, 0 tests failed out of 3
-
-Total Test time (real) = 238.73 sec
-```
-
-#### LTO
-
-```sh
-$ ctest -R "integration.RefBldg.*Office" -C Release
-Test project C:/Programming/EnergyPlusTeam-build
-    Start 899: integration.RefBldgLargeOfficeNew2004_Chicago
-1/3 Test #899: integration.RefBldgLargeOfficeNew2004_Chicago ....   Passed    8.58 sec
-    Start 900: integration.RefBldgMediumOfficeNew2004_Chicago
-2/3 Test #900: integration.RefBldgMediumOfficeNew2004_Chicago ...   Passed    6.20 sec
-    Start 907: integration.RefBldgSmallOfficeNew2004_Chicago
-3/3 Test #907: integration.RefBldgSmallOfficeNew2004_Chicago ....   Passed    4.98 sec
-
-100% tests passed, 0 tests failed out of 3
-
-Total Test time (real) =  20.38 sec
 ```
