@@ -17,6 +17,7 @@ We are using Googletest, also known as gtest. It offers a lot of nice capabiliti
 ## Writing Tests
 
 Writing tests is simple:
+* In CMake check the `BUILD_TESTING` option to add unit tests to the configuration
 * Add a file (if it doesn't exist) with a name of the form _MyClass_.unit.cc or _MyFunction_.unit.cc
   * Copying an existing file is a quick way to get the boilerplate structure
 * Add the file name to the test_src list in CMakeLists.txt in the unit directory
