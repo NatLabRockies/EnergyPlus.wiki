@@ -75,7 +75,7 @@ for (int i = 0; i < 15; ++i)
 }
 
 ```
-
+[AR] This does not matter. At. All. Any optimizer can do this conversion.
 
 
 ## Const as much as possible
