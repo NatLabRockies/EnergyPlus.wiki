@@ -283,3 +283,5 @@ namespace my_project {
 // Bad Idea
 #define PI 3.14159;
 ```
+
+[AR] Certainly this is a good idea for constants, but are other uses of the preprocessor also frowned upon?  What about DEBUG wrappers?
