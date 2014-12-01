@@ -26,7 +26,7 @@ EnergyPlus can spend a lot of time in string processing for some inputs. A lot o
 
 * C++ stream i/o is slow and the Fortran FORMAT system emulation provided by ObjexxFCL on top of it is, by necessity, even slower. I/o hot spots should be migrated to lower level C-style (`sprintf`, etc.) calls, taking care to avoid i/o on files already opened by the stream system.
  * Some fast C++ stream-like implementations can be considered but are probably not necessary
-* Use ObjexxFCL `gio::Fmt` format objects instead of `std::string` for reused formats (avoid reparsing overhead)
+* Use ObjexxFCL `gio::Fmt` format objects instead of `std::string` for reused formats (avoid reparsing overhead). They should normally be static to avoid cost of generating the format data structure on each call. They should not be const, to allow the faster i/o API that reuses them.
 * InputProcessor is complex and slow in C++ due to the i/o and string processing.
   * If replacement by an XML system is pending it is not worth expending effort on it, but the XML i/o system should be written with performance in mind and leveraging fast XML libraries.
   * Case-sensitive input files are suggested but with a warning/fixup layer so that internal input processing code can use faster case-sensitive operations.
@@ -66,17 +66,30 @@ The redimension method uses C++ swap operations internally to avoid the second a
 
 This change to existing code may be done by developers over the next few months so focus on using redimension in new code.
 
+### Arrays
+
+* FArray "linear indexing" can speed up hot spots: see the ObjexxFCL FArray documentation for details and/or ask for help the first time you want to try this.
+* Migrate Fortran-isms to array method calls. For example, ubound( array, 2 ) should become array.u2() which is faster.
+
 ### General
 
-* Avoid heap allocations whenever possible: they are very slow!
+* Avoid heap allocations whenever possible: they are very slow! Array functions that generate arrays will do heap allocation so avoid them where possible.
+* Pass std::string (and other non-builtin types) by reference unless you are sure passing by value makes sense.
 * Use local loop accumulators/variables in hot spots: pass-by-reference arguments require an extra deference step on each access.
 * Hoist redundant expensive computations out of performance-critical loops.
-* Unrolling hot spot loops with small bodies may benefit performance (compilers can do some unrolling for you). 
-* Use FArray "linear indexing" in hot spots to replace 2+ dimensional lookups: see the ObjexxFCL FArray documentation for details.
+* Unrolling hot spot loops with small bodies may benefit performance (compilers can do some unrolling for you).
 * Use efficient utility functions:
   * ObjexxFCL pow_*N* and root_*N* in place of `std::pow` calls with integer exponents.
 * Conditionals:
   * A `switch` statement is faster than an `if` block with many conditions.
+* Avoid non-cheap expressions in for loop stop criteria: unlike Fortran the stop criteria are evaluated on every pass through the loop. For example, replace:
+```cpp
+  for ( int i = 1; i <= expression; ++i )
+```
+  with
+```cpp
+  for ( int i = 1, i_end = expression; i <= i_end; ++i )
+```
 
 ## Refactoring for Performance
 
