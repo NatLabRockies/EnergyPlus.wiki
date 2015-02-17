@@ -96,7 +96,7 @@ which would be impossible if the function comment header used `/* */`
 
 This causes the name space you are `using` to be pulled into the namespace of the header file.  
 
-## Avoid `using` in c++ implementation files.  
+## Avoid `using` In C++ Implementation Files
 
 This reduces the code readability.
 
