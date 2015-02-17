@@ -94,7 +94,11 @@ which would be impossible if the function comment header used `/* */`
 
 ## Never Use `using` In a Header File
 
-This causes the name space you are `using` to be pulled into the namespace of the header file.
+This causes the name space you are `using` to be pulled into the namespace of the header file.  
+
+## Avoid `using` in c++ implementation files.  
+
+This reduces the code readability.
 
 
 ## Include Guards
