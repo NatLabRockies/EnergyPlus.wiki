@@ -55,4 +55,20 @@ If it is determined by team consensus that the compiler or analyzer is warning o
 
 ## Unit Tests
 
-There should be a test enabled for every feature or bug fix that is committed. See also "Code Coverage Analysis."
+There should be a test enabled for every feature or bug fix that is committed. See also "Code Coverage Analysis."  
+
+Unit tests should use the Google Test Framework to facilitate running tests and making assertions.
+
+Unit tests should be organized into a series of files, with one test file corresponding to each source code file.  The test filename should mirror the source name with the post fix ```.unit.cc```.
+
+### Refactoring for Testability
+
+Writing unit test is challenging because the EnergyPlus source code contains a large number of free functions that share a significant amount of global data.  It can be extremely difficult to identify what global data needs to be initialized in order to perform a valid test.  Generally the code will require refactoring to make good unit tests.  Consider the following guidelines while refactoring.
+
+* Prefer using object oriented design patterns.  Design class constructors to properly initialize member data and strive for well encapsulated classes whose member functions can be tested without using global data.
+
+* If a class uses external data, prefer to pass this information as method arguments as opposed to accessing global data from within the class implementation.
+
+* Assuming well encapsulated classes can be extracted, write unit tests for each public and private member function.  Private methods can be tested by friending the test fixture class.  See for example the sqlite output tests [here](https://github.com/NREL/EnergyPlus/blob/393ce52c40ffb7c154ae1b1eb9609b872f78400f/src/EnergyPlus/SQLiteProcedures.hh#L56) and [here](https://github.com/NREL/EnergyPlus/blob/393ce52c40ffb7c154ae1b1eb9609b872f78400f/tst/EnergyPlus/unit/SQLite.unit.cc#L14).
+
+* If it is impractical to refactor code into classes because the changes are too pervasive, prefer to write small, task specific functions that use function arguments as opposed to global data.  This may require refactoring large functions into smaller pieces.
