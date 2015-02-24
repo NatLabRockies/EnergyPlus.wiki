@@ -63,7 +63,7 @@ Unit tests should be organized into a series of files, with one test file corres
 
 ### Refactoring for Testability
 
-Writing unit test is challenging because the EnergyPlus source code contains a large number of free functions that share a significant amount of global data.  It can be extremely difficult to identify what global data needs to be initialized in order to perform a valid test.  Generally the code will require refactoring to make good unit tests.  Consider the following guidelines while refactoring.
+Writing unit tests is challenging because the EnergyPlus source code contains a large number of free functions that share a significant amount of global data.  It can be extremely difficult to identify what global data needs to be initialized in order to perform a valid test.  Generally the code will require refactoring to make good unit tests.  Consider the following guidelines while refactoring.
 
 * Prefer using object oriented design patterns.  Design class constructors to properly initialize member data and strive for well encapsulated classes whose member functions can be tested without using global data.
 
