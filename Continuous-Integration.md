@@ -7,7 +7,7 @@ folder configure the build system.
 
 For building EnergyPlus, you need to set up the requirements for decent_ci, and follow its instructions here:
 
-https://github.com/lefticus/decent_ci/blob/master/README.md
+https://github.com/lefticus/decent_ci/wiki/Decent-CI-Cheat-Sheet
 
 Additionally, EnergyPlus requires that the boto python package be installed to run regresion tests
 
