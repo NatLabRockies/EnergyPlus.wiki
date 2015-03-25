@@ -41,7 +41,7 @@ Tests may include some application object declarations, operations, and function
 
 The tests will build into a single executable that runs all the tests in the same folder with other build targets. `EnergyPlus_tests.exe` reports test results to standard output.
 
-To run a subset of the tests you can add a `--gtest-filter` argument such as:
+To run a subset of the tests you can add a `--gtest_filter` argument such as:
 ```
 EnergyPlus_tests.exe --gtest_filter="MyClassTest.*"
 ```
