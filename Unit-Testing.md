@@ -43,7 +43,7 @@ The tests will build into a single executable that runs all the tests in the sam
 
 To run a subset of the tests you can add a `--gtest-filter` argument such as:
 ```
-EnergyPlus_tests.exe --gtest-filter="MyClassTest.*"
+EnergyPlus_tests.exe --gtest_filter="MyClassTest.*"
 ```
 to run all tests within one test case. Other wildcard usage is supported to run, for example, a set of tests with similar test names.
 
