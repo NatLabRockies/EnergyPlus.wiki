@@ -29,6 +29,25 @@ The order in which class members are initialized is determined by their order of
 
 The new C++11 move constructors are very useful for performance, especially for larger objects that own heap-allocated data or other expensive resources. Understanding what they are, when the default move constructors are provided and suffice, and how to write them is worth the effort.
 
+## EnergyPlus-Specific Tips
+
+Below are some tips that are specific to EnergyPlus, either due to its coding usage or the conversion from Fortran.
+
+### Optional Arguments
+
+The ObjexxFCL Optional mechanism emulates the semantics of Fortran OPTIONAL arguments, which were widely used in EnergyPlus. This is a valid and safe technique, similar to Boost.Optional, that can be useful in limited scenarios when a complex pattern of optional arguments is needed. There is some runtime overhead to create the Optional wrapper objects on each function call so it can be a performance problem in high call count functions. There is also a small compile time overhead, code size impacts, and the issue of using a tool that is not going to be familiar to general C++ developers. For these reasons it is recommended that we gradually move away from Optional usage in EnergyPlus except perhaps for some limited situations where it is substantially simplifying code.
+
+Overview:
+* We should migrate away from Optional, starting with places where it can be easily replaced by overloading or C++ default arguments.
+* The large number of optional arguments in some EnergyPlus interfaces are a Fortran-ism that should get better as a side effect of OO migration so it may be best to leave them alone until a module is refactored to OO rather than doing the large job of replacing them in one gulp.
+* Continuing to use Optional where it is already in use is not terrible for now but is best avoided in new interfaces/modules.
+
+Migration Options:
+* If the function can operate correctly with a default value for the argument then C++ default argument usage is preferred. The default would have to be either an OK value to use or an out of normal domain "sentinel" value that means "nothing passed". C++ default arguments can be intermixed with Optional arguments at the end of an argument list so a function does not have to be fully migrated all at once and new arguments can be added with C++ style.
+ * Default argument values should avoid expensive construction such as `std::string const & s = ""`
+* If there is no "sentinel" value that can be used to signal "nothing passed" a separate boolean sentinel argument could be paired with the value (or combined in a std::pair). It could be argued that this is not better than Optional.
+* If there are only 1 or 2 arguments that may or may not be present overloaded functions should be considered instead of default arguments.
+
 ## Resources
 
 ### C++ Resources
