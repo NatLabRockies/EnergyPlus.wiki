@@ -15,7 +15,8 @@ These guidelines will gradually become enforced by both code scanning tools and 
 * No trailing spaces are allowed: Most good editors/IDEs can be set to trim off trailing spaces on Save and stand-alone tools can do this
 
 ## Indentation
-* Tab indentation is used
+* Hard tab indentation is used
+* Tip: Setting editors to display tabs as 3+ spaces allows a line to be commented out with `//` at col 1 without altering indentation alignment
 
 ## Line Wrapping
 * Line wrapping is discouraged for now: Most editors/IDEs can do soft wrapping in the display
@@ -56,9 +57,9 @@ These guidelines will gradually become enforced by both code scanning tools and 
 
 # Namespaces
 
-* namespaces are normally given lowercase names
+* Namespaces are normally given lowercase names
 * No extra indentation in namespaces
-* namespaces are marked like this:
+* Namespaces are marked like this:
 ```cpp
 namespace thing1 {
 namespace thing2 {
@@ -66,3 +67,10 @@ namespace thing2 {
 } // thing2
 } // thing1
 ```
+
+# Naming
+
+* CamelCase should be used for type (class, struct, union, enum, ...) names
+* camelCase should be used for variable (including class/struct instance) names
+* Exceptions can be made when the case of a name has particular significance such as providing Name() and NAME() methods to get an item's name with Tile or UPPER case
+* Underscores can be used within more complicated camel case names with multiple parts for readability
