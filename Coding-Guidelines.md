@@ -32,9 +32,9 @@ These guidelines will gradually become enforced by both code scanning tools and 
 #define NamespaceName_FileName_hh_INCLUDED
 ...
 #endif
+```
 
 ## Includes
-
 * Includes must be complete and minimal:
   * Headers should include everything they need so that they can be compiled if included alone in a .cc file
   * Headers should not include anything they don't need: "weaker" forward declarations or forward declaration headers should be used instead of full headers wherever they suffice
