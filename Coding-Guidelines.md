@@ -10,6 +10,7 @@
 [C++ Usage](#c-usage)  
 [Object-Oriented C++](#object-oriented-c)  
 [Performance](#performance)  
+[Resources](#resources)  
 
 # Introduction
 
@@ -84,9 +85,17 @@ At this time EnergyPlus does not adhere to some of these rules due to its recent
 ```
 
 ## Includes
+* Use `<>` include wrappers with complete local paths relative to the source root rather than `""` because they fully specify the search logic:
+```cpp
+#include <path/to/MyClass.hh>
+```
 * Includes must be complete and minimal:
   * Headers should include everything they need so that they can be compiled if included alone in a .cc file
-  * Headers should not include anything they don't need: "weaker" forward declarations or forward declaration headers should be used instead of full headers wherever they suffice
+  * Headers should not include anything they don't need
+  * Forward declarations (or forward declaration headers) should be used instead of full headers wherever they suffice:
+    * A type only appears in a declaration
+    * A function definition argument that is passed by reference or pointer and only used to pass along to other functions by reference or pointer
+    * If you aren't sure try the forward declaration: the compiler will tell you if it isn't enough
 * When you modify a file you are responsible for checking for any obsolete, duplicate, or too-strong headers
 * Includes should be grouped into sections in this order and with these comments:
 ```cpp
@@ -102,6 +111,15 @@ At this time EnergyPlus does not adhere to some of these rules due to its recent
 * A .cc file should include its own header file first in the EnergyPlus Headers section
 * A .hh file should include any base header(s) first in the EnergyPlus Headers section
 * Other headers should be in alphabetical order in each section
+
+# Declarations
+* Declare (and initialize if needed) variables as close as possible to and in the smallest scope around their point of first use:
+  * Adding scoping {} braces around a code block to localize the scope of a variable can be useful
+* Prefer construction syntax for constructing objects instead of assignment syntax:
+```cpp
+   X x( a );         instead of   X x = a;
+   Y y( a, b, c );   instead of   Y y = Y( a, b, c );
+```
 
 # Naming
 
@@ -127,14 +145,10 @@ namespace thing2 {
 } // thing1
 ```
 
-# Declarations
-* Declare (and initialize if needed) variables as close as possible to and in the smallest scope around their point of first use:
-  * Adding scoping {} braces around a code block to localize the scope of a variable can be useful
-* Prefer construction syntax for constructing objects instead of assignment syntax:
-```cpp
-   X x( a );         instead of   X x = a;
-   Y y( a, b, c );   instead of   Y y = Y( a, b, c );
-```
+## Using Declarations & Directives
+* Prefer specific using declarations such as `using pkg::name` over using directives such as `using namespace pkg`
+* Never put a using declaration or directive at file or namespace scope in a header ("infects" including files)
+* Prefer placing using declarations and directives in a narrow scope where they are needed
 
 # Formatting Style
 
@@ -250,6 +264,8 @@ var = 2 * foo( arg1, arg2 );
 ```
 
 ## Comments
+* Prefer `// trailing comment` to `/* inline comment */`
+  * Inline comments are acceptable in limited situations such as in function call argument lists when breaking into multiple lines would harm clarity
 * Leave a single space after `// ` before the comment contents
 * Tag comments directly after the `//` for some basic categories to aid code searching. The list of tags will evolve but here is a starter set:
 * Permanent comments should be indented (with tabs) to the same column as the code to which they apply
@@ -293,20 +309,41 @@ var = 2 * foo( arg1, arg2 );
 * Pass large (non-builtin) types by reference
   * This includes std::string!!!
   * In some cases move semantics mean this is relaxed
-* Use `++var` and `--var`, not `var++` and `var--` if returning the old value is not needed:
-  * Faster in the old days with poor optimizers that didn't fix this for you
-  * Expresses intent
+* Use `++var` and `--var`, not `var++` and `var--` if returning the old value is not needed: It isn't faster in optimized builds anymore but it does express the intent better
 * Use size types like `std::size_t` instead of `int` when comparing against sizes to avoid compiler warnings
 * Prefer the exact-sized types in the cstdint header to types like `long int` that have different sizes on different platforms
+* Use `nullptr` instead of `0` or `NULL` for a null pointer value
+* Avoid the use of macros
+* Avoid global (including namespace scope) data in new code
+
+### Classes & Structs
+* Constructors should initialize data members in the initializer list section rather than inside the constructor body whenever possible:
+```cpp
+MyClass( X const & x ) :
+	x_( x )
+{}
+```
+* Constructor initializer lists should have data members in their declared order since that is the order they are actually initialized and mixing them will lead to compiler warnings
+* Constructor initializer lists should skip data members and base classes being default initialized
+  * std::string default initializes to the empty string so putting things like `name( "" )` in initializer lists is not needed
 
 ## Recommendations
 
 ### Classes
 * Don't use `this->` prefixes on all class members (hurts readability and is rarely needed for disambiguation)
+* Use `x_` for private data and `x()` (not `getX()`) for simple accessors
+  * If the class must control modifications of x_ (such as to make other changes to maintain invariants) the "set" method can be
+```cpp
+x( X const & x ) // Pass by value if X is builtin type
+{
+	x_ = x;
+}
+```
+  * If the `x` getter and setter methods have different access specifiers (public, protected, or private) having them be overloads can create problems with using declarations: In that case using `set_x` for the setter is fine (and this is an example where setX camelCase rule is best relaxed)
 
 ### Const
-* Use const maximally
-* Use const on pass-by-value arguments to have compiler catch someone modifying them in the mistaken assumption that it will alter the passed variable
+* Use const maximally on variables and arguments to document and enforce intent
+* Use const on pass-by-value arguments that are not and should not be altered to have the compiler catch someone modifying them in the mistaken assumption that it will alter the passed variable
 
 ### Aliases
 * Use shorthand reference aliases for complicated objects like `array(x).foo(a,b,c).q(3)` to reduce typing and thus bug exposures and to improve performance
@@ -329,8 +366,8 @@ var = 2 * foo( arg1, arg2 );
 * Don't use the scanf/printf family of functions: These are another notorious source of hard to find bugs
 * Don't iterate over a collection while inserting/deleting objects into it unless you know that the operations are guaranteed not to invalidate iterators
   * This varies depending on the container type so even if it works now someone may change the container type later and introduce a bug: Add a // WARNING comment
-* Use assertions to test for events that should not occur for any normal program inputs and operations: function pre- and post-conditions, object invariants, divisions by zero, and so forth
-* Use run-time if blocks to test for errors that could happen in normal program operation:
+* Use assertions to test for events that should not occur for any program inputs and operations: function pre- and post-conditions, object invariants, divisions by zero, and so forth
+* Use run-time if blocks to test for errors that could happen in normal program operation due to invalid inputs or system resource limitations:
   * Errors should generate useful reports that include the values of relevant variables
   * Use a macro function to exit from an error condition that shows you the file and line number where the exit originated
 * Use const maximally: If something shouldn't be changed declare it const:
@@ -341,7 +378,7 @@ var = 2 * foo( arg1, arg2 );
 * Add unit tests for new functions and classes and make sure they pass before your code is released
 
 ## Memory Management
-* Doing memory management with raw pointers is VERY HARD to do right and leaves holes for the next modifier of your code to add bugs: Use smart pointers and very careful, assert-checked code with lots of // WARNING comments near any place where there is an exposure to bugs
+* Doing memory management with raw pointers is *very hard* to do right and leaves holes for the next modifier of your code to add bugs: Use smart pointers and very careful, assert-checked code with lots of // WARNING comments near any place where there is an exposure to bugs
 * Set a pointer to zero right after you call delete on it unless you are about to exit the destructor of the class containing the pointer
 * Never allocate an object on the heap (with 'new') in one scope and pass it out as a raw pointer expecting the users to remember to delete it: Either retain lifetime control of the object in a class or smart pointer
 * If you allocate an object with new in a loop/scope delete it in that same scope, otherwise you can get a memory leak like this:
@@ -415,9 +452,20 @@ void operator =( Base && ) = default; // Move assignment
 * Hoist as much computation out of inner loops as you can
 * The C++ standard container types have very different (and sometimes nasty) performance profiles: Choose the right container type or design one that better meets your needs
 * Don't stick a conditional test in the middle of a performance-critical function or loop unless you are sure there is no alternative: Sometimes a special version of a function is justified to avoid taking a performance hit
-* Avoid dynamic allocation in loops and frequently called functions: This can include the construction of objects that allocate heap memory as well as explicit calls to new
+* Avoid dynamic (heap) allocation in loops and frequently called functions: This can include the construction of objects that allocate heap memory as well as explicit calls to new
+  * Objects that use heap allocation in high call-count functions can sometimes be made static and reused (with any necessary reinitializtion) on each call to improve performance
 * ObjexxFCL Arrays of rank greater than one are row-major ordered and so are most efficiently accessed in loops where the innermost loop varies the last index
 * ObjexxFCL Array linear indexing with operator[] can provide a big speed boost for performance-critical code sections at some cost to code clarity: See the ObjexxFCL documentation for details on linear indexing
 * Built-in numeric and bool types are slightly more efficiently passed to functions by value rather than by reference (when the function does not need to modify the actual argument's value):
   * You can declare the argument as passed by constant value to document and check at compile-time that the function does not alter the argument
-* Use prefix increment/decrement (++i), not postfix (i++), unless you really need the "old" value in the expression (a rare usage): It is sometimes faster (esp. in debug builds and for user-defined types)
+* Classes with heap allocated resources should usually have user-defined move constructors and assignment operators as well as the traditional "Rule of 3" items (copy constructor, copy assignment operator, and destructor)
+* Exploit C++ short-circuit conditional evaluations for performance by considering cost and true/false distribution of each conditional expression: putting inexpensive expressions leftmost is normally best
+
+# Resources
+* [C++ Reference](http://en.cppreference.com/w/)
+* [cplusplus.com](http://www.cplusplus.com/)
+* [C++ Reference Guide](http://www.informit.com/guides/guide.aspx?g=cplusplus)
+* [C++ FAQ](https://isocpp.org/faq)
+* [C++ Coding Standards](http://www.gotw.ca/publications/c++cs.htm)
+* [Effective C++ Series](http://www.aristeia.com/books.html)
+* [High Integrity C++ Coding Standard](http://www.codingstandard.com/section/index/)
