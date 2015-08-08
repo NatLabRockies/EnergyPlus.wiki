@@ -1,3 +1,16 @@
+# Table of Contents
+[Introduction](#Introduction)
+[Source Files](#Source Files)
+[Source Organization](#Source Organization)
+[Source Structure](#Source Structure)
+[Naming](#Naming)
+[Namespaces](#Namespaces)
+[Declarations](#Declarations)
+[Formatting Style](#Formatting Style)
+[C++ Usage](#C++ Usage)
+[Object-Oriented C++](#Object-Oriented C++)
+[Performance](#Performance)
+
 # Introduction
 
 This is the preliminary EnergyPlus C++ coding guidelines. It is likely that this will evolve and grow considerably over time.
