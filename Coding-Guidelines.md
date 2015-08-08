@@ -98,6 +98,8 @@ At this time EnergyPlus does not adhere to some of these rules due to its recent
 * C++ library lower_case naming can be used for code that is analogous to a standard library component like a custom container
 * Underscores can be used within more complicated camel case names with multiple parts for readability
 * Use OO naming: names don't need to indicate the concrete class or expose information about the implementation details
+* Use clear, non-cryptic names
+* Use contextual names to avoid redundancies: ```myWidget.name``` not ```myWidget.widgetName```
 
 # Namespaces
 
@@ -110,6 +112,15 @@ namespace thing2 {
 ...
 } // thing2
 } // thing1
+```
+
+# Declarations
+* Declare (and initialize if needed) variables as close as possible to and in the smallest scope around their point of first use:
+  * Adding scoping {} braces around a code block to localize the scope of a variable can be useful
+* Prefer construction syntax for constructing objects instead of assignment syntax:
+```cpp
+   X x( a );         instead of   X x = a;
+   Y y( a, b, c );   instead of   Y y = Y( a, b, c );
 ```
 
 # Formatting Style
@@ -200,6 +211,19 @@ while ( ... ) {
 }
 
 ```
+* Conditional statements that wrap onto multiple lines should use {} braces even if there is only one action statement so that someone doesn't add another statement thinking it is in the same conditional block:
+```cpp
+// Wrong
+if ( condition )
+   freds_function(); 
+   dinos_function(); // Oops! Dino didn't notice there was no block
+
+// Correct
+if ( condition ) {
+   freds_function();
+   dinos_function(); // That's what Dino meant
+}
+```
 
 ## Whitespace
 * Use one blank line between code sections when it aids clarity
@@ -207,7 +231,7 @@ while ( ... ) {
 * Use spaces to make code more readable for everyone:
   * Put single spaces around operators
   * Put spaces after commas
-  * Put spaces inside parentheses of functions
+  * Put spaces inside parentheses of functions and angle brackets of templates
 ```cpp
 var = 2 * foo( arg1, arg2 );
 ```
@@ -259,6 +283,8 @@ var = 2 * foo( arg1, arg2 );
 * Use `++var` and `--var`, not `var++` and `var--` if returning the old value is not needed:
   * Faster in the old days with poor optimizers that didn't fix this for you
   * Expresses intent
+* Use size types like `std::size_t` instead of `int` when comparing against sizes to avoid compiler warnings
+* Prefer the exact-sized types in the cstdint header to types like `long int` that have different sizes on different platforms
 
 ## Recommendations
 
@@ -370,3 +396,15 @@ void operator =( Base && ) = default; // Move assignment
 * Resource Management
   * Prefer to acquire resources (heap memory, file handles, etc.) in the constructor and always release such resources in the destructor (this is sometimes called RAII)
   * Never pass out a raw resource with the expectation that the using code will release it for you: Use ownership managing smart pointers and analogous "smart" handles for such purposes
+
+# Performance
+* Don't expend a lot of effort optimizing performance of non-performance-critical parts of the code: The guidelines below assume that you are working on code where you know the performance can matter. But don't write something the slow way when the fast way is just as easy and clear: That is called "premature pessimation".
+* Hoist as much computation out of inner loops as you can
+* The C++ standard container types have very different (and sometimes nasty) performance profiles: Choose the right container type or design one that better meets your needs
+* Don't stick a conditional test in the middle of a performance-critical function or loop unless you are sure there is no alternative: Sometimes a special version of a function is justified to avoid taking a performance hit
+* Avoid dynamic allocation in loops and frequently called functions: This can include the construction of objects that allocate heap memory as well as explicit calls to new
+* ObjexxFCL Arrays of rank greater than one are row-major ordered and so are most efficiently accessed in loops where the innermost loop varies the last index
+* ObjexxFCL Array linear indexing with operator[] can provide a big speed boost for performance-critical code sections at some cost to code clarity: See the ObjexxFCL documentation for details on linear indexing
+* Built-in numeric and bool types are slightly more efficiently passed to functions by value rather than by reference (when the function does not need to modify the actual argument's value):
+  * You can declare the argument as passed by constant value to document and check at compile-time that the function does not alter the argument
+* Use prefix increment/decrement (++i), not postfix (i++), unless you really need the "old" value in the expression (a rare usage): It is sometimes faster (esp. in debug builds and for user-defined types)
