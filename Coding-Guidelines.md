@@ -283,3 +283,90 @@ var = 2 * foo( arg1, arg2 );
 * Prefer natural/native C++ constructs for new and refactored code: Don't just copy and paste similar code: Ask for advice if unsure what a "native" approach might look like
 * Try to avoid global/namespace data in new code where practical
 * Use class owned file resources instead of adding more global files
+
+## Reliability
+* Don't try to do memory management with raw pointers and new/delete calls unless you really know what you are doing: Use std::unique_ptr or another, appropriate, smart pointer to manage the lifetime for you
+* Don't use C style arrays: Buffer overflows are a very common source of hard to find bugs
+* Don't use the scanf/printf family of functions: These are another notorious source of hard to find bugs
+* Don't iterate over a collection while inserting/deleting objects into it unless you know that the operations are guaranteed not to invalidate iterators
+  * This varies depending on the container type so even if it works now someone may change the container type later and introduce a bug: Add a // WARNING comment
+* Use assertions to test for events that should not occur for any normal program inputs and operations: function pre- and post-conditions, object invariants, divisions by zero, and so forth
+* Use run-time if blocks to test for errors that could happen in normal program operation:
+  * Errors should generate useful reports that include the values of relevant variables
+  * Use a macro function to exit from an error condition that shows you the file and line number where the exit originated
+* Use const maximally: If something shouldn't be changed declare it const:
+  * Combine declaration with initialization where possible to allow logically const objects to be declared const
+* Consider "edge cases" when developing algorithms and make sure your code handles unexpected inputs
+* Eliminate all legitimate compiler warnings: If a compiler has a intrusive and rarely useful warning it is OK to suppress it if the compiler has switches for that
+* Test on as many platforms and compilers as you can, especially after substantial changes
+* Add unit tests for new functions and classes and make sure they pass before your code is released
+
+## Memory Management
+* Doing memory management with raw pointers is VERY HARD to do right and leaves holes for the next modifier of your code to add bugs: Use smart pointers and very careful, assert-checked code with lots of // WARNING comments near any place where there is an exposure to bugs
+* Set a pointer to zero right after you call delete on it unless you are about to exit the destructor of the class containing the pointer
+* Never allocate an object on the heap (with 'new') in one scope and pass it out as a raw pointer expecting the users to remember to delete it: Either retain lifetime control of the object in a class or smart pointer
+* If you allocate an object with new in a loop/scope delete it in that same scope, otherwise you can get a memory leak like this:
+```cpp
+   X * x_p;
+   for ( int i = 1; i <= n; ++i ) {
+      x_p = new X();
+      // Do something with x_p
+   }
+   delete x_p; // This only cleans up the last one: The others leaked
+```
+* Use owning_ptr and access_ptr intrusive smart pointers for safe memory management:
+  * Use std::shared_ptr< MyType > for shared ownership of objects in collections: This lets you deal with membership and forget about ownership
+
+# Object-Oriented C++
+
+## OO Design
+* A class should represent a coherent entity with a well-defined and limited set of responsibilities and services
+* A class should be simple enough that its valid states and invariants can be defined and tested
+* Document the invariants in the top of the Class.hh
+* Test a class' invariant state is preserved by every modifying operation with asserts
+* Classes with invariant state should not expose their state-related data members to external modification: Instead of:
+```cpp
+Type & x() { return x_; }
+```
+use:
+```cpp
+   void x( Type const & x_a ) { x_ = x_a; /* Check invariants here */ }
+```
+* Insulate users of your classes from implementation details:
+  * Data members should generally be private
+  * Prefer to provide services on the class' containers or provide iterators to them rather than accessors returning the container so that users of the class are less coupled to the type of container
+* You don't need to provide accessors for every data member: Distinguish the external properties of a class from its internal details
+* You don't need to provide a non-const accessor for every data member with a const accessor
+* If your class allocates data on the heap (with 'new') you will generally need so-called "deep copying" semantics so you will have to provide a copy constructor, a destructor, and a copy assignment operator: This is sometimes called the Rule of Five (was Rule of Three before C++11 added move constructors and assignment)
+* If you don't want copying you can declare the copy constructor and/or assignment operator without defining them
+
+## Inheritance
+* Base classes should not be instantiable and should prevent slicing. If default (automatically provided) implementations of the constructor and assignment operators are appropriate it might look as below. For some classes the non-default versions would appear instead.
+```cpp
+protected: // Constructors
+Base() = default; // Default constructor
+Base( Base const & ) = default; // Copy constructor
+Base( Base && ) = default; // Move constructor
+
+public: // Destructor   (public and virtual)
+virtual
+~Base()
+{}
+
+protected: // Assignment
+void operator =( Base const & ) = default; // Copy assignment
+void operator =( Base && ) = default; // Move assignment
+
+```
+* Base classes should declare protected assignment operators unless you are sure you want to allow cross assignment between the derived types (this generally leads to "slicing" off of some data members)
+* Base classes should have a virtual destructor (unless you know and need a rare exception to this rule)
+
+## Depedencies
+* Limit dependencies
+  * Put coupling operations (those that pull in another class' Class.hh header) in your class' .cc file if inlining them isn't essential
+  * Use free (non-class) functions for complex multi-class operations to keep the classes decoupled
+
+## Resources
+* Resource Management
+  * Prefer to acquire resources (heap memory, file handles, etc.) in the constructor and always release such resources in the destructor (this is sometimes called RAII)
+  * Never pass out a raw resource with the expectation that the using code will release it for you: Use ownership managing smart pointers and analogous "smart" handles for such purposes
