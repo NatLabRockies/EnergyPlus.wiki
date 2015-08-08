@@ -1,15 +1,15 @@
 # Table of Contents
-[Introduction](#Introduction)  
-[Source Files](#Source Files)  
-[Source Organization](#Source Organization)  
-[Source Structure](#Source Structure)  
-[Naming](#Naming)  
-[Namespaces](#Namespaces)  
-[Declarations](#Declarations)  
-[Formatting Style](#Formatting Style)  
-[C++ Usage](#C++ Usage)  
-[Object-Oriented C++](#Object-Oriented C++)  
-[Performance](#Performance)  
+[Introduction](#introduction)  
+[Source Files](#source-files)  
+[Source Organization](#source-organization)  
+[Source Structure](#source-structure)  
+[Naming](#naming)  
+[Namespaces](#namespaces)  
+[Declarations](#declarations)  
+[Formatting Style](#formatting-style)  
+[C++ Usage](#c-Usage)  
+[Object-Oriented C++](#object-oriented-c)  
+[Performance](#performance)  
 
 # Introduction
 
