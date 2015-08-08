@@ -390,8 +390,7 @@ x( X const & x ) // Pass by value if X is builtin type
    }
    delete x_p; // This only cleans up the last one: The others leaked
 ```
-* Use owning_ptr and access_ptr intrusive smart pointers for safe memory management:
-  * Use std::shared_ptr< MyType > for shared ownership of objects in collections: This lets you deal with membership and forget about ownership
+* Use `std::shared_ptr< MyType >` for shared ownership of objects in collections: This lets you deal with membership and forget about ownership
 
 # Object-Oriented C++
 
