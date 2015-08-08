@@ -7,7 +7,7 @@
 [Namespaces](#namespaces)  
 [Declarations](#declarations)  
 [Formatting Style](#formatting-style)  
-[C++ Usage](#c-Usage)  
+[C++ Usage](#c-usage)  
 [Object-Oriented C++](#object-oriented-c)  
 [Performance](#performance)  
 
