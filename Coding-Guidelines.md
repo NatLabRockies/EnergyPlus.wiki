@@ -14,7 +14,15 @@ At this time EnergyPlus does not adhere to some of these rules due to its recent
 
 # Source Organization
 
-# Dependencies
+## Goals
+* Smaller source files for lower coupling and fast compiles
+* Maximal use of forward declarations instead of full header inclusion to lower coupling and speed up compilation
+* Dependency management
+
+## General Guidelines
+* Organize the source into coherent packages of manageable size: A package is generally implemented as a namespace and can live in its own subdirectory
+
+## Dependencies
 * Code should be organized in conceptual layers with dependencies carefully thought out. Dependencies between source files can become a problem with C++, both in terms of the need to avoid circular dependencies and to avoid long compilation times.
   * High-level components can use and depend on lower level "utility" components but the opposite would indicate a design flaw
   * Finer source granularity can reduce dependency and compile speed problems
@@ -22,11 +30,19 @@ At this time EnergyPlus does not adhere to some of these rules due to its recent
 
 ## Classes
 * One pair of .hh and .cc files per class is usually preferable
+* A forward declaration header with a .fwd.hh extension is recommended to make it easier for other code to forward declare a class that lives in a namespace. A forward declaration may also provide convenient aliases for class templates.
+* Put class method implementations in the .cc file if they would require inclusion of "heavy" header files into the .hh file (unless inlining them is important for performance) or are too big or slow to make inlining useful
+
+## Header Files
+* A header file should be self-contained (compilable) and include no more than it needs to
 
 ## Namespaces
 * Namespaces should be used to associate parts of a coherent "package" that work together to provide some functionality
 * Namespaces placed in the corresponding subdirectory can be used to group a package: It is recommended that EnergyPlus start to move to namespace directories and away from a monolithic source directory
-* The use of namespaces increases the benefit of having a .fwd.hh forward declaration header for each class
+* The use of namespaces increases the benefit of having .fwd.hh forward declaration headers for classes (writing out such forward declarations is tedious)
+
+## File Naming
+* File names should match the contained class name exactly: MyClass.hh declares MyClass
 
 # Source Structure
 
