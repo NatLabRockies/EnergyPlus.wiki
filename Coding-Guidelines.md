@@ -70,7 +70,7 @@ At this time EnergyPlus does not adhere to some of these rules due to its recent
 ## Line Wrapping
 * Line wrapping is discouraged for now: Most editors/IDEs can do soft wrapping in the display
 * Line wrapping that is permitted should wrap at the same indentation as the initial line but with a single extra indent space
-  * emacs style wrapping (aligning wrapped lines at the open parenthesis of a function is not allowed
+  * emacs style wrapping (aligning wrapped lines at the open parenthesis of a function) is not allowed
 * Function arguments that are wrapped on separate lines should get an extra tab indent
 * Functions with more than a few arguments should be wrapped to one argument per line
 * Functions with one argument should not wrap the argument to a separate line unless an argument comment is needed or it is part of a family of functions that have wrapped multiple arguments
