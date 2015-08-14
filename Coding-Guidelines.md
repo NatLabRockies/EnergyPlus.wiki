@@ -419,18 +419,24 @@ use:
 * Base classes should not be instantiable and should prevent slicing. If default (automatically provided) implementations of the constructor and assignment operators are appropriate it might look as below. For some classes the non-default versions would appear instead.
 ```cpp
 protected: // Constructors
-Base() = default; // Default constructor
-Base( Base const & ) = default; // Copy constructor
-Base( Base && ) = default; // Move constructor
+
+	Base() = default; // Default constructor
+	Base( Base const & ) = default; // Copy constructor
+	Base( Base && ) = default; // Move constructor
 
 public: // Destructor   (public and virtual)
-virtual
-~Base()
-{}
+
+	virtual
+	~Base()
+	{}
 
 protected: // Assignment
-void operator =( Base const & ) = default; // Copy assignment
-void operator =( Base && ) = default; // Move assignment
+
+	Base &
+	operator =( Base const & ) = default; // Copy assignment
+
+	Base &
+	operator =( Base && ) = default; // Move assignment
 
 ```
 * Base classes should declare protected assignment operators unless you are sure you want to allow cross assignment between the derived types (this generally leads to "slicing" off of some data members)
