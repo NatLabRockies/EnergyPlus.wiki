@@ -275,7 +275,6 @@ var = 2 * foo( arg1, arg2 );
 * Every source file (.hh and .cc) should have the following copyright comment at the botton of the file (outside of all namespace scoping):
 ```
 //=================================================================================
-//
 // NOTICE
 //
 // Copyright (c) 1996-2015 The Board of Trustees of the University of Illinois
