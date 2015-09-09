@@ -382,12 +382,12 @@ x( X const & x ) // Pass by value if X is builtin type
 * Never allocate an object on the heap (with 'new') in one scope and pass it out as a raw pointer expecting the users to remember to delete it: Either retain lifetime control of the object in a class or smart pointer
 * If you allocate an object with new in a loop/scope delete it in that same scope, otherwise you can get a memory leak like this:
 ```cpp
-   X * x_p;
-   for ( int i = 1; i <= n; ++i ) {
-      x_p = new X();
-      // Do something with x_p
-   }
-   delete x_p; // This only cleans up the last one: The others leaked
+X * x_p;
+for ( int i = 1; i <= n; ++i ) {
+   x_p = new X();
+   // Do something with x_p
+}
+delete x_p; // This only cleans up the last one: The others leaked
 ```
 * Use `std::shared_ptr< MyType >` for shared ownership of objects in collections: This lets you deal with membership and forget about ownership
 
@@ -404,7 +404,7 @@ Type & x() { return x_; }
 ```
 use:
 ```cpp
-   void x( Type const & x_a ) { x_ = x_a; /* Check invariants here */ }
+void x( Type const & x_a ) { x_ = x_a; /* Check invariants here */ }
 ```
 * Insulate users of your classes from implementation details:
   * Data members should generally be private
