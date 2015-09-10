@@ -271,6 +271,28 @@ var = 2 * foo( arg1, arg2 );
 * Permanent comments should be indented (with tabs) to the same column as the code to which they apply
 * Commented out code sections normally should have the `//`` at col 1
 
+## File/Class/Function Comment Blocks
+Much of the inherited Fortran subroutine/function comment block is not a good fit for C++. Unless/until we adopt tagged commenting for documentation systems such as Doxygen the following style of comment block is recommended. A comment block is not necessary for each method in a class since many methods are obvious "boilerplate" like getters and setters.
+```cpp
+// Package: Brief Description of the File/Component/Function
+//
+// Author: Your Name (YourEmail@your.domain)
+//
+// Purpose: Short description of the purpose of the code
+//
+// History:
+//  Sep 2015: Your Name: Initial version
+//  Oct 2015: Jane Doe: Added support for new widget
+//
+// Notes:
+//  Note on method used
+//  References for algorithm
+//  Other important information
+
+```
+* History entries should be made for significant revisions: small updates are tracked by Git
+* Notes section is optional
+
 ## Copyright
 * Every source file (.hh and .cc) should have the following copyright comment at the botton of the file (outside of all namespace scoping):
 ```
