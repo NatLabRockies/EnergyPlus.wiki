@@ -43,7 +43,7 @@ General Compiler Option Notes:
   * Visual C++ 2015:
     * Seems to work fine but possibly some mild performance regressions for EnergyPlus release builds
     * Improved C++11 support will be helpful when we set this as the minimum supported Visual C++ version
-    * ObjexxFCL Print unit test update is available in #5204 to handle a minor issue (change to formatting of "infinite" floating point values) 
+    * ObjexxFCL Print unit test update is available in [#5204](https://github.com/NREL/EnergyPlus/pull/5204) to handle a minor issue (change to formatting of "infinite" floating point values) 
     * This compiler breaks Intel C++ 15 (and probably earlier) but works with Intel C++ 16
 * Intel C++:
   * This is a very slow compiler so it may not be ideal for day-to-day development
@@ -52,7 +52,7 @@ General Compiler Option Notes:
   * Intel C++ 14.0.3 or later work well for EnergyPlus
   * Intel C++ 15.0 seems to work fine: small numerical differences compared to 14.0 seen with release build
     * Installing Visual C++ 2015 breaks Intel C++ 15 (and probably earlier)
-  * Intel C++ 16.0 has a bug that interferes with the ObjexxFCL formatted i/o system but a work-around is available in #5204
+  * Intel C++ 16.0 has a bug that interferes with the ObjexxFCL formatted i/o system but a work-around is available in [#5204](https://github.com/NREL/EnergyPlus/pull/5204)
 * MinGW GCC:
   * Suggest 64-bit packages from [MinGW-w64](http://sourceforge.net/projects/mingw-w64/files/Toolchains%20targetting%20Win64/Personal%20Builds/mingw-builds/)
   * MinGW GCC 4.8.x or later seem to work fine
