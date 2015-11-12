@@ -67,7 +67,7 @@ Some strategies for growing the unit testing coverage of EnergyPlus:
 
 ## clear_state()
 
-Include all non-static, non-const variables in the namespace. The variables should be set to the value they are assigned initially (often 0). All vectors/arrays should be deallocated. Basically you are returning all the variables to their original state as if the code is run for the first time. 
+As unit tests are added to new parts of the legacy code base, it will often be necessary to add, or expand existing, clear_state() routines. The purpose of clear_state is to return to the state the program would be in if the executable had completely exited and restarted. Include all non-static, non-const variables in the namespace. The variables should be set to the value they are assigned initially (often 0). All vectors/arrays should be deallocated. Basically you are returning all the variables to their original state as if the code is run for the first time. 
 
 Some one-time setup flags that are static in the routines may need to be hoisted to the namespace so they can be cleared. It is a good idea to prepend the name of the routine to the name of the one-time flag. You could put them in an unnamed namespace so that other files cannot access them. You don't have to move up all the static vars that are down in the routines, just those that control program flow and would otherwise keep things from being allocated again. 
 
@@ -75,7 +75,7 @@ To test if your clear_state() is working it is a good idea to temporarily add an
 
 ## EnergyPlusFixture and Severe and Fatal Errors
 
-When using a GetInput function with EnergyPlusFixture and the process_idf() function sometimes input errors occur since only a few objects are usually sent to process_idf. These problems are usually reported in the eplusout.err file but that is not created when unit testing. One approach is to see the tests in the console window is to include the following right after the GetInput calls 
+When using a GetInput function with EnergyPlusFixture and the process_idf() function sometimes input errors occur since only a few objects are usually sent to process_idf. These problems are usually reported in the eplusout.err file but that is not always created when unit testing. One approach is to see the tests in the console window is to include the following right after the GetInput calls 
 
 ```
 compare_err_stream( "" );
