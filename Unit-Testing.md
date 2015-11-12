@@ -65,5 +65,24 @@ Some strategies for growing the unit testing coverage of EnergyPlus:
 * For code that is too hard to unit test currently at least use assertions to verify pre and post conditions
 * As you work on code think about refactoring it to make it unit test friendly
 
+## clear_state()
+
+Include all non-static, non-const variables in the namespace. The variables should be set to the value they are assigned initially (often 0). All vectors/arrays should be deallocated. Basically you are returning all the variables to their original state as if the code is run for the first time. 
+
+Some one-time setup flags that are static in the routines may need to be hoisted to the namespace so they can be cleared. It is a good idea to prepend the name of the routine to the name of the one-time flag. You could put them in an unnamed namespace so that other files cannot access them. You don't have to move up all the static vars that are down in the routines, just those that control program flow and would otherwise keep things from being allocated again. 
+
+To test if your clear_state() is working it is a good idea to temporarily add an exact duplicate of a unit test to run right after the original and see if anything misbehaves.  Once the duplicate runs fine, it is good to go.  Not a guarantee that something else may still be lurking that may get tripped up in a future unit test, but at least you know everything triggered by the new unit test is being cleared. 
+
+## EnergyPlusFixture and Severe and Fatal Errors
+
+When using a GetInput function with EnergyPlusFixture and the process_idf() function sometimes input errors occur since only a few objects are usually sent to process_idf. These problems are usually reported in the eplusout.err file but that is not created when unit testing. One approach is to see the tests in the console window is to include the following right after the GetInput calls 
+
+```
+compare_err_stream( "" );
+```
+
+This will work unless there is a fatal error, in this case temporarily comment out the ShowFatalError call and you should be able to see the eplusout.err errors in the console window. 
+
+
 ## Tips
 * "Death" tests are nice but can slow down unit test runs on Windows (badly with MinGW GCC) and cause problems when multithreading test runs due to forking on Linux. Probably best to stay away from them or put them in a separate set of tests to be run manually, unthreaded only.
