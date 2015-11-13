@@ -86,3 +86,4 @@ This will work unless there is a fatal error, in this case temporarily comment o
 
 ## Tips
 * "Death" tests are nice but can slow down unit test runs on Windows (badly with MinGW GCC) and cause problems when multithreading test runs due to forking on Linux. Probably best to stay away from them or put them in a separate set of tests to be run manually, unthreaded only.
+* On Windows, you will want to add the "_NO_DEBUG_HEAP=1" Environment setting for the energyplus_tests project. This is because tests using EnergyPlusFixture read in the IDD and that is very slow unless this is set -- see Properties->Configuration Properties->Debugging->Environment 
