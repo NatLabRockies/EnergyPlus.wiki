@@ -45,7 +45,8 @@ To run a subset of the tests you can add a `--gtest_filter` argument such as:
 ```
 EnergyPlus_tests.exe --gtest_filter="MyClassTest.*"
 ```
-to run all tests within one test case. Other wildcard usage is supported to run, for example, a set of tests with similar test names.
+to run all tests within one test case. Other wildcard usage is supported to run, for example, a set of tests with similar test names.  
+When on Windows and running in Visual Studio debugger, the --gtest_filter can be passed as Command Argument so the debugger will startup at the desired unit test -- see Propeties->Configuration Properties->Debugging-Command Arguments. 
 
 ## Getting Fancier
 
