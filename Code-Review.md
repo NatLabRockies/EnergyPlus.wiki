@@ -7,7 +7,7 @@ Developers are not supposed to merge their own pull requests. In general, a sepa
 - [ ] Review the CI test reports
 - [ ]  Run the defect files first with the latest release (or current develop) to confirm the original failure. 
 - [ ]  Pull down the code and do a debug build and run the defect files to make sure everything runs ok.
-- [ ]  Build EnergyPlusTests and run it as a full set (no filter).
+- [ ]  Build energyplus_tests and run it as a full set (no filter).
 - [ ]  Review the code changes and unit test and comment as needed.
 - [ ] Merge
 - [ ] Delete the branch
