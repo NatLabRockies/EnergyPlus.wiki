@@ -43,6 +43,6 @@ During the remainder of the meeting up until the final morning, individual atten
 
 The last morning of the meeting, the approach to refactoring the plant components was refined based on the experience learned by the individual programmers and the following document was collaboratively written:
 
-  [Approach for Refactoring Plant Components](./RefactoringPlantComponentApproach.md)
+  [Approach for Refactoring Plant Components](https://github.com/NREL/EnergyPlus/wiki/RefactoringPlantComponentApproach)
 
 In addition, Kyle showed code that he had been working on for a plant component (HeatPumpWaterHeaterParameterEstimateHeating) that was further refactored using private functions in the class and vector containers. 
