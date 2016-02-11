@@ -16,6 +16,7 @@
  - Use range-based for loops where possible to avoid index dependence ( for (auto & thing : things) )
  - For small, local-ish variables like int, Real64, use the = initialization: int i = 1;
 
+example of preferred indentation
 ```
 class ClassName : public BaseClassName {
 	public:
