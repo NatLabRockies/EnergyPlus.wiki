@@ -15,6 +15,7 @@
  - Use fracking tabs.....for now
  - Use range-based for loops where possible to avoid index dependence ( for (auto & thing : things) )
  - For small, local-ish variables like int, Real64, use the = initialization: int i = 1;
+ - Convert integer types into enums. These are the integer constants historically used to avoid string compares when checking types or key choices.  
 
 example of preferred indentation
 ```
