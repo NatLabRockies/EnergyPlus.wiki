@@ -1,6 +1,6 @@
 # EnergyPlus Refactoring Hackathon Meeting Minutes
 
-**February 2-4, 2015 - Des Plaines, IL (near Chicago)**
+**February 2-4, 2016 - Des Plaines, IL (near Chicago)**
 
 ## Attendees
 
