@@ -26,4 +26,5 @@
 - [[20140507 IterationDemo|Meeting 20140507]]
 - [[20140521 IterationDemo|Meeting 20140521]]
 - [[20150724 Berkeley|20150724 Berkeley]]
+- [[20160202 ChicagoArea|20160202-ChicagoArea]]
 	
