@@ -19,6 +19,7 @@
 - [[Git/GitHub Information|Git Page]]
 - [[Continuous Integration|Continuous Integration]]
 - [[Code Questions|Code Questions]]
+- [[Approach for Refactoring Plant Components|RefactoringPlantComponentApproach]]
 
 ## Meeting Notes and Other Info
 - [[20140402 SanFrancisco|Meeting 20140402]]
