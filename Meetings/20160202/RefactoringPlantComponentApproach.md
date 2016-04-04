@@ -7,15 +7,17 @@
   * (namespace variables, static class variables, arrays.deallocate(), vectors.clear(), add to EnergyPlusFixture)
  - Don't unnecessarily put all variable declarations at the top of the function.
   * Example: put `int i = 0; ...` INSIDE the for() loop, not at the top of the function
- - Virtual Destructors, move constructors, blah,
+ - Include virtual destructors, move constructors
 
 ## Style:
 
  - NameSpacesArePascalCase and ClassNamesArePascalCase and variablesAreCamelCase and functionsAreCamelCase
- - Use fracking tabs.....for now
+ - Use tabs
  - Use range-based for loops where possible to avoid index dependence ( for (auto & thing : things) )
  - For small, local-ish variables like int, Real64, use the = initialization: int i = 1;
- - Convert integer types into enums. These are the integer constants historically used to avoid string compares when checking types or key choices.  
+ - Convert integer types into enums. These are the integer constants historically used to avoid string compares when checking types or key choices.  Use scoped enums (a C++11 feature) when possible.
+ - Rename member variables from X to m_X to avoid variable shadowing.
+ - Eliminate "using" statements and instead use explicit scoping to avoid variable shadowing.
 
 example of preferred indentation
 ```
