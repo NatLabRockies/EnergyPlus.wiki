@@ -24,3 +24,16 @@ main( int argc, const char * argv[] )
 ```
 
 This was removed prior to checking in the branch. 
+
+
+# Debugging Arrays
+
+The library used as as part of converting EnergyPlus from Fortran to C++ is called Objexx and uses arrays that are difficult to understand during debugging in Microsoft Visual Studio. To overcome this issue copy the file from the repository at:
+
+* third_party/ObjexxFCL/visualizer/Array.natvis
+
+Into the local directory on your computer:
+
+* My documents\Visual Studio 2013\Visualizers
+
+This should show the values of these Objexx array the next time you debug EnergyPlus in Microsoft Visual Studio.
