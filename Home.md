@@ -10,6 +10,7 @@
 	- [[EnergyPlusArchive|http://www.github.com/NREL/EnergyPlusArchive]]
 	- [[EnergyPlusRelease|http://www.github.com/NREL/EnergyPlusRelease]]
 - [[Building EnergyPlus|BuildingEnergyPlus]]
+- [[Documentation|Documentation]]
 - [[Developer Information|Dev Index]]
 - [[Performance|Performance]]
 - [[String Migration|Migrating to stdstring]]
