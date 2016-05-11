@@ -12,6 +12,7 @@
 - [[Building EnergyPlus|BuildingEnergyPlus]]
 - [[Developer Information|Dev Index]]
 - [[Performance|Performance]]
+- [[Documentation|Documentation]]
 - [[String Migration|Migrating to stdstring]]
 - [[Unit Testing|Unit Testing]]
 - [[Development Tips & Resources|Development-Tips-&-Resources]]
