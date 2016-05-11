@@ -4,7 +4,7 @@ The EnergyPlus documentation is written in LaTeX.  This page contains some infor
 
 ## Documentation Structure
 
-The documentation is located in a folder called [doc/](https://github.com/NREL/EnergyPlus/tree/master/doc).  Each pdf has its own subdirectory in that folder, although there are a `header.tex` and `title.tex` that are common to all document.  Inside each subdirectory, there is a _main_ file with the same name as the document that defines the document title, some pdf metadata, begins the document, and inputs supporting documents that each contain document _chapters_.  These supporting documents can then import further supporting documents at the _section_, then _subsection_ levels and so on.  All graphics are stored at the document/media folder level.
+The documentation is located in a folder called [doc/](https://github.com/NREL/EnergyPlus/tree/develop/doc).  Each pdf has its own subdirectory in that folder, although there are a `header.tex` and `title.tex` that are common to all document.  Inside each subdirectory, there is a _main_ file with the same name as the document that defines the document title, some pdf metadata, begins the document, and inputs supporting documents that each contain document _chapters_.  These supporting documents can then import further supporting documents at the _section_, then _subsection_ levels and so on.  All graphics are stored at the document/media folder level.
 
 ## Some LaTeX Tips
 
