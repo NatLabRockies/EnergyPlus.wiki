@@ -84,6 +84,25 @@ compare_err_stream( "" );
 
 This will work unless there is a fatal error, in this case temporarily comment out the ShowFatalError call and you should be able to see the eplusout.err errors in the console window. 
 
+If you are testing something that should result in a warning or severe error and it is then calling the ShowFatalError near the end of the GetInput, you might want to follow the example in SetPointManager.cc. The original GetSetPointManageInput() routine was renamed GetSetPointManagerInputData(bool &ErrorsFound) and a new wrapper was added called GetSetPointMangerInput(). The ShowFatalError was moved to the wrapper. This allows the GetSetPointManagerInputData() to be called from a unit test withtout the ShowFatalError being called plus you can now test if the error was found or not. See the wrapper below:
+
+```
+	void
+	GetSetPointManagerInputs()
+	{
+		// wrapper for GetInput to allow unit testing when fatal inputs are detected
+		static bool ErrorsFound( false );
+		static std::string const RoutineName( "GetSetPointManagerInputs: " ); // include trailing blank space
+
+		GetSetPointManagerInputData( ErrorsFound );
+
+		if ( ErrorsFound ) {
+			ShowFatalError( RoutineName + "Errors found in input.  Program terminates." );
+		}
+
+	}
+```
+
 
 ## Tips
 * "Death" tests are nice but can slow down unit test runs on Windows (badly with MinGW GCC) and cause problems when multithreading test runs due to forking on Linux. Probably best to stay away from them or put them in a separate set of tests to be run manually, unthreaded only.
