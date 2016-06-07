@@ -1,6 +1,6 @@
-The repo organization for EnergyPlusTeam can be described here.
+The repo organization for EnergyPlus can be described here.
 
-In addition, when the FORTRAN code was translated to C++, the filenames in C++ were matched to the MODULE names in the FORTRAN code.  The following lists the original FORTRAN source files and the module names that became file names in EnergyPlusTeam/src.
+In addition, when the FORTRAN code was translated to C++, the filenames in C++ were matched to the MODULE names in the FORTRAN code.  The following lists the original FORTRAN source files and the module names that became file names in EnergyPlus/src.
 
 **AirflowNetworkBalanceManager.f90**
  - Module: AirflowNetworkBalanceManager
