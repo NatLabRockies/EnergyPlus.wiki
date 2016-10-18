@@ -35,5 +35,6 @@ The library used as as part of converting EnergyPlus from Fortran to C++ is call
 Into the local directory on your computer:
 
 * My documents\Visual Studio 2013\Visualizers
+* My documents\Visual Studio 2015\Visualizers
 
 This should show the values of these Objexx array the next time you debug EnergyPlus in Microsoft Visual Studio.
