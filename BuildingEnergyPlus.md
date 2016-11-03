@@ -7,10 +7,13 @@ Now the fun part, building EnergyPlus.  The build process is setup by Cmake.  On
 The C++ code in EnergyPlus utilizes many modern C++ features, and so a modern compiler is required.  On Windows, as of Fall 2016, the requirement is Visual Studio 2015.  Using GCC on Windows is fine, but instructions aren't provided here.  These instructions are for building the base EnergyPlus executable.
 
 1. Install Visual Studio 2015 Community **for WIndows Desktop**, at least update 3.  This is available [here](https://www.visualstudio.com/downloads/#visual-studio-community-2015-with-update-3-free)
+*Note that C++ is not checked by default in the install options.*
 2. Install cmake, from [http://www.cmake.org/cmake/resources/software.html].  This includes a GUI.  From the start menu, you should be able to launch the gui (it is called cmake-gui).  
 3. Point cmake source code to the root of the repository, the root of the source tree. e.g. C:\GitHubClones\EnergyPlus
 4. Point cmake build to the folder you created, the root of the build tree.  CMake will offer to create this folder if it doesn't exist. e.g. C:\GitHubClones\EnergyPlus\Build (This may be anywhere on your system, but this arrangement is convenient, because the EnergyPlus repo ignores folders named Build or build.)
 5. Click configure.  This may bring up a dialog box where you choose the build environment to use. Choose Visual Studio 14 or Visual Studio 14 Win64 (for 64-bit builds), which is the 2015 version of the toolchain.
+*If you are upgrading an existing build folder, delete the CMake cache first.*
+*If Visual Studio 14 does not show in the list, check to see if you have the latest version of CMake.*
 6. Check the configuration settings, keeping them default should suffice, and click Generate.
 7. Browse to the build folder and there will be a Visual Studio solution file you can click on, EnergyPlus.sln. It will include multiple projects for each build target.  Choose the type of build (Debug or Release), then right click on EnergyPlus in the solution explorer and "Build".  This will build EnergyPlus and all of its dependencies.  The target executables will be found in the Products subfolder.
 8. The solution will include the ZERO_CHECK project as the default target to run when you execute, so when you are ready to debug, manually set the default target to EnergyPlus.
