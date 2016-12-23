@@ -62,3 +62,14 @@ EnergyPlus documentation source is written in LaTeX. To build the document PDFs 
 - Linux: [TeX Live](https://www.tug.org/texlive/)
 
 Use the CMake interface to turn on the "BUILD\_DOCS" option and the PDFs should be built the next time you build/make the project. Each document has it's own build command, and CMake will only re-compile documents where the source files have changed. The compiled PDFs are written to your build directory in a sub-directory called "doc-build".
+
+# Building Fortran
+
+The ExpandObjects and Transition utilities are written in Fortran. 
+
+For Windows, install [MinGW - Minimalist GNU for Windows](https://sourceforge.net/projects/mingw/) mingw-get-setup.exe
+
+- Select Basic Setup and mark minggw32-base and mingw32-gcc-fortran for installation, 
+- Under Installation select Apply Changes   (5.3.0-3)
+- In CMake turn on "BUILD_FORTAN" (CMake may report "Looking for a Fortran compiler - NOTFOUND".  This is OK.)
+- The EnergyPlus.sln in Visual Studio should now include projects named ExpandObjects_build, Transition_build, and others which may be built separately and will build automatically when building a package.
