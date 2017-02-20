@@ -23,7 +23,7 @@ main( int argc, const char * argv[] )
 }
 ```
 
-This was removed prior to checking in the branch. 
+The line that sets fp_control_state is commented out in the code base -- remove the comments to build with fp:strict to catch NANs. 
 
 
 # Debugging Arrays
