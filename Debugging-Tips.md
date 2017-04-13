@@ -4,6 +4,8 @@ The Microsoft Visual Studio C++ compiler has a way to stop on a NAN (usually sho
 
 http://stackoverflow.com/questions/4454582/visual-studio-c-2008-2010-break-on-float-nan
 
+Right click on energyplus in Solution Explorer, click properties, under C/C++ -> Code Generation -> Floating Point Model set to "Strict (/fp:strict)". Repeat this for energypluslib in the Solution explorer.
+
 I could not get it to work by just putting it into the Visual Studio GUI and instead put it on the 
 
 CMAKE_CXX_FLAGS 
