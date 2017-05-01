@@ -58,6 +58,7 @@ EnergyPlus documentation source is written in LaTeX. To build the document PDFs 
 - Windows: [MiKTeX](http://miktex.org/)
 
     **Note:** When installing, set "Install missing packages on-the-fly" to "Yes", not "Ask me first".
+    **Note:** Set the Windows operating system path environment variable to point to the MiKTex binary files, e.g. C:\Program Files\MiKTeX 2.9\miktex\bin\x64
 
 - Mac: [MacTeX](https://tug.org/mactex/)
 - Linux: [TeX Live](https://www.tug.org/texlive/)
