@@ -73,5 +73,5 @@ For Windows, install [MinGW - Minimalist GNU for Windows](https://sourceforge.ne
 
 - Select Basic Setup and mark minggw32-base and mingw32-gcc-fortran for installation, 
 - Under Installation select Apply Changes   (5.3.0-3)
-- In CMake turn on "BUILD_FORTAN" (CMake may report "Looking for a Fortran compiler - NOTFOUND".  This is OK.)
+- In CMake turn on "BUILD_FORTRAN" (CMake may report "Looking for a Fortran compiler - NOTFOUND".  This is OK.)
 - The EnergyPlus.sln in Visual Studio should now include projects named ExpandObjects_build, Transition_build, and others which may be built separately and will build automatically when building a package.
