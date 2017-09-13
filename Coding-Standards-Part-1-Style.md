@@ -1,3 +1,7 @@
+# WARNING
+
+This style guide is more of a "where we'd like to be" than what is actually in the code.  Please make all contributions fall inline with the current style of the code instead of this guide.  Whitespace, indentation, and other patterns currently in use in the code can be seen from a quick peek of the source code.
+
  * [Part 0: Automated Analysis](Coding Standards Part 0 Automated Analysis)
  * [Part 1: Style](Coding Standards Part 1 Style)
  * [Part 2: Performance and Safety](Coding Standards Part 2 Performance and Safety)
