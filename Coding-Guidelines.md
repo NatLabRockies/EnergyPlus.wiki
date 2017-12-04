@@ -64,7 +64,7 @@ At this time EnergyPlus does not adhere to some of these rules due to its recent
 * No trailing spaces are allowed: Most good editors/IDEs can be set to trim off trailing spaces on Save and stand-alone tools can do this
 
 ## Indentation
-* 2 space indentation is used
+* 4 space indentation is used
 
 ## Line Wrapping
 * Line wrapping is discouraged for now: Most editors/IDEs can do soft wrapping in the display
