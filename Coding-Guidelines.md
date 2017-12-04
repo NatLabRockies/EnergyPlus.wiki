@@ -64,14 +64,13 @@ At this time EnergyPlus does not adhere to some of these rules due to its recent
 * No trailing spaces are allowed: Most good editors/IDEs can be set to trim off trailing spaces on Save and stand-alone tools can do this
 
 ## Indentation
-* Hard tab indentation is used
-* Tip: Setting editors to display tabs as 3+ spaces allows a line to be commented out with `//` at col 1 without altering indentation alignment
+* 2 space indentation is used
 
 ## Line Wrapping
 * Line wrapping is discouraged for now: Most editors/IDEs can do soft wrapping in the display
 * Line wrapping that is permitted should wrap at the same indentation as the initial line but with a single extra indent space
   * emacs style wrapping (aligning wrapped lines at the open parenthesis of a function) is not allowed
-* Function arguments that are wrapped on separate lines should get an extra tab indent
+* Function arguments that are wrapped on separate lines should get an extra indent
 * Functions with more than a few arguments should be wrapped to one argument per line
 * Functions with one argument should not wrap the argument to a separate line unless an argument comment is needed or it is part of a family of functions that have wrapped multiple arguments
 
@@ -117,8 +116,8 @@ At this time EnergyPlus does not adhere to some of these rules due to its recent
   * Adding scoping {} braces around a code block to localize the scope of a variable can be useful
 * Prefer construction syntax for constructing objects instead of assignment syntax:
 ```cpp
-   X x( a );         instead of   X x = a;
-   Y y( a, b, c );   instead of   Y y = Y( a, b, c );
+   X x(a);         instead of   X x = a;
+   Y y(a, b, c);   instead of   Y y = Y(a, b, c);
 ```
 
 # Naming
@@ -140,7 +139,7 @@ At this time EnergyPlus does not adhere to some of these rules due to its recent
 ```cpp
 namespace thing1 {
 namespace thing2 {
-...
+  // ...
 } // thing2
 } // thing1
 ```
@@ -152,29 +151,34 @@ namespace thing2 {
 
 # Formatting Style
 
+To aid with formatting style conformance two files are provided, `VisualStudio.c++.settings` which can be directly imported into VisualStudio and `.clang-format` in the top level directory which can be automatically picked up by supporting tools:
+
+ * VSCode https://marketplace.visualstudio.com/items?itemName=xaver.clang-format
+ * VisualStudio https://marketplace.visualstudio.com/items?itemName=LLVMExtensions.ClangFormat#review-details
+ * Resharper++: https://www.jetbrains.com/help/resharper/2017.2/Using_Clang_Format.html
+ * Vim
+    * https://github.com/rhysd/vim-clang-format
+    * https://github.com/chiel92/vim-autoformat
+ * XCode: https://github.com/travisjeffery/ClangFormat-Xcode
+
 ## Functions
 * Functions with no, one, and multiple arguments should look like this:
 ```cpp
-return_type
-no_arg_function()
+return_type no_arg_function()
 {
-	...
+  // ...
 }
 
-return_type
-one_arg_function( arg )
+return_type one_arg_function(arg)
 {
-	...
+  // ...
 }
 
-return_type
-multi_arg_function(
-	arg1,
-	...
-	argN
-)
+return_type multi_arg_function(arg1,
+                               /* ... */
+                               argN)
 {
-	...
+  // ...
 }
 ```
 * Function declarations and implementations must be kept in sync wrt variable names
@@ -183,7 +187,7 @@ multi_arg_function(
 ## Classes
 * The following format is suggested, with appropriate tailoring, for classes:
 ```cpp
-class MyClass [: public MyBaseClass]
+class MyClass // [: public MyBaseClass]
 {
 
 public: // Types        (typedefs, using declarations, etc.)
@@ -194,61 +198,59 @@ public: // Assignment
 
 public: // Methods
 
-	TypeB const &   (return by value instead of reference if small/builtin type)
-	b() const
-	{
-		return b_;
-	}
+  // (return by value instead of reference if small/builtin type)
+  TypeB const & b() const
+  {
+    return b_;
+  }
 
-	TypeB &
-	b()
-	{
-		return b_;
-	}
+  TypeB & b()
+  {
+    return b_;
+  }
 
 public: // Data        (if any)
 
-	TypeA a;
+  TypeA a;
 
 private: // Data
 
-	TypeB b_;
+  TypeB b_;
 
 };
 ```
 * Don't decorate member names with `m_` prefixes (hurts readability and IDEs can tell you about the variable when you hover your mouse over it)
 
-## Blocks (Curly Brackets)
-* Curlies other than on class and function declarations are placed to avoid extra lines of code (to maximize the lines that we can see on the screen)
+## Blocks (Braces)
+* Braces other than on class and function declarations are placed to avoid extra lines of code (to maximize the lines that we can see on the screen)
 ```cpp
-if ( condition ) {
-} else if ( condition ) {
+if (condition) {
+} else if (condition) {
 } else {
 }
 ```
 
 ```cpp
-for ( ... ) {
+for (/*...*/) {
 }
-
 ```
 
 ```cpp
-while ( ... ) {
+while (/*...*/) {
 }
 
 ```
 * Conditional statements that wrap onto multiple lines should use {} braces even if there is only one action statement so that someone doesn't add another statement thinking it is in the same conditional block:
 ```cpp
 // Wrong
-if ( condition )
-   freds_function(); 
-   dinos_function(); // Oops! Dino didn't notice there was no block
+if (condition)
+  freds_function(); 
+  dinos_function(); // Oops! Dino didn't notice there was no block
 
 // Correct
-if ( condition ) {
-   freds_function();
-   dinos_function(); // That's what Dino meant
+if (condition) {
+  freds_function();
+  dinos_function(); // That's what Dino meant
 }
 ```
 
@@ -258,9 +260,8 @@ if ( condition ) {
 * Use spaces to make code more readable for everyone:
   * Put single spaces around operators
   * Put spaces after commas
-  * Put spaces inside parentheses of functions and angle brackets of templates
 ```cpp
-var = 2 * foo( arg1, arg2 );
+var = 2 * foo(arg1, arg2);
 ```
 
 ## Comments
@@ -268,7 +269,7 @@ var = 2 * foo( arg1, arg2 );
   * Inline comments are acceptable in limited situations such as in function call argument lists when breaking into multiple lines would harm clarity
 * Leave a single space after `// ` before the comment contents
 * Tag comments directly after the `//` for some basic categories to aid code searching. The list of tags will evolve but here is a starter set:
-* Permanent comments should be indented (with tabs) to the same column as the code to which they apply
+* Permanent comments should be indented to the same column as the code to which they apply
 * Commented out code sections normally should have the `//`` at col 1
 
 ## File/Class/Function Comment Blocks
@@ -298,7 +299,7 @@ Much of the inherited Fortran subroutine/function comment block is not a good fi
 ## Rules
 * Never put a using declaration or directive at file or namespace scope in a header ("infects" including files)
 * Pass large (non-builtin) types by reference
-  * This includes std::string!!!
+  * This includes `std::string`!!!
   * In some cases move semantics mean this is relaxed
 * Use `++var` and `--var`, not `var++` and `var--` if returning the old value is not needed: It isn't faster in optimized builds anymore but it does express the intent better
 * Use size types like `std::size_t` instead of `int` when comparing against sizes to avoid compiler warnings
@@ -310,13 +311,13 @@ Much of the inherited Fortran subroutine/function comment block is not a good fi
 ### Classes & Structs
 * Constructors should initialize data members in the initializer list section rather than inside the constructor body whenever possible:
 ```cpp
-MyClass( X const & x ) :
-	x_( x )
+MyClass(X const & x) :
+   x_( x )
 {}
 ```
 * Constructor initializer lists should have data members in their declared order since that is the order they are actually initialized and mixing them will lead to compiler warnings
 * Constructor initializer lists should skip data members and base classes being default initialized
-  * std::string default initializes to the empty string so putting things like `name( "" )` in initializer lists is not needed
+  * std::string default initializes to the empty string so putting things like `name("")` in initializer lists is not needed
 
 ## Recommendations
 
