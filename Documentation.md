@@ -46,3 +46,7 @@ There are many editors available for LaTeX with varying capabilities.  Developer
 ## Building Documentation
 
 Tips for building the documentation can be found on the [[Building EnergyPlus|BuildingEnergyPlus]] page.
+
+## Automatically Created PDFs
+
+If you don't want to build the PDFs locally, the continuous integration (CI) system automatically creates a set of documentation in PDF format for any pull request with commits. Click on the most recent CI results from an NREL-Bot with a label "x86_64-Linux-Ubuntu-14.04-gcc-4.8". Near the top of that page, click on the "Documentation" link to see the list of the PDFs. 
