@@ -151,7 +151,7 @@ namespace thing2 {
 
 # Formatting Style
 
-To aid with formatting style conformance two files are provided, `VisualStudio.c++.settings` which can be directly imported into VisualStudio and `.clang-format` in the top level directory which can be automatically picked up by supporting tools:
+To aid with formatting style conformance two files are provided, `VisualStudio.c++.settings` which can be directly imported into VisualStudio and `.clang-format` in the top level src directory which can be automatically picked up by supporting tools:
 
  * VSCode https://marketplace.visualstudio.com/items?itemName=xaver.clang-format
  * VisualStudio https://marketplace.visualstudio.com/items?itemName=LLVMExtensions.ClangFormat#review-details
@@ -160,6 +160,10 @@ To aid with formatting style conformance two files are provided, `VisualStudio.c
     * https://github.com/rhysd/vim-clang-format
     * https://github.com/chiel92/vim-autoformat
  * XCode: https://github.com/travisjeffery/ClangFormat-Xcode
+
+`.clang-format` should be the preferred method. It has the most robust settings and as of VisualStudio 2017 15.7 will be supported by default.
+
+To assist in the transition, a `.editorconfig` file is also provided. It is simple but will set the proper indentation settings. More info can be found at: http://editorconfig.org
 
 ## Functions
 * Functions with no, one, and multiple arguments should look like this:
