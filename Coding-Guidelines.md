@@ -205,12 +205,12 @@ public: // Methods
   // (return by value instead of reference if small/builtin type)
   TypeB const & b() const
   {
-    return b_;
+    return m_b;
   }
 
   TypeB & b()
   {
-    return b_;
+    return m_b;
   }
 
 public: // Data        (if any)
@@ -219,11 +219,10 @@ public: // Data        (if any)
 
 private: // Data
 
-  TypeB b_;
+  TypeB m_b;
 
 };
 ```
-* Don't decorate member names with `m_` prefixes (hurts readability and IDEs can tell you about the variable when you hover your mouse over it)
 
 ## Blocks (Braces)
 * Braces other than on class and function declarations are placed to avoid extra lines of code (to maximize the lines that we can see on the screen)
@@ -316,7 +315,7 @@ Much of the inherited Fortran subroutine/function comment block is not a good fi
 * Constructors should initialize data members in the initializer list section rather than inside the constructor body whenever possible:
 ```cpp
 MyClass(X const & x) :
-   x_( x )
+   m_x( x )
 {}
 ```
 * Constructor initializer lists should have data members in their declared order since that is the order they are actually initialized and mixing them will lead to compiler warnings
@@ -327,12 +326,12 @@ MyClass(X const & x) :
 
 ### Classes
 * Don't use `this->` prefixes on all class members (hurts readability and is rarely needed for disambiguation)
-* Use `x_` for private data and `x()` (not `getX()`) for simple accessors
-  * If the class must control modifications of x_ (such as to make other changes to maintain invariants) the "set" method can be
+* Use `m_x` for private data and `x()` (not `getX()`) for simple accessors
+  * If the class must control modifications of m_x (such as to make other changes to maintain invariants) the "set" method can be
 ```cpp
 x( X const & x ) // Pass by value if X is builtin type
 {
-	x_ = x;
+	m_x = x;
 }
 ```
   * If the `x` getter and setter methods have different access specifiers (public, protected, or private) having them be overloads can create problems with using declarations: In that case using `set_x` for the setter is fine (and this is an example where setX camelCase rule is best relaxed)
@@ -397,11 +396,11 @@ delete x_p; // This only cleans up the last one: The others leaked
 * Test a class' invariant state is preserved by every modifying operation with asserts
 * Classes with invariant state should not expose their state-related data members to external modification: Instead of:
 ```cpp
-Type & x() { return x_; }
+Type & x() { return m_x; }
 ```
 use:
 ```cpp
-void x( Type const & x_a ) { x_ = x_a; /* Check invariants here */ }
+void x( Type const & x_a ) { m_x = x_a; /* Check invariants here */ }
 ```
 * Insulate users of your classes from implementation details:
   * Data members should generally be private
