@@ -5,11 +5,11 @@ Now the fun part, building EnergyPlus.  The build process is setup by CMake.  On
 
 When installing git, watch for options about line endings and select "automatic" so that local files will use Windows CRLF line endings and they will be automatically converted to/from the unix-style line endings in the git repository.
 
-The C++ code in EnergyPlus utilizes many modern C++ features, and so a modern compiler is required.  On Windows, as of Fall 2016, the requirement is Visual Studio 2015 or later.  Using GCC on Windows is fine, but instructions aren't provided here.  These instructions are for building the base EnergyPlus executable.
+The C++ code in EnergyPlus utilizes many modern C++ features, and so a modern compiler is required.  On Windows, as of Spring 2019, the requirement is Visual Studio 2017 or later.  Using GCC on Windows is fine, but instructions aren't provided here.
 
 1. Install Visual Studio Community. For best results use VS Community 2017 15.7.0 or later which includes ClangFormat support.  This is available [here](https://www.visualstudio.com/downloads/). The installer presents several "Workloads" to choose from, select "Desktop development with C++".
 2. Install the latest [Python 2 release](https://www.python.org/downloads/). Python 3 may not work with all of the build scripts.
-3. Install cmake from [here](http://www.cmake.org/cmake/resources/software.html).  This includes a GUI.  From the start menu, you should be able to launch the gui (it is called cmake-gui).  
+3. Install cmake from [here](http://www.cmake.org/cmake/resources/software.html).  This includes a GUI.  From the start menu, you should be able to launch the gui (it is called cmake-gui).  You should use at least CMake 3.10+.
 4. Point cmake source code to the root of the repository, the root of the source tree. e.g. C:\GitHubClones\EnergyPlus
 5. Point cmake build to the folder you created, the root of the build tree.  CMake will offer to create this folder if it doesn't exist. e.g. C:\GitHubClones\EnergyPlus\Build (This may be anywhere on your system, but this arrangement is convenient, because the EnergyPlus repo ignores folders named Build or build.)
 6. Click configure.  This may bring up a dialog box where you choose the build environment to use. Choose Visual Studio 15 or Visual Studio 15 Win64 (for 64-bit builds), which is the 2017 version of the toolchain.
@@ -24,11 +24,11 @@ The C++ code in EnergyPlus utilizes many modern C++ features, and so a modern co
 
 These instructions were written around Ubuntu, but should be valid for other Debian/*buntu and Linux-in-general distributions.  The differences will be in the package-management system commands, and possibly in the shell being used (sh, bash, zsh, etc.).
 
-1. Make sure the installed compilers are sufficient for compiling the code.  The main EnergyPlus solver is written in C++, but some utilities are written in Fortran. For C++, it is recommended to have g++ 4.8.1+.  This version is not currently available in the default Ubuntu 12.04 repositories, but can be installed alongside 4.6.  Ubuntu 14.04 includes a modern enough version in the main repositories. On Debian/Ubuntu, `apt-get install g++` will install the compiler. To also build the Fortran utilities, use `apt-get install g++ gfortran` instead.
-2. Install the latest [Python 2 release](https://www.python.org/downloads/) if not already present. Python 3 may not work with all of the build scripts.
+1. Make sure the installed compilers are sufficient for compiling the code.  The latest LTS version of Ubuntu is 18.04, and the g++ version available in the default repository is sufficiently updated for compiling EnergyPlus.  On Debian/Ubuntu, `apt-get install g++` will install the compiler. 
+2. Nearly every distribution will include a Python2 interpreter already, but install one if not.
 3. Install CMake tools. For Debian/Ubuntu, `apt-get install cmake cmake-curses-gui` installs CMake and a terminal-based user interface.
 4. Navigate in the terminal to the root of the **build tree** (see above).  You will launch CMake from this location.  CMake also needs to know where the source code is located, the **source tree**. The program must be passed an argument that specifies the location of the root of the **source tree**.  For example, if the **build tree** is directly next to the **source tree** and the **source tree** is named "EnergyPlus", the command could be called for the default build environment by executing the CMake GUI as: `ccmake ../EnergyPlus`
-5. Configure the build in ccmake by pressing `c`. By default, the build type is set to "Release", but this can be changed to "Debug" (or other build types) from within ccmake. If the Fortran utilities and/or installation packages are to be built, turn on the BUILD_FORTRAN and/or the BUILD_PACKAGES options at this step. If changes have been made to the source, consider building the unit tests by turning on BUILD_TESTING. Press `c` again to complete configuration, then `g` to generate Makefiles.
+5. Configure the build in ccmake by pressing `c`. By default, the build type is set to "Release", but this can be changed to "Debug" (or other build types) from within ccmake. If the Fortran utilities and/or installation packages are to be built, turn on the BUILD_FORTRAN and/or the BUILD_PACKAGE options at this step. If changes have been made to the source, consider building the unit tests by turning on BUILD_TESTING. Press `c` again to complete configuration, then `g` to generate Makefiles.
 6. Staying in the **build tree**, run `make -j N`, where N is the number of process to employ to build the project. To build installation packages, run `make -j N package`
 
 At the completion of this process, the **build tree** will contain a subdirectory named "Products" that contains the built executables. If installation packages have been built, these will be in the root of the **build tree**.
@@ -53,7 +53,7 @@ These instructions were written for Mac OS X Version 10.9.  Newer versions of OS
 
 Building an installer package is simply a matter of compiling the "Package" target.  On Windows, you must install [NSIS](https://sourceforge.net/projects/nsis/) (version 2.5 or later).  On Mac, you must install the [Qt Installer Framework](https://doc.qt.io/qtinstallerframework/) (currently tested on v3.0.6, available [here](https://download.qt.io/official_releases/qt-installer-framework/)). After installing QtIFW on Mac, you must add the executable directory to your system path, e.g., adding `export PATH="/Users/[username]/Qt/QtIFW-3.0.6/bin:$PATH"` to your `~/.bash_profile` or similar.
 
-Once the appropriate packaging tool is installed, use the CMake interface to turn on the `BUILD_PACKAGE` option, and for Mac, set `CPACK_BINARY_IFW` to `ON` (press `t` to toggle advanced options to display this option),  and regenerate the project.  A separate repository contains many binary pieces that are downloaded during the process of compiling the installer.  These are being transitioned to build from source where possible, in which case they will end up in this repository along with the other source.  Because this content is automatically downloaded from a separate GitHub repository during the packaging process, you will need to have an internet connection while generating an installer.  The completed installer package will be copied into the root of the build directory.
+Once the appropriate packaging tool is installed, use the CMake interface to turn on the `BUILD_PACKAGE` option, and for Mac, set `CPACK_BINARY_IFW` to `ON` (press `t` to toggle advanced options to display this option),  and regenerate the project.  Run `make package` or run the package build target in Visual Studio to generate the package.  The completed installer package will be copied into the root of the build directory.
 
 # Building Documentation
 
@@ -79,3 +79,5 @@ For Windows, install [MinGW - Minimalist GNU for Windows](https://sourceforge.ne
 - Under Installation select Apply Changes   (5.3.0-3)
 - In CMake turn on "BUILD_FORTRAN" (CMake may report "Looking for a Fortran compiler - NOTFOUND".  This is OK.)
 - The EnergyPlus.sln in Visual Studio should now include projects named ExpandObjects_build, Transition_build, and others which may be built separately and will build automatically when building a package.
+
+For Linux, use `apt-get install gfortran` to get a Fortran compiler.  Once installed, follow the same pattern as Windows of enabling the BUILD_FORTRAN CMake flag.  Once complete, you should have access to build the Fortran targets in the code.
