@@ -51,7 +51,13 @@ These instructions were written for Mac OS X Version 10.9.  Newer versions of OS
 
 # Building Installer Packages
 
-Building an installer package is simply a matter of compiling the "Package" target.  On Windows, you must install [NSIS](https://sourceforge.net/projects/nsis/) (version 2.5 or later).  On Mac, you must install the [Qt Installer Framework](https://doc.qt.io/qtinstallerframework/) (currently tested on v3.0.6, available [here](https://download.qt.io/official_releases/qt-installer-framework/)). After installing QtIFW on Mac, you must add the executable directory to your system path, e.g., adding `export PATH="/Users/[username]/Qt/QtIFW-3.0.6/bin:$PATH"` to your `~/.bash_profile` or similar.
+Building an installer package is simply a matter of compiling the "Package" target.  
+
+On Windows and Mac, you must install the [Qt Installer Framework](https://doc.qt.io/qtinstallerframework/) (currently tested on v3.0.6, available [here](https://download.qt.io/official_releases/qt-installer-framework/)). After installing QtIFW, you must add the executable directory to your system path:
+
+On Mac: e.g., adding `export PATH="/Users/[username]/Qt/QtIFW-3.0.6/bin:$PATH"` to your `~/.bash_profile` or similar.
+
+On Windows: Settings --> System --> About --> System Info --> Advanced System Settings --> Environment Variables, then edit the Path variable and add the path to QtIFW, e.g. C:\Qt\QtIFW-3.1.1\bin (a restart is required for the change to take effect).
 
 Once the appropriate packaging tool is installed, use the CMake interface to turn on the `BUILD_PACKAGE` option, and for Mac, set `CPACK_BINARY_IFW` to `ON` (press `t` to toggle advanced options to display this option),  and regenerate the project.  Run `make package` or run the package build target in Visual Studio to generate the package.  The completed installer package will be copied into the root of the build directory.
 
