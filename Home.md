@@ -2,13 +2,6 @@
 
 ## Main Development Topics
 
-- [[Repository Structure|Repos Index]]
-	- [[EnergyPlus|http://www.github.com/NREL/EnergyPlus]]
-		- [[File Organization and Naming|TeamOrgNaming]]
-	- [[EnergyPlusDevSupport|http://www.github.com/NREL/EnergyPlusTest]]
-	- [[EnergyPlusBuildSupport|http://www.github.com/NREL/EnergyPlusBuildSupport]]
-	- [[EnergyPlusArchive|http://www.github.com/NREL/EnergyPlusArchive]]
-	- [[EnergyPlusRelease|http://www.github.com/NREL/EnergyPlusRelease]]
 - [[Building EnergyPlus|BuildingEnergyPlus]]
 - [[Developer Information|Dev Index]]
 - [[Performance|Performance]]
