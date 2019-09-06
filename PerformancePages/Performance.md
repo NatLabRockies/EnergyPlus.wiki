@@ -1,9 +1,4 @@
 # Performance
-* [Introduction](#intro)
-* [Models](perf models)
-* [Current Performance](current perf)
-* [Improvements](perf improvements)
-* [Failed Attempts](perf failed)
 
 ## Introduction <a name=intro></a>
 
