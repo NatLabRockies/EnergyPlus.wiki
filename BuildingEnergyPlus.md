@@ -86,4 +86,4 @@ For Windows, install [MinGW - Minimalist GNU for Windows](https://sourceforge.ne
 - In CMake turn on "BUILD_FORTRAN" (CMake may report "Looking for a Fortran compiler - NOTFOUND".  This is OK.)
 - The EnergyPlus.sln in Visual Studio should now include projects named ExpandObjects_build, Transition_build, and others which may be built separately and will build automatically when building a package.
 
-For Linux, use `apt-get install gfortran` to get a Fortran compiler.  Once installed, follow the same pattern as Windows of enabling the BUILD_FORTRAN CMake flag.  Once complete, you should have access to build the Fortran targets in the code.
+For Linux, use `apt-get install gfortran` to get a Fortran compiler. For macOS, `brew install gcc` will also install `gfortran`, or you can download mac binaries by reading the gcc wiki page [here](https://gcc.gnu.org/wiki/GFortranBinaries#MacOS). Once installed, follow the same pattern as Windows of enabling the BUILD_FORTRAN CMake flag.  Once complete, you should have access to build the Fortran targets in the code.
