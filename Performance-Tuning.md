@@ -2,6 +2,16 @@ Bringing the C++ EnergyPlus into the range of ~5x faster than the Fortran Energy
 
 Performance improvement can be slow and difficult work and there is no cookbook for it: effective results depends on understanding where the time is being spent and finding the right changes to make it faster. Tuning the code without breaking it is also a challenge: expanding the EnergyPlus testing "safety net" should be a priority in addition to performance work. There can be many causes of slowness and each has its own solution.  But some of the typical tuning changes are outlined here.
 
+## Table of Contents ##
+
+[Profiling](#profiling)
+
+[Keyhole Tuning](#keyhole-tuning)
+
+[Refactoring for Performance](#refactoring-for-performance)
+
+[Auto-Parallelization and Auto-Vectorization](#auto-parallelization-and-auto-vectorization)
+
 ## Profiling
 
 Performance tuning should normally be based on profiling the code for the cases of interest. Guesses about where the code performance-critical "hot spots" are is unlikely to be accurate. Tuning parts of the code that are not hot spots is at best a wasted effort and at worst may introduce bugs and/or unnecessary code complexity. (In some cases code refactored for speed can also become more clear and elegant, but that is not our focus here.)
@@ -117,3 +127,23 @@ Algorithm areas that might be relevant for EnergyPlus (please add/revise!) could
 ### Object-Oriented Design
 
 Refactoring procedural code to an object-oriented design will not, in general, provide major performance gains on its own, but, for example, simply replacing the repeated deep `if` blocks that perform dispatch based on what are effectively types with a single virtual function call could be a performance benefit (as well as a code maintenance win). And a side effect of a clean, OO design may to be enable more efficient operations in a more natural way. Common [design patterns](http://en.wikipedia.org/wiki/Design_Patterns) may be applicable to EnergyPlus computations and their use could bring speed gains.
+
+## Auto-Parallelization and Auto-Vectorization
+### On Windows with Visual Studio - Microsoft Visual C++
+
+* The Release configuration enables auto-vectorization by default. 
+* Auto-parallelization is enabled with /Qpar
+* To enable diagnostic reporting for both of these, use /Qpar-report:2 and /Qvec-report:2 to output the status for every loop at compile time. 
+* Since this is quite verbose and can slow down the build significantly, it's best to add these options per file rather than for the whole project. 
+* Right-click a source file in the solution explorer, and go to Properties --> C/C++ --> All Options and paste one or both of these options into the "Additional Options" field. This is only useful in the Release configuration, of course.
+* This will produce messages like this:
+```
+    \src\EnergyPlus\HeatBalanceIntRadExchange.cc(2008) : info C5001: loop vectorized
+    \src\EnergyPlus\HeatBalanceIntRadExchange.cc(2008) : info C5012: loop not parallelized due to reason '1000'
+    \src\EnergyPlus\HeatBalanceIntRadExchange.cc(1893) : info C5002: loop not vectorized due to reason '1203'
+```
+* Reason codes may be found [here](https://docs.microsoft.com/en-us/cpp/error-messages/tool-errors/vectorizer-and-parallelizer-messages?view=vs-2019).
+* General info on [MS C++ Auto-Parallelization and Auto-Vectorization](https://docs.microsoft.com/en-us/cpp/parallel/auto-parallelization-and-auto-vectorization?view=vs-2019).
+
+### On other platforms
+??? Need to add info for other platforms.
