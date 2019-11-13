@@ -144,6 +144,7 @@ Refactoring procedural code to an object-oriented design will not, in general, p
 ```
 * Reason codes may be found [here](https://docs.microsoft.com/en-us/cpp/error-messages/tool-errors/vectorizer-and-parallelizer-messages?view=vs-2019).
 * General info on [MS C++ Auto-Parallelization and Auto-Vectorization](https://docs.microsoft.com/en-us/cpp/parallel/auto-parallelization-and-auto-vectorization?view=vs-2019).
+* HINT: While experimenting to satisfy the auto-vectorizer, it's much faster to just compile the single source file that you're working on. No need to build the entire project. This may be obvious to some, but wasn't to me at first . . .
 
 ### On other platforms
 ??? Need to add info for other platforms.
