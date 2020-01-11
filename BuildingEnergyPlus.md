@@ -8,7 +8,7 @@ When installing git, watch for options about line endings and select "automatic"
 The C++ code in EnergyPlus utilizes many modern C++ features, and so a modern compiler is required.  On Windows, as of Spring 2019, the requirement is Visual Studio 2017 or later.  Using GCC on Windows is fine, but instructions aren't provided here.
 
 1. Install Visual Studio Community. For best results use VS Community 2017 15.7.0 or later which includes ClangFormat support.  This is available [here](https://www.visualstudio.com/downloads/). The installer presents several "Workloads" to choose from, select "Desktop development with C++".
-2. Install the latest [Python 2 release](https://www.python.org/downloads/). Python 3 may not work with all of the build scripts.
+2. Install the latest [Python 3 release](https://www.python.org/downloads/).
 3. Install cmake from [here](http://www.cmake.org/cmake/resources/software.html).  This includes a GUI.  From the start menu, you should be able to launch the gui (it is called cmake-gui).  You should use at least CMake 3.10+.
 4. Point cmake source code to the root of the repository, the root of the source tree. e.g. C:\GitHubClones\EnergyPlus
 5. Point cmake build to the folder you created, the root of the build tree.  CMake will offer to create this folder if it doesn't exist. e.g. C:\GitHubClones\EnergyPlus\Build (This may be anywhere on your system, but this arrangement is convenient, because the EnergyPlus repo ignores folders named Build or build.)
@@ -25,7 +25,7 @@ The C++ code in EnergyPlus utilizes many modern C++ features, and so a modern co
 These instructions were written around Ubuntu, but should be valid for other Debian/*buntu and Linux-in-general distributions.  The differences will be in the package-management system commands, and possibly in the shell being used (sh, bash, zsh, etc.).
 
 1. Make sure the installed compilers are sufficient for compiling the code.  The latest LTS version of Ubuntu is 18.04, and the g++ version available in the default repository is sufficiently updated for compiling EnergyPlus.  On Debian/Ubuntu, `apt-get install g++` will install the compiler. 
-2. Nearly every distribution will include a Python2 interpreter already, but install one if not.
+2. Nearly every distribution will include a Python3 interpreter already, but install one if not.
 3. Install CMake tools. For Debian/Ubuntu, `apt-get install cmake cmake-curses-gui` installs CMake and a terminal-based user interface.
 4. Navigate in the terminal to the root of the **build tree** (see above).  You will launch CMake from this location.  CMake also needs to know where the source code is located, the **source tree**. The program must be passed an argument that specifies the location of the root of the **source tree**.  For example, if the **build tree** is directly next to the **source tree** and the **source tree** is named "EnergyPlus", the command could be called for the default build environment by executing the CMake GUI as: `ccmake ../EnergyPlus`
 5. Configure the build in ccmake by pressing `c`. By default, the build type is set to "Release", but this can be changed to "Debug" (or other build types) from within ccmake. If the Fortran utilities and/or installation packages are to be built, turn on the BUILD_FORTRAN and/or the BUILD_PACKAGE options at this step. If changes have been made to the source, consider building the unit tests by turning on BUILD_TESTING. Press `c` again to complete configuration, then `g` to generate Makefiles.
@@ -38,7 +38,7 @@ At the completion of this process, the **build tree** will contain a subdirector
 These instructions were written for Mac OS X Version 10.9.  Newer versions of OS X are expected to work, but not yet tested.  Older versions of Mac OS X may work with some tweaking of the project configuration, but are not supported at this time.
 
 1. Install Xcode which is available on the App Store.
-2. Install the latest [Python 2 release](https://www.python.org/downloads/). Python 3 may not work with all of the build scripts.
+2. Install the latest [Python 3 release](https://www.python.org/downloads/).
 3. Install CMake from http://www.cmake.org/download/.
 4. Launch CMake.app and click the "Browse Source" button, then select the directory where the source is located. (Alternatively, you may use ccmake from the command line similar to the Linux instructions.)
 5. Make a new directory at the root of the source tree called build.
