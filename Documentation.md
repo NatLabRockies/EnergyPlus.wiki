@@ -12,7 +12,7 @@ There are many sources for help with LaTeX.  Some key tips here:
 
 - Units: The [siunitx package](http://ctan.org/pkg/siunitx) should be used to specify standard units labels. e.g. \si{\volumeFlowRate} or \SI{5}{\celsius}.
 More info and some custom units for the EnergyPlus documentation are listed [here](https://github.com/NREL/EnergyPlus/blob/develop/doc/header.tex#L81).
-
+- Quotation Marks: Enclose quotations with two leading backticks (accent grave) and two trailing apostrophes ` ``quoted text'' `.
 - Equations: Block equations should use the _equation_ environment.  Inline equations can use either `$` or `\(`.  Equations do not necessarily need labels, but they can be provided if the equation is to be referenced by number.  If you do create labels, just use a descriptive label such as: `\label{eq:calculating-probability-of-new-tool-album}`.  Using descriptive labels that are super clear will help ensure there are no label conflicts and it will also make referencing it in text very readable.
 - Figures: Figures should use the _figure_ environment.  Figures should be centered; I typically use `\centering` within the figure environment, but you can also use `\begin{center}`.  For sizing the image, I usually use the `width=0.6\textwidth` type of specification, but just use whatever you like to scale the image.  Image files should be named descriptively, and if it makes sense you can even put them in a subfolder of the media folder.  Captions should be placed under the graphics, but within the figure environment.
 - Tables: Tables should use a _table_ environment, with the actual table contents placed in a _tabular_ environment.  Captions should be before the tabular environment so that it is over the table.  
