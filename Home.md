@@ -8,7 +8,7 @@
 - [[Documentation|Documentation]]
 - [[String Migration|Migrating to stdstring]]
 - [[Unit Testing|Unit Testing]]
-- [[Development Tips & Resources|Development-Tips-&-Resources]]
+- [[Development Tips & Resources|Development-Tips-and-Resources]]
 - [[Performance Tuning|Performance-Tuning]]
 - [[External Library Research|External Libs]]
 - [[Git/GitHub Information|Git Page]]
