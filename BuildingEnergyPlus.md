@@ -73,7 +73,7 @@ EnergyPlus documentation source is written in LaTeX. To build the document PDFs 
 - Mac: [MacTeX](https://tug.org/mactex/)
 - Linux: [TeX Live](https://www.tug.org/texlive/)
 
-Use the CMake interface to turn on the "BUILD\_DOCS" option and the PDFs should be built the next time you build/make the project. Each document has it's own build command, and CMake will only re-compile documents where the source files have changed. The compiled PDFs are written to your build directory in a sub-directory called "doc-build".
+Use the CMake interface to select the desired "DOCUMENTATION\_BUILD" option: `BuildWithAll` will build the PDFs the next time you build/make the project. `BuildOnlyWithPackage` will build the PDFs whenever PACKAGE is built. Each document has it's own build command, and CMake will only re-compile documents where the source files have changed. The compiled PDFs are written to your build directory in a sub-directory called "doc\pdf". If `DoNotBuild` is selected, the Documentation projects will not be present in the configuration.
 
 # Building Fortran
 
