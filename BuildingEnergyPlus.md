@@ -68,12 +68,30 @@ EnergyPlus documentation source is written in LaTeX. To build the document PDFs 
 - Windows: [MiKTeX](http://miktex.org/)
 
     **Note:** When installing, set "Install missing packages on-the-fly" to "Yes", not "Ask me first".
+
     **Note:** Set the Windows operating system path environment variable to point to the MiKTex binary files, e.g. C:\Program Files\MiKTeX 2.9\miktex\bin\x64
+
+    If a memory error occurs, such as `TeX capacity exceeded, sorry [main memory size=3000000]`, follow these instructions (adapted from [here](https://github.com/matlab2tikz/matlab2tikz/wiki/TeX-capacity-exceeded,-sorry#4-extend-your-latex-compiler-limits)) to increase the memory allocation:
+
+    Execute the following command in your prompt (Windows > Run > "cmd")
+
+    `initexmf --edit-config-file=xetex`
+
+    This opens an editor where you can put the new values. E.g.
+    ```
+    main_memory=5000000 
+    extra_mem_bot=5000000 
+    font_mem_size=5000000 
+    pool_size=5000000 
+    buf_size=5000000
+    ```
+    Save the file, then execute `initexmf --dump=xetex` to update the LaTeX format files.
 
 - Mac: [MacTeX](https://tug.org/mactex/)
 - Linux: [TeX Live](https://www.tug.org/texlive/)
 
 Use the CMake interface to select the desired "DOCUMENTATION\_BUILD" option: `BuildWithAll` will build the PDFs the next time you build/make the project. `BuildOnlyWithPackage` will build the PDFs whenever PACKAGE is built. Each document has it's own build command, and CMake will only re-compile documents where the source files have changed. The compiled PDFs are written to your build directory in a sub-directory called `doc/pdf`. If `DoNotBuild` is selected, the Documentation projects will not be present in the configuration.
+
 
 # Building Fortran
 
