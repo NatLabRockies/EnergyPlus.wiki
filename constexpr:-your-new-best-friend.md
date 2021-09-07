@@ -14,7 +14,7 @@ It gets better.  The compiler can evaluate expressions at compile time if the in
 constexpr Real64 TwoPI = 2.0 * PI; // Neither does TwoPI
 ```
 
-And even better.  Any object or container that is not dynamically allocated can also be declared `constexpr`.  One of the most powerful examples is the `constexpr std::string_view` (here is a little tutorial about `std::string_view`). 
+And even better.  Any object or container that is not dynamically allocated can also be declared `constexpr`.  One of the most powerful examples is the `constexpr std::string_view` (here is a little tutorial about [`std::string_view`](https://github.com/NREL/EnergyPlus/wiki/std::string_view:-a-nice-new-friend)). 
 
 ```
 constexpr std::string_view programName = "EnergyPlus"; // No runtime initialization here
