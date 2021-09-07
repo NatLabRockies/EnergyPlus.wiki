@@ -75,9 +75,11 @@ AND R1, 32 -> R1 // Read the bit corresponding to WindSpeed, WindSpeed is bit 5,
 NOTZERO R1 -> R1
 ```
 
-Hmmmm. Only four instructions rather than six.  Why?  Enumerations are compile time constants, and so because the `WindSpeed` bit is always in the same position in the `char`.  And so the compiler can partially evaluate the math having to do with extracting that bit at compile time!  The position of element is not a compile time constant.  This pattern also works well if you have a bunch of bools in a struct or class.  You can represent them all in a single character (or an integer if you have more than eight).  
+Hmmmm. Only four instructions rather than six.  Why?  Enumerations are compile time constants, and so because the `WindSpeed` bit is always in the same position in the `char` the compiler can partially evaluate the math having to do with extracting that bit at compile time!  The position of `SurfNum` is not a compile time constant and so the math behind the bit manipulations has to be done at runtime.  
 
-The moral? If you find yourself using a bunch of bools, either in arrays or even in a struct/class, consider using the bitfield/flag register pattern instead.
+This pattern also works well if you have a bunch of `bool`'s in a `struct`/`class`.  You can represent them all in a single `char` (or an `int` if you have more than eight).  
+
+The moral? If you find yourself using a bunch of `bool`'s, either in arrays or even in a `struct`/`class`, consider using the bitfield/flag register pattern instead.
 
 
 
