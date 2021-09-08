@@ -47,4 +47,19 @@ I am also somewhat fine with constant reference function parameters, because the
 
 ## Optional Arguments
 
+EnergyPlus makes reasonably heavy use of the `ObjexxFCL::Optional` template and its variants.  The C++ standard library also has a `std::optional` template that is lighter-weight than `ObjexxFCL::Optional` and essentially combines a value with a present/not-present `bool` in a `std::pair` template.  Are these things useful?
+
+In my opinion, they are not.  The C++ language already has a mechanism for optional parameters and that is default values.  
+
+```
+int
+aFunction(int requiredArgument, 
+          int optionalArgument = -1); // if an argument is not supplied a default value of -1 will be passed instead
+```
+
+If an `optional` argument is not provided, the function typically adopts some default value.  It is both faster and cleaner (in my opinion) to use parameters with appropriate default values than to use any one of several optional containers.
+
+Avoiding the use of optional containers is another reason to use pointer rather than reference parameters.  A pointer argument can be given the default value of `nullptr`, whereas there is no such thing as a `nullref`.  Ironically, the same mechanism is used to implement  `ObjexxFCL::Optional`.  The container stores a pointer to the optional parameter and the `present()` function checks if that pointer is `nullptr`.  Remember, references are just pointers in syntactic disguise and ObjexxFCL undisguises them for this purpose.
+
+
 
