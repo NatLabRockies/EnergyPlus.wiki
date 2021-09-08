@@ -32,5 +32,7 @@ As alluded to at the top of this page, these containers do have some real world 
 
 A good use of `std::unordered_map` is as a temporary data structure used to link permanent data structures together during initialization. Many EnergyPlus objects reference `Zone` by name.  Once the `Zone` array is created and sorted, a `std::unordered_map<std::string_view, int> ZoneNameUCtoNum` can be created to help other objects quickly translate `Zone` names to indices. 
 
+## std::set, std::unordered_set, std::queue, std::stack, std::deque, and std::list
 
+I honestly cannot think of too many EnergyPlus use cases for these data structures.  If you find yourself using one of them, ask yourself why.
 
