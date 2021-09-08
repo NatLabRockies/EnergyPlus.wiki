@@ -1,4 +1,4 @@
-`char`. `unsigned char`. `int`. `unsigned int`. `long`. `unsigned long`. `float`. `double`. `bool`. One of these things is not like the others. Hint: it's `bool`.  All the others are hardware data types.  They have standard binary representations and the processor has instructions for loading, storing, and manipulating those representations.  `bool` (conceptually a single bit) is a C++ data type.  The processor has bitwise/boolean instructions like `and`, `or`, `xor`, `not`, etc. but they operate on 64-bit integers (or whatever the native integer width of the processor is), not on individual bits.  There is no way to load or store an individual bit from or to memory.  If that is what you want to do, you have to load or store the `char` or `int` that contains the bit and then do the bit manipulation on either end to make sure that you are only manipulating the intended bit.
+`char`. `int`. `long`. `unsigned`. `float`. `double`. `bool`. One of these things is not like the others. Hint: it's `bool`.  All the others are hardware data types.  They have standard binary representations and the processor has instructions for loading, storing, and manipulating those representations.  `bool` (conceptually a single bit) is a C++ data type.  The processor has bitwise/boolean instructions like `and`, `or`, `xor`, `not`, etc. but they operate on 64-bit integers (or whatever the native integer width of the processor is), not on individual bits.  There is no way to load or store an individual bit from or to memory.  If that is what you want to do, you have to load or store the `char` or `int` that contains the bit and then do the bit manipulation on either end to make sure that you are only manipulating the intended bit.
 
 With no fixed hardware representation, the representation of `bool` is [implementation dependent](https://en.cppreference.com/w/cpp/language/types).  Most compilers will implement the a `bool` as a `char` (g++ does).  If you type `sizeof(bool)` you will get 1 (byte).  That may seem like a waste of seven bits, but for a single `bool` it's the best you can do.
 
@@ -86,4 +86,72 @@ This pattern also works well if you have a bunch of `bool`'s in a `struct`/`clas
 The moral? If you find yourself using a bunch of `bool`'s, either in arrays or even in a `struct`/`class`, consider using the bitfield/flag register pattern instead.
 
 ## More bitfield tricks
+
+While we are on the subject of bitfields, here is another fun trick.
+
+```
+enum class WinShadingType {
+   IntShade,
+   ExtShade, 
+   SwitchableGlazing,
+   ExtScreen,
+   IntBlind,
+   ExtBlind,
+   BGBlind
+};
+```
+
+This is a simplified version of the `WinShadingType` enumeration from EnergyPlus.  What if you wanted to test the shading variable to see if any type of blind was present?   One way to do this is:
+
+```
+if (shading == WinShadingType::IntBlind || shading == WinShadingType::ExtBlind || shading == WinShadingType::BGBlind)
+```
+
+Assuming shading is in register R1, this compiles to something like the following sequence of pseudo-instructions:
+
+```
+COMPARE R1, 4 -> R2 // 4 is the value of IntBlind
+BRANCH-IF-NOT-ZERO R2, THEN-LABEL: // branch to the "if" block since the IntBlind comparison succeeded
+COMPARE R1, 5 -> R2 // 5 is ExtBlind
+BRANCH-IF-NOT-ZERO R2, THEN-LABEL: // branch to the "if" block since the ExtBlind comparison hit
+COMPARE R1, 5 -> R2 // 6 is BGBlind
+BRANCH-IF-NOT-ZERO R2, THEN-LABEL: // branch to the "if" block since the BGBlind comparison hit
+```
+
+That's six instructions including three "data-dependent" branches that the processor will have a hard time predicting correctly (here is a tutorial about data-dependent branches, what makes them hard and how to minimize them).  Not great!
+
+You could also do this:
+```
+if (shading >= WinShadingType::IntBlind && shading <= WinShadingType::BGBlind)
+```
+
+Which would compile to this:
+
+```
+COMPARE R1, 4 -> R2 // 4 is the value of IntBlind
+BRANCH-IF-LESS-THAN R2, ELSE-LABEL: // branch to the "else" block since the IntBlind comparison failed
+COMPARE R1, 6 -> R2 // 6 is BGBlind
+BRANCH-IF-LESS-THAN R2, ELSE-LABEL: // branch to the "else" block since the BGBlind comparison failed
+```
+
+That's somewhat better, but doing arithmetic on enum values (i.e., relying on them to be specific values) is considered poor form by the cognescenti (i.e., the internet).
+
+Here's an even better solution however that is not frowned upon.  Remember `bitf`?  Check this out:
+
+```
+if (bitf(shading) & (bitf(WinShadingFlag::IntBlind) | bitf(WinShadingFlag::ExtBlind) | bitf(ShadingFlag::BGBlind)) != 0)
+```
+
+Which compiles to:
+
+```
+SHIFTR 1, R1 -> R2 // represent shading as a bitfield
+AND R2, 112 -> R2 // 112 in binary is 01110000, i.e., the 4th, 5th, and 6th bits corresponding to IntBlind, ExtBlind, and BGBlind are set
+BRANCH-IF-NOT-ZERO R2, THEN-BLOCK: 
+```
+
+What just happened here?  Basically we converted the `enum` values to bitfields in a single `char`, converted `shading` to a bitfield in the same manner, and then tested `shading` against all three possibilities at once using `and`.  Oh, and since all of the enum values are compile time constants, the compiler was able to evaluate this entire expression `(bitf(WinShadingFlag::IntBlind) | bitf(WinShadingFlag::ExtBlind) | bitf(ShadingFlag::BGBlind)` to 112 at compile-time.  Bang!
+
+
+
 
