@@ -16,6 +16,14 @@ But there's more! Because there is no dynamic memory management, a `std::array` 
 
 ## std::array and gsl::span
 
-We have already hinted at one of the traditional limitations of `std::array`, the fact that `std::array` of different sizes are considered different types even if they contain the same type of element.  This makes using `std::array`'s as function parameters difficult.  Thankfully, C++20 provides a fix (and in the meantime, we are using that fix via the C++ guideline support library).  That fix is the `std::span` (or for now `gsl::span`) template.  `gsl::span` is a lightweight, storage-less reference template for `std::array`, `std::vector`, and C-style arrays and pointers.  It has the same relationship to `std::array` as `std::string_view` has to `std::string`.  `gsl::span` contains a pointer to storage and a size element.  When a parameter is delcared `gsl::span` and an `std::array` is passed as an argument, the compiler initializes   
+We have already hinted at one of the traditional limitations of `std::array`, the fact that `std::array` of different sizes are considered different types even if they contain the same type of element.  This makes using `std::array`'s as function parameters difficult.  Thankfully, C++20 provides a fix (and in the meantime, we are using that fix via the C++ guideline support library).  That fix is the `std::span` (or for now `gsl::span`) template.  `gsl::span` is a lightweight, storage-less reference template for `std::array`, `std::vector`, and C-style arrays and pointers.  It has the same relationship to `std::array` as `std::string_view` has to `std::string`.  `gsl::span` contains a pointer to storage and a size element.  When a parameter is delcared `gsl::span` and an `std::array` is passed as an argument, the compiler initializes `gsl::span` with a pointer to the `std::array` _and_ the number of elements (which is part of the type so the compiler knows it).  Within the callee, the number of elements can be retrieved using the `.size()` method.  Look [here](https://github.com/NREL/EnergyPlus/blob/4d70f4446cfc605fd83111f281b53272b5986a94/src/EnergyPlus/UtilityRoutines.hh#L594) for an example of how `gsl::span` is used.
+
+TL;DR `std::span`/`gsl::span` has removed whatever barriers were remaining to using `std::array`.  Use this container wherever possible! 
+
+## std::vector, EPVector, and ObjexxFCL::Array1D. 
+
+There are a significant number of arrays whose sizes are known at compile time, but an even larger number of arrays whose sizes are determined by the contents of the IDF file.  For these, you can use `std::vector`, `EPVector` (a thin veneer on top of `std::vector` that provides Fortran-like 1-based indexing functionality), or `ObjexxFCL::Array1D` (a from-scratch library that provides all the functionality of Fortran arrays).  
+
+
 
 
