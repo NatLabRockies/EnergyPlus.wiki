@@ -18,7 +18,7 @@ There are three basic ways to pass parameters, by value, by reference, and by co
 * Scalars that are outputs of a function but cannot be returned via the return value (e.g., because another scalar is already being returned) and non-scalar outputs should be passed via reference (i.e., `&`) parameters.
 
 Are we done?  Mostly, but there are some nuances.  
-* What if you have more than six scalar input parameters?  Are you better off collecting some of them into an object and passing that object by constant reference or passing the parameters individually by value understanding that some of them will have to be passed via the stack? This is not empirical but my sense is you are better off collecting some of them into a object--if it makes logical sense to do so--passing that object by reference.  Compilers have no latitude to optimize the calling convention or ABI, it is what it is.  They have more freedom and are getting better at optimizing local object storage.  This would be easier if EnergyPlus classes had better internal organization and made heavier use of "sub-objects" as opposed to be flat lists of fields.  A canonical example of this is the `PlantLocation` struct.
+* What if you have more than six scalar input parameters?  Are you better off collecting some of them into an object and passing that object by constant reference or passing the parameters individually by value understanding that some of them will have to be passed via the stack? This is not empirical but my sense is you are better off collecting some of them into a object--if it makes logical sense to do so--passing that object by reference.  Compilers have no latitude to optimize the calling convention or ABI, it is what it is.  They have more freedom and are getting better at optimizing local object storage.  This would be easier if EnergyPlus classes had better internal organization and made heavier use of "sub-objects" as opposed to be flat lists of fields.  A canonical example of this is the `PlantLocation` struct. This is a logical group of variables, but too often they are represented as individual variables and passed to functions individually rather than by constant reference (or by reference if they need to be written).  Representing these as structures more pervasively would facilitate passing them as a structure, reducing function call cost.
 
 ```
 struct PlantLocation {
@@ -29,13 +29,22 @@ struct PlantLocation {
 };
 ```
 
-This is a logical group of variables, but too often they are represented as individual variables and passed to functions individually rather than by constant reference (or by reference if they need to be written).  Representing these as structures more pervasively would facilitate passing them as a structure, reducing function call cost.
 
 * Same question about output parameters, what if you have many of them?  Should you collect them into an object and pass that single object by reference?  This is actually a much easier question.  If you have multiple output parameters you are already committed to returning them via memory, and so you may as well combine them into an object. 
-* If you need to return multiple values, which one should you return as the return value?  This is a good discussion for an EnergyPlus Technicalities meeting perhaps.  
-
-## Optional Arguments
+* If you need to return multiple values, which one should you return as the return value?  Should you use `std::pair` or `std::tuple` to return multiple values?  This is a good discussion for a future EnergyPlus Technicalities meeting.  
 
 ## Pointer vs. Reference Arguments
 
-Here's a religious argument for you, the pointer vs. reference argument.  The C-language had only pointers, references are a C++ construct.  
+Here's a religious argument for you, the pointer vs. reference argument.  The C-language had only pointers, references are a C++ construct.  And they are probably the worst C++ construct at that.  What is the difference between a reference and a pointer, you ask?  Nothing except for syntactic sugar and the fact that references can technically not be `nullptr`.  Other than that, all a reference does is obscure the fact that something is actually a pointer.  If it were up to me--and it may be--I would say that arguments should be passed by pointer rather than by reference.  This would require a `&` in front of the argument at the call-site, making it obvious that the argument is being passed by pointer rather than by value.  And it would require the use of `*` or `->` inside the function, again making it clear that we are dealing with a parameter that was passed by address rather than by value.
+
+Although I am against references in general, I am particularly against this specific use of them.  I am fine with local reference variables to shorten what would otherwise be long names, in fact we don't do this enough in EnergyPlus.
+
+```
+ZoneData &zone = state.dataHeatBal->Zone(ZoneNum);
+```
+
+I am also somewhat fine with constant reference function parameters, because there is not a big logical difference between a constant reference parameter and a value parameter, but non-const reference parameters are evil in my opinion.
+
+## Optional Arguments
+
+
