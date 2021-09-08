@@ -137,5 +137,4 @@ LOAD R2 -> R2
 JUMP-INDIRECT R2
 ```
 
-The `switch` statement is fast and also makes the code look clean, but it has some limitations.  Specifically, the tests can only be on a single `int` (or `enum` or `class enum`) variable and they can only be equality tests.  This restriction is what enables the use of the `int`/`enum`/`class enum` as an index in the jump table.  Incidentally, when you use `class enum` in a `switch` statement the compiler implicitly applies `static_cast<int>` to them.  So much for using `class enum`'s as `int`'s being "type unsafe".
-  
+The `switch` statement is fast and also makes the code look clean, but it has some limitations.  Specifically, the tests can only be on a single `int` (or `enum` or `class enum`) variable and they can only be equality tests.  This restriction is what enables the use of the `int`/`enum`/`class enum` as an index in the jump table.  Incidentally, when you use `class enum` in a `switch` statement the compiler implicitly applies `static_cast<int>` to them.  So much for using `class enum`'s as `int`'s being "type unsafe".  
