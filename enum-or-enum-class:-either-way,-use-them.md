@@ -96,4 +96,46 @@ findEnumerationValue(gsl::span<std::string_view> list, std::string_view name)
 
 `findEnumerationValue` is an EnergyPlus function and the combination of this function and `constexpr std::array<std::string_view, NUM>` is the preferred way of converting enumeration names to values.  Please do not use a `std::map` to do this.  A `std::map` makes sense for some things , specially large dynamic data sets, but not for this.  A `std::map` is a heap-allocated red-black binary tree and cannot be made `constexpr`. EnergyPlus may spend more time setting up the `std::map` than actually doing lookups in it.  (See short tutorial on containers)
 
-## enums and switch/case
+## enum's and switch/case
+
+Another good use of `enum`'s is in `switch`/`case` statements.  The `switch`/`case` construct is a good (and fast) replacement for `if-else-if logic`, especially when there is not a single dominant case, i.e., one case that occurs at least 80% of the time.  Instead of:
+
+```
+if (shading == WinShadingType::IntShade) {
+   ...
+} else if (shading == WinShadingType::ExtShade || shading == WinShadingType::ExtScreen) {
+   ... 
+} else if (shading == WinShadingType::ExtScreen) {
+   ...
+} else if (
+```
+
+You can use:
+
+```
+switch (shading) {
+case WinShadingType::IntShade: {
+      ...
+   }
+   break; // use break between cases otherwise the code will "drop" to the next case. 
+case WinShadingType::ExtShade:
+case WinShadingType::ExtScreen: { // putting two case statements together like this is the same as putting an || in the conditional
+      ... 
+   }
+   break;
+...
+default: // the compiler may complain if you don't put in a default statement
+   assert(false); // use an assert if you do not plan on ever getting here
+}
+```
+
+The `switch` statement uses an array of code addresses (called a jump table or a code pointer table) indexed by the `enum` itself to jump to any case in only three instructions, as opposed to having to test the cases sequentially.  Having compact `enum`'s that start at 0 is important for keeping the jump table to a reasonable size.  Here are the pseudo-instructions:
+
+```
+ADD JUMP-TABLE, R1 -> R2 // assume shading variable is in register R1, the address of JUMP-TABLE is a compile time constant and can be hard-coded
+LOAD R2 -> R2
+JUMP-INDIRECT R2
+```
+
+The `switch` statement is fast and also makes the code look clean, but it has some limitations.  Specifically, the tests can only be on a single `int` (or `enum` or `class enum`) variable and they can only be equality tests.  This restriction is what enables the use of the `int`/`enum`/`class enum` as an index in the jump table.  Incidentally, when you use `class enum` in a `switch` statement the compiler implicitly applies `static_cast<int>` to them.  So much for using `class enum`'s as `int`'s being "type unsafe".
+  
