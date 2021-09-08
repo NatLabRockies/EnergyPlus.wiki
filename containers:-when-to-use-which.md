@@ -22,8 +22,15 @@ TL;DR `std::span`/`gsl::span` has removed whatever barriers were remaining to us
 
 ## std::vector, EPVector, and ObjexxFCL::Array1D. 
 
-There are a significant number of arrays whose sizes are known at compile time, but an even larger number of arrays whose sizes are determined by the contents of the IDF file.  For these, you can use `std::vector`, `EPVector` (a thin veneer on top of `std::vector` that provides Fortran-like 1-based indexing functionality), or `ObjexxFCL::Array1D` (a from-scratch library that provides all the functionality of Fortran arrays).  
+There are a significant number of arrays whose sizes are known at compile time, but an even larger number of arrays whose sizes are determined by the contents of the IDF file.  For these, you can use `std::vector`, `EPVector` (a thin veneer on top of `std::vector` that provides Fortran-like 1-based indexing functionality), or `ObjexxFCL::Array1D` (a from-scratch library that provides all the functionality of Fortran arrays).  The goal for EnergyPlus would be to prune Fortran-specific functionality and gradually migrate from `ObjexxFCL::Array1D` to `EPVector` and finally to `std::vector`, this last transition also requires moving to 0-based array indexing.  You should give preference to `std::vector`, `EPVector`, and `ObjexxFCL::Array1D` in that order, but for the time being all are fine. 
 
+There is more to say about multi-dimensional arrays and arrays of objects vs. arrays of scalars, but those will require separate pages.
+
+## std::map and std::unordered_map
+
+As alluded to at the top of this page, these containers do have some real world uses, although not nearly as many as one would think.  `std::map` and `std::unordered_map` are good for large dynamic collections that have to be searched relatively frequently.  `std::map` is implemented as "red-black" (i.e., self-rebalancing) binary tree.  `std::unordered_map` is implemented as a hash table (in my experience, hash tables are by far the second most useful real-world data structure after arrays).  There is a bit of constant additive overhead associated with inserting into and searching a hash table that is associated with computing the hash function of the element, but overall insertion and search are faster because with a good hash function a hash table is naturally self-balancing.  If traversing the elements in some order (e.g., alphabetic) is important, use `std::map` otherwise use `std::unordered_map`.
+
+A good use of `std::unordered_map` is as a temporary data structure used to link permanent data structures together during initialization. Many EnergyPlus objects reference `Zone` by name.  Once the `Zone` array is created and sorted, a `std::unordered_map<std::string_view, int> ZoneNameUCtoNum` can be created to help other objects quickly translate `Zone` names to indices. 
 
 
 
