@@ -2,6 +2,8 @@
 
 With no fixed hardware representation, the representation of `bool` is [implementation dependent](https://en.cppreference.com/w/cpp/language/types).  Most compilers will implement the a `bool` as a `char` (g++ does).  If you type `sizeof(bool)` you will get 1 (byte).  That may seem like a waste of seven bits, but for a single `bool` it's the best you can do.
 
+## Arrays of bools
+
 That waste of space may start to seem a little more significant if you have an array of `bool`'s, and so the standard template library (and EPVector and ObjexxFCL) implement arrays of bools as "packed" with each `char` holding eight `bool`'s.  This eliminates the space overhead, but unfortunately [TANSTAAFL](https://en.wikipedia.org/wiki/There_ain%27t_no_such_thing_as_a_free_lunch) and the price for this space savings is additional operations (i.e., time) to read and write the individual bits.  Here are the basic pseudo-instructions for reading a bit for element `I` from array `BA` into register `R1` if each `bool` is represented as a `char`.  
 
 ```
@@ -39,6 +41,8 @@ bool ThisSurfWindSpeedEMSOverride = SurfWindSpeedEMSOverrideOn(SurfNum); // etc.
 
 Ignore the naming inconsistency. If these arrays are accessed in separate contexts, each access requires six instructions.  If they are all accessed in the same context, some of the indexing calculations can be shared and so each array can be accessed using only two instructions once the two indices have been calculated.  However, this is not likely to be the case.  
 
+## The "bitfield" or "flags register" pattern
+
 Here is an alternative implementation, which also saves space and has a much faster implementation.  Instead of packing `bool`'s corresponding to different surfaces into a single `char`, we pack `bool`'s corresponding to different conditions for the same surface into a single `char`.  This is called the "bitfield" or "flags register" pattern.  Ready?
 
 ```
@@ -54,7 +58,7 @@ class enum SurfEMSOverrideType : int {
 };
 
 // These are generic bit manipulation functions, they are not specific to this example
-constexpr char bitf(int b) { return 1 << b; }
+constexpr char bitf(int b) { return 1 << b; } // b is the bit position
 constexpr bool read_bool(char c, int b) { return (c & bitf(b)) != 0; }
 constexpr void set_bool(char c, int b) { c |= bitf(b); }
 constexpr void clear_bool(char c, int b) { c &= ~bitf(b); }
@@ -66,7 +70,7 @@ SurfEMSOverrides.allocate(NumOfSurfaces); // only one array
 bool ThisSurfWindSpeedEMSOverride = read_bool(SurfEMSOverrides[SurfNum], static_cast<int>(SurfEMSOverrideType::WindSpeed));
 ```
 
-What does the read_bool look like in terms of instructions?
+What does `read_bool` look like in terms of instructions?
 
 ```
 ADD SurfEMSOverrides, SurfNum -> R1
@@ -75,11 +79,11 @@ AND R1, 32 -> R1 // Read the bit corresponding to WindSpeed, WindSpeed is bit 5,
 NOTZERO R1 -> R1
 ```
 
-Hmmmm. Only four instructions rather than six.  Why?  Enumerations are compile time constants, and so because the `WindSpeed` bit is always in the same position in the `char` the compiler can partially evaluate the math having to do with extracting that bit at compile time!  The position of `SurfNum` is not a compile time constant and so the math behind the bit manipulations has to be done at runtime.  
+Hmmmm. Only four instructions rather than six.  Why?  Enumerations are compile time constants, and so because the `WindSpeed` bit is always in the same position in the `char` the compiler can partially evaluate the math for extracting that bit at compile time!  The position of `SurfNum` is not a compile time constant and so the bit manipulation math behind has to be done at runtime.  
 
 This pattern also works well if you have a bunch of `bool`'s in a `struct`/`class`.  You can represent them all in a single `char` (or an `int` if you have more than eight).  
 
 The moral? If you find yourself using a bunch of `bool`'s, either in arrays or even in a `struct`/`class`, consider using the bitfield/flag register pattern instead.
 
-
+## More bitfield tricks
 
