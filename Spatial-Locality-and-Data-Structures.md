@@ -51,3 +51,16 @@ Array1D<Real64> SurfWinFrameTempIn;
 Array1D<Real64> SurfWinFrameTempInOld;                  
 Array1D<Real64> SurfWinFrameTempSurfOut;                           
 ```
+
+The former is somewhat less verbose and more "object-oriented" but does the second have better spatial locality?  It depends on the access pattern of course.  The two main questions are: 
+* When one of these fields is accessed for a given window, are all of the other fields also accessed for the same window? 
+* When one of these fields is accessed for a given window, will the same field also be accessed for the next window?
+
+And here are the combination of answers:
+
+* If the answer to the two questions are no/no, then there is no locality at all and we need a different organization entirely or it doesn't matter.  However this is not likely to be the case.
+* If the answers are yes/no, then the array-of-structure formulation is preferred.  This is a possibility.  
+* If the answers are no/yes, then the arrays-of-scalars formulation is preferred.  This is also a possibility, although an unlikely one in this case since all of the fields are related to window frames.
+* If the answers are yes/yes, then both formulations have locality although the latter is a bit more "vectorization friendly" (see tutorial on vectorization friendly code here).  Although vectorization friendliness has to be weighed against object-oriented programming considerations here.  Vectorization is finicky, a lot of things have to be "just so" for the compiler to vectorize effectively.  The compiler may not be able to vectorize for any number of reasons and choosing a vectorization friendly memory layout may be for naught. 
+
+The above discussion may lead you to believe that gathering fields into structures  
