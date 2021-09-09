@@ -21,7 +21,7 @@ If you've read the short tutorial/think-piece on [containers](https://github.com
 The basic question is "array of scalars" vs. "array of structures".  Consider the various fields associated with window frames.  Is it better to represent these as a struct and then have a single array of struct's indexed by surface number?
 
 ```
-struct WinFrame {
+struct WinFrameType {
    Real64 Area;
    Real64 Conductance;
    Real64 SolAbsorp;
@@ -34,7 +34,7 @@ struct WinFrame {
    Real64 TempSurfOut;
 };
 
-Array1D<struct WinFrame> SurfWinFrames;
+Array1D<struct WinFrameType> SurfWinFrames;
 ```
 
 Or is it better to represent these as individual arrays? 
@@ -63,4 +63,9 @@ And here are the combination of answers:
 * If the answers are no/yes, then the arrays-of-scalars formulation is preferred.  This is also a possibility, although an unlikely one in this case since all of the fields are related to window frames.
 * If the answers are yes/yes, then both formulations have locality although the latter is a bit more "vectorization friendly" (see tutorial on vectorization friendly code here).  Although vectorization friendliness has to be weighed against object-oriented programming considerations here.  Vectorization is finicky, a lot of things have to be "just so" for the compiler to vectorize effectively.  The compiler may not be able to vectorize for any number of reasons and choosing a vectorization friendly memory layout may be for naught. 
 
-The above discussion may lead you to believe that gathering fields into structures  
+The above discussion may lead you to believe that gathering fields into structures and using arrays-of-structures is the way to go.  But there is a limit to everything.  Should all fields associated with windows be collected into a single WinType?  Well, care to guess how many window related fields there are in EnergyPlus?  The answer is 385.  Most of these are 8B integers or Real64's and some are even arrays.  If all of these fields were collected into a single structure, the size of the structure would be about 3KB or most of a full memory page.  If a given section of code only deals with a few of these fields, it is quite a waste to have reserved 4KB in memory only to use 1% or less of it, that type of utilization makes for poor spatial locality.  Of course, utilization in the caches will be higher than that because cache blocks are only 64B, but it may still not be great.  And spatial locality in main memory also matters.
+
+What is the point of all of this?  What are some rules of thumb for design?  Well here are a couple:
+* Very large structures that contain many fields that are not likely to be accessed within the same functions or the same loops are not a good idea.  For spatial locality, and maybe even for general programming hygiene, it is better to break such large structures down into smaller structures whose fields display greater spatial locality with one another.
+* If certain fields are commonly used with multiple other groups of fields, then those should also be grouped separately so that they can be dynamically cached with several different field groups.
+* Vector code benefits from the arrays-of-scalars formulation.  Processors do not understand the abstraction of structures, but their vector units are taylor-made for arrays-of-scalars.  If you have a loop that vectorizes, but in a way that generates additional code to gather fields from structures, consider reformulating the data structures used in that loop to arrays-of-scalars instead.
