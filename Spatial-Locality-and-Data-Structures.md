@@ -14,7 +14,40 @@ Programs exhibit temporal locality relatively naturally--manifestations of the 1
 
 High performance programs use algorithms and data structures that maximize temporal and spatial locality.
 
-## Spatial Locality of Different Data Structures and Access Patterns
+## Spatial Locality of Arrays and Structures
 
-If you've read the short tutorial/think-piece on [containers](https://github.com/NREL/EnergyPlus/wiki/containers:-when-to-use-which), you know that arrays are the name of the game.  Dynamic pointer-based data structures like binary trees (`std::map`) and hash tables (`std::unordered_map`) do have their uses, but most of the action is in arrays especially in data and computation intensive programs like EnergyPlus.  By the way when I say array in this context, I don't mean just std::array, I mean any container that stores a contiguous collection of elements of the same type including `std::vector`, `EPVector`, `ObjexxFCL::Array1D` and all of the other ObjexxFCL arrays. including But arrays are not the only important data structure, the other important structure is ... well ... the structure, i.e., the `struct` or `class`.  99% of the data in EnergyPlus is organized in some combination of array and structure.  Arrays of scalars, arrays of structures, arrays of arrays of structures, structures that include arrays, arrays of structures that include arrays, etc.
+If you've read the short tutorial/think-piece on [containers](https://github.com/NREL/EnergyPlus/wiki/containers:-when-to-use-which), you know that arrays are the name of the game.  Dynamic pointer-based data structures like binary trees (`std::map`) and hash tables (`std::unordered_map`) do have their uses, but most of the action is in arrays especially in data and computation intensive programs like EnergyPlus.  By the way when I say array in this context, I don't mean just std::array, I mean any container that stores a contiguous collection of elements of the same type including `std::vector`, `EPVector`, `ObjexxFCL::Array1D` and all of the other ObjexxFCL arrays. including But arrays are not the only important data structure, the other important structure is ... well ... the structure, i.e., the `struct` or `class`.  99% of the data in EnergyPlus is organized in some combination of array and structure.  Arrays of scalars, arrays of structures, arrays of arrays of structures, structures that include arrays, arrays of structures that include arrays, etc.  
 
+The basic question is "array of scalars" vs. "array of structures".  Consider the various fields associated with window frames.  Is it better to represent these as a struct and then have a single array of struct's indexed by surface number?
+
+```
+struct WinFrame {
+   Real64 Area;
+   Real64 Conductance;
+   Real64 SolAbsorp;
+   Real64 VisAbsorp;
+   Real64 Emis;
+   Real64 EdgeToCenterGlassCondRatio;
+   Real64 EdgeArea;
+   Real64 TempIn;
+   Real64 TempInOld;
+   Real64 TempSurfOut;
+};
+
+Array1D<struct WinFrame> SurfWinFrames;
+```
+
+Or is it better to represent these as individual arrays? 
+
+```
+Array1D<Real64> SurfWinFrameArea;                                                                 
+Array1D<Real64> SurfWinFrameConductance;                                          
+Array1D<Real64> SurfWinFrameSolAbsorp;                            
+Array1D<Real64> SurfWinFrameVisAbsorp;                          
+Array1D<Real64> SurfWinFrameEmis;          
+Array1D<Real64> SurfWinFrEdgeToCenterGlCondRatio; // Ignore name irregularity                                                                                                                                    
+Array1D<Real64> SurfWinFrameEdgeArea;                                            
+Array1D<Real64> SurfWinFrameTempIn;                                       
+Array1D<Real64> SurfWinFrameTempInOld;                  
+Array1D<Real64> SurfWinFrameTempSurfOut;                           
+```
