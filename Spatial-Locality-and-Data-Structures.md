@@ -15,3 +15,6 @@ Programs exhibit temporal locality relatively naturally--manifestations of the 1
 High performance programs use algorithms and data structures that maximize temporal and spatial locality.
 
 ## Spatial Locality of Different Data Structures and Access Patterns
+
+If you've read the short tutorial/think-piece on [containers](https://github.com/NREL/EnergyPlus/wiki/containers:-when-to-use-which), you know that arrays are the name of the game.  Dynamic pointer-based data structures like binary trees (`std::map`) and hash tables (`std::unordered_map`) do have their uses, but most of the action is in arrays especially in data and computation intensive programs like EnergyPlus.  By the way when I say array in this context, I don't mean just std::array, I mean any container that stores a contiguous collection of elements of the same type including `std::vector`, `EPVector`, `ObjexxFCL::Array1D` and all of the other ObjexxFCL arrays. including But arrays are not the only important data structure, the other important structure is ... well ... the structure, i.e., the `struct` or `class`.  99% of the data in EnergyPlus is organized in some combination of array and structure.  Arrays of scalars, arrays of structures, arrays of arrays of structures, structures that include arrays, arrays of structures that include arrays, etc.
+
