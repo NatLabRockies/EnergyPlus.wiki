@@ -5,3 +5,15 @@ A second reason is that memory access instructions--these are usually called `LO
 The third reason is conditional branches, i.e., the instructions that implement conditional control flow in `if` statements and `for` loops.  Yes, every `for` loop contains at least one conditional branch at the end of the body that checks whether the termination condition has been met and determines whether to jump back to the beginning of the body or fall through to post-loop code.  What is it about conditional branches that slows down execution?
 
 ## Pipelining, Branch Prediction, and Branch Mispredictions
+
+The external semantics of processors are such that instructions execute sequentially and atomically--an instruction finishes executing and updating processor state before the next instruction is fetched from the instruction cache.  If processors actually worked this way, then conditional branches would not present performance problems.  However, only the very earliest processors actually did work this way.  For the last fifty years, processors have made heavy use of a technique called [pipelining](https://en.wikipedia.org/wiki/Instruction_pipelining).  The processor cuts up instruction execution into stages and pushes instructions through those stages in overlapping fashion.  The canonical (i.e., textbook) pipeline has five stages called:
+* `fetch`: load instruction from instruction cache
+* `decode`: unpack instruction and read registers
+* `execute`: do any arithmetic operations
+* `memory`: loads and stores access the data cache
+* `writeback` (write register values.  
+A canonical five-stage pipeline is essentially working on five instructions simultaneously, on in each stage.  Modern processors have much deeper pipelines, with 20 stages or more, and can also process multiple instructions in each stage simultaneously.  A modern processor high-performance core can often be working on 80 instructions simultaneously!  Incidentally, pipelining as much as device miniaturization has contributed to the steady increase of clock frequencies between the 1970s and early 2000s, and the diminishing returns on pipelining have also contributed to the plateauing of frequencies since then.
+
+The relative performance penalty associated with conditional branches is a product of pipelining.  A branch does not access memory or write a register value and so it completes execution in the `execute` stage, at which point its target is known.  However, by that time five-stage pipeline has already started working on the next two instructions, one in `fetch` and one in `decode`.  And a more realistic pipeline may have started working on the next 20 instructions?  How does the processor know whether those instructions are from the "true" or "taken" side of the branch or the "false"/"not taken" side of the branch?  How does a processor even know an instruction is a branch before it has decoded it?
+
+  
