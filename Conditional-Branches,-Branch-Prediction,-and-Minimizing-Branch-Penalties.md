@@ -23,7 +23,7 @@ When the processor guesses the branch direction and target correctly, everything
 
 Modern processors are actually pretty good at predicting branches, with accuracies of 95% and above.  However, those infrequent mis-predictions do hurt--a mis-predicted branch costs 20-40 times the average instruction.  Part of high-performance programming is knowing how to minimize branch mis-predictions.  And although that sounds impossible--how can you write a program with no if statements or for loops?--the fact is that there are idioms that result in branches that are more difficult to predict and you can reduce branch mis-predictions by avoiding those idioms.
 
-## Data Dependent Branches
+## Data Dependent Branches in Loops
 
 Consider the following loop:
 
@@ -36,7 +36,6 @@ for (int SurfNum = 1; SurfNum <= state.dataSurfaces->TotSurfaces; ++SurfNum) {
 ```
 
 Here are the corresponding pseudo-instructions, assume `SurfNum` is in register `R1` and `&state.dataSurfaces->Surface` is in register `R2` and `state.dataSurfaces->TotSurfaces` is in `R3`.
-
 
 ```
 LOOP-BODY:
@@ -67,4 +66,19 @@ for (int ZoneNum = 1; ZoneNum <= state.dataGlobals->NumOfZones; ++ZoneNum) {
 }
 ```
 
-With the implementation below, we have reduced the number of window-related mis-predictions to 
+This implementation reduces the number of window-related mis-predictions to one per Zone if that Zone actually has windows at all.  It also reduces the total number of loop iterations and instructions, which is also excellent! This pattern has been implemented in EnergyPlus and should be propagated.  
+
+In addition to reducing branch mis-predictions, this idiom has a second benefit--by removing branches from loop bodies it facilitates compiler optimizations including vectorization (see this tutorial about making code more vectorization friendly).
+
+## Compound Conditionals
+
+There are other idioms that result in data-driven branches that can be modified to reduce or even eliminate their occurrence.  One of these is the compound conditional.
+
+```
+if (surf.Class == DataSurfaces::SurfaceClass::Wall || 
+    surf.Class == DataSurfaces::SurfaceClass:::Floor || 
+ 
+
+    surf.class​
+ }
+```
