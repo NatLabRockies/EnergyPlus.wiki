@@ -14,11 +14,11 @@ LOAD R2 -> R1
 Here is the equivalent sequence if eight `bool`'s are packed into a `char`.
 
 ```
-SHIFTR I, 3 -> R2 // find the character that contains the bit: shifting right by 3 is the faster equivalent of dividing by 8 
+SHIFT-RIGHT I, 3 -> R2 // find the character that contains the bit: shifting right by 3 is the faster equivalent of dividing by 8 
 ADD BA, R2 -> R2
 LOAD R2 -> R2
 AND I, 7 -> R1 // find the bit within the character: and'ing with 7 is the faster equivalent of mod'ing by 8 
-SHIFTR R2, R1 -> R1
+SHIFT-RIGHT R2, R1 -> R1
 AND R1, 1 -> R1
 ```
 
@@ -104,18 +104,20 @@ enum class WinShadingType {
 This is a simplified version of the `WinShadingType` enumeration from EnergyPlus.  What if you wanted to test the shading variable to see if any type of blind was present?   One way to do this is:
 
 ```
-if (shading == WinShadingType::IntBlind || shading == WinShadingType::ExtBlind || shading == WinShadingType::BGBlind)
+if (shading == WinShadingType::IntBlind || 
+    shading == WinShadingType::ExtBlind || 
+    shading == WinShadingType::BGBlind)
 ```
 
 Assuming shading is in register R1, this compiles to something like the following sequence of pseudo-instructions:
 
 ```
-COMPARE R1, 4 -> R2 // 4 is the value of IntBlind
-BRANCH-IF-NOT-ZERO R2, THEN-LABEL: // branch to the "if" block since the IntBlind comparison succeeded
-COMPARE R1, 5 -> R2 // 5 is ExtBlind
-BRANCH-IF-NOT-ZERO R2, THEN-LABEL: // branch to the "if" block since the ExtBlind comparison hit
-COMPARE R1, 5 -> R2 // 6 is BGBlind
-BRANCH-IF-NOT-ZERO R2, THEN-LABEL: // branch to the "if" block since the BGBlind comparison hit
+COMPARE-EQ R1, 4 -> R2 // 4 is the value of IntBlind
+BRANCH-IF-TRUE R2, THEN-LABEL: // branch to the "if" block since the IntBlind comparison succeeded
+COMPARE-EQ R1, 5 -> R2 // 5 is ExtBlind
+BRANCH-IF-TRUE R2, THEN-LABEL: // branch to the "if" block since the ExtBlind comparison hit
+COMPARE-EQ R1, 5 -> R2 // 6 is BGBlind
+BRANCH-IF-TRUE R2, THEN-LABEL: // branch to the "if" block since the BGBlind comparison hit
 ```
 
 That's six instructions including three "data-dependent" branches that the processor will have a hard time predicting correctly (here is a tutorial about data-dependent branches, what makes them hard and how to minimize them).  Not great!
@@ -128,13 +130,13 @@ if (shading >= WinShadingType::IntBlind && shading <= WinShadingType::BGBlind)
 Which would compile to this:
 
 ```
-COMPARE R1, 4 -> R2 // 4 is the value of IntBlind
-BRANCH-IF-LESS-THAN R2, ELSE-LABEL: // branch to the "else" block since the IntBlind comparison failed
-COMPARE R1, 6 -> R2 // 6 is BGBlind
-BRANCH-IF-LESS-THAN R2, ELSE-LABEL: // branch to the "else" block since the BGBlind comparison failed
+COMPARE-GEQ R1, 4 -> R2 // 4 is the value of IntBlind
+BRANCH-IF-FALSE R2, ELSE-LABEL: // branch to the "else" block since the IntBlind comparison failed
+COMPARE-LEQ R1, 6 -> R2 // 6 is BGBlind
+BRANCH-IF-FALSE R2, ELSE-LABEL: // branch to the "else" block since the BGBlind comparison failed
 ```
 
-That's somewhat better, but doing arithmetic on enum values (i.e., relying on them to be specific values) is considered poor form by the cognescenti (i.e., the internet).
+That's somewhat better, but doing arithmetic on `enum` values (i.e., relying on them to be specific values) is considered poor form by the cognescenti, i.e., StackOverflow.
 
 Here's an even better solution however that is not frowned upon.  Remember `bitf`?  Check this out:
 
@@ -145,9 +147,9 @@ if (bitf(shading) & (bitf(WinShadingFlag::IntBlind) | bitf(WinShadingFlag::ExtBl
 Which compiles to:
 
 ```
-SHIFTR 1, R1 -> R2 // represent shading as a bitfield
+SHIFT-RIGHT 1, R1 -> R2 // represent shading as a bitfield
 AND R2, 112 -> R2 // 112 in binary is 01110000, i.e., the 4th, 5th, and 6th bits corresponding to IntBlind, ExtBlind, and BGBlind are set
-BRANCH-IF-NOT-ZERO R2, THEN-BLOCK: 
+BRANCH-IF-TRUE R2, THEN-BLOCK: 
 ```
 
 What just happened here?  Basically we converted the `enum` values to bitfields in a single `char`, converted `shading` to a bitfield in the same manner, and then tested `shading` against all three possibilities at once using `and`.  Oh, and since all of the enum values are compile time constants, the compiler was able to evaluate this entire expression `(bitf(WinShadingFlag::IntBlind) | bitf(WinShadingFlag::ExtBlind) | bitf(ShadingFlag::BGBlind)` to 112 at compile-time.  Bang!
