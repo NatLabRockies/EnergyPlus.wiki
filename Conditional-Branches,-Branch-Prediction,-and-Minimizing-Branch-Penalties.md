@@ -75,10 +75,14 @@ In addition to reducing branch mis-predictions, this idiom has a second benefit-
 There are other idioms that result in data-driven branches that can be modified to reduce or even eliminate their occurrence.  One of these is the compound conditional.
 
 ```
-if (surf.Class == DataSurfaces::SurfaceClass::Wall || 
-    surf.Class == DataSurfaces::SurfaceClass:::Floor || 
- 
-
-    surf.class​
- }
+enum WinShadingFlag shading = state.dataSurfaces->SurfWinShadingFlag(SurfNum);
+if (shading == WinShadingFlag::ExtBlind || 
+    shading == WinShadingFlag::IntBlind || 
+    shading == WinShadingFlag::BGBlind) {
+   // Do something specific to window blinds 
+}
 ```
+
+Using the data dependent branch-to-loop continuation branch conversion trick is not going to work because window shading status is dynamic and windows cannot be statically sorted and grouped as such.  Some kind of data-dependent branch may be necessary here, but the specific point is that this particular idiom generates not one by three data dependent branches because the C-language defines "short circuit" semantics for compound conditions, i.e., the conditions are evaluated left-to-right to the extent that it is needed to determine the overall outcome.  In this specific case if `shading` is equal to `WinShadingFlag::ExtBlind`, then the condition evaluates to true and the second and third clauses are not evaluated at all.  The result is that this idiom evaluates to three separate comparisons and branches, which can lead to three separate mis-predictions and also take up more space in the branch predictor, potentially evicting prediction information for other branches (remember the branch prediction is essentially a cache).  There are several ways of converting these idioms into ones that have only a single (data-dependent) branch rather than three.  The use of the switch/case idiom is one of them.  The use of bitfields is another.  These are discussed on this [page](https://github.com/NREL/EnergyPlus/wiki/bools,-bool-arrays,-and-bitfields:-oh-my!). 
+
+## Conditional Assignment
