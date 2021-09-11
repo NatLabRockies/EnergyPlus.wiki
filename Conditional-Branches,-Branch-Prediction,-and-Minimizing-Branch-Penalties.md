@@ -11,9 +11,14 @@ The external semantics of processors are such that instructions execute sequenti
 * `decode`: unpack instruction and read registers
 * `execute`: do any arithmetic operations
 * `memory`: loads and stores access the data cache
-* `writeback` (write register values.  
+* `writeback` (write register values
+
 A canonical five-stage pipeline is essentially working on five instructions simultaneously, on in each stage.  Modern processors have much deeper pipelines, with 20 stages or more, and can also process multiple instructions in each stage simultaneously.  A modern processor high-performance core can often be working on 80 instructions simultaneously!  Incidentally, pipelining as much as device miniaturization has contributed to the steady increase of clock frequencies between the 1970s and early 2000s, and the diminishing returns on pipelining have also contributed to the plateauing of frequencies since then.
 
 The relative performance penalty associated with conditional branches is a product of pipelining.  A branch does not access memory or write a register value and so it completes execution in the `execute` stage, at which point its target is known.  However, by that time five-stage pipeline has already started working on the next two instructions, one in `fetch` and one in `decode`.  And a more realistic pipeline may have started working on the next 20 instructions?  How does the processor know whether those instructions are from the "true" or "taken" side of the branch or the "false"/"not taken" side of the branch?  How does a processor even know an instruction is a branch before it has decoded it?
 
-  
+It basically guesses based on historical behavior.  The processor has a hardware table--essentially a cache--called a [branch predictor](https://en.wikipedia.org/wiki/Branch_predictor) that is indexed by instruction address and contains information about past branching behavior including direction (taken or not) and target.  The predictor is updated when a branch executes and is consulted when the pipeline fetches the same instruction again.  Because only branches update the branch predictor, if the processor does not find an entry in the predictor it essentially assumes the instruction is not a branch.
+
+When the processor guesses the branch direction and target correctly, everything is cool.  However, when it guesses incorrectly--this is called a _branch mis-prediction_--it has to flush all of the instructions after the branch from the pipeline and restart.  In a modern processor, this means flushing anywhere between 20 and 40 instructions.  This is where the performance penalty associated with branches comes from.  
+
+Modern processors are actually pretty good at predicting branches, with accuracies of 95% and above.  However, those infrequent mis-predictions do hurt--a mis-predicted branch costs 20-40 times the average instruction.  Part of high-performance programming is knowing how to minimize branch mis-predictions.  And although that sounds impossible--how can you write a program with no if statements or for loops?--the fact is that there are idioms that result in branches that are more difficult to predict and you can reduce branch mis-predictions by avoiding those idioms. 
