@@ -29,7 +29,8 @@ Consider the following loop:
 
 ```
 for (int SurfNum = 1; SurfNum <= state.dataSurfaces->TotSurfaces; ++SurfNum) {
-   if (state.dataSurfaces->Surface(SurfNum).Class != DataSurfaces::SurfaceClass::Window) continue;
+   SurfaceData &surf(state.dataSurfaces->Surface(SurfNum);  
+   if (surf.Class != DataSurfaces::SurfaceClass::Window) continue;
    // Do some window related stuff
 }
 ```
@@ -53,12 +54,13 @@ LOOP-BODY:
 POST-LOOP-CODE:
 ```
 
-There are two branches in this loop: the surface class test branch and the loop continuation/termination branch.  They look similar but from the point of view of branch mis-predictions they could not be more different.  The loop continuation/termination branch will be mis-predicted at most twice regardless of how long the loop is (on the first iteration and the last) and most processors have a trick for recognizing loop branches and mis-predicting them only once per loop (that trick is essentially a hysteresis that makes the branch have to go a certain way twice in a row before the branch predictor "changes its mind").  On the other hand, the surface class test branch will be mis-predicted every iteration in which surface class changes from window to non-window or vice versa relative to the previous iteration--this could be on many iterations!  The moral of the story is there is no need to reduce loops and loop continuation/termination branches, but it would be good to avoid idioms like the surface class test which generates "data dependent branches".  
+There are two branches in this loop: the surface class test branch and the loop continuation/termination branch.  They look similar but from the point of view of branch mis-predictions they could not be more different.  The loop continuation/termination branch will be mis-predicted at most twice regardless of how long the loop is (on the first iteration and the last) and most processors have a trick for recognizing loop branches and mis-predicting them only once per loop (that trick is essentially a hysteresis that makes the branch have to go a certain way twice in a row before the branch predictor "changes its mind").  On the other hand, the surface class test branch will be mis-predicted every iteration in which surface class changes from window to non-window or vice versa relative to the previous iteration--this could be on many iterations!  The moral of the story is there is no need to reduce loops and loop continuation/termination branches, but we should try to eliminate the pathologies that are associated with idioms like the surface class test.  
 
-One way to do this is to convert data dependent branches into loop continuation/termination branches and take advantage of the loop branch trick that processors use to reduce the number of mis-predictions by half.  How do we do this?
+One way to do this is to sort surfaces so that all window surfaces are adjacent.  is to convert data dependent branches into loop continuation/termination branches and take advantage of the loop branch trick that processors use to reduce the number of mis-predictions by half.  How do we do this?  One way is to sort surfaces so that all windows are adjacent.  
 
 ```
 for (int ZoneNum = 1; ZoneNum <= state.dataGlobals->NumOfZones; ++ZoneNum) {
+   
    for (int SurfNum = state.dataGlobals->Zone(ZoneNum).SurfWinFirst; SurfNum <= state.dataGlobals->Zone(ZoneNum).SurfWinLast; ++SurfNum) {
        // Do window-related stuff
    }
