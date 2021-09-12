@@ -85,4 +85,52 @@ if (shading == WinShadingFlag::ExtBlind ||
 
 Using the data dependent branch-to-loop continuation branch conversion trick is not going to work because window shading status is dynamic and windows cannot be statically sorted and grouped as such.  Some kind of data-dependent branch may be necessary here, but the specific point is that this particular idiom generates not one by three data dependent branches because the C-language defines "short circuit" semantics for compound conditions, i.e., the conditions are evaluated left-to-right to the extent that it is needed to determine the overall outcome.  In this specific case if `shading` is equal to `WinShadingFlag::ExtBlind`, then the condition evaluates to true and the second and third clauses are not evaluated at all.  The result is that this idiom evaluates to three separate comparisons and branches, which can lead to three separate mis-predictions and also take up more space in the branch predictor, potentially evicting prediction information for other branches (remember the branch prediction is essentially a cache).  There are several ways of converting these idioms into ones that have only a single (data-dependent) branch rather than three.  The use of the switch/case idiom is one of them.  The use of bitfields is another.  These are discussed on this [page](https://github.com/NREL/EnergyPlus/wiki/bools,-bool-arrays,-and-bitfields:-oh-my!). 
 
-## Conditional Assignment
+## Conditional Assignment of Boolean Values
+
+One common code idiom in EnergyPlus--and in general--is conditional assignment of boolean, i.e, bool, variables.  Here is a random example from EnergyPlus.  This nested if-else generates two data-dependent branches.  
+
+```
+if (state.dataWindowAC->WindAC(WindACNum).DXCoilType_Num == CoilDX_CoolingHXAssisted) {
+   // Check for a setpoint at the HX outlet node, if it doesn't exist always run the HX                                  
+   if (state.dataLoopNodes->Node(state.dataWindowAC->WindAC(WindACNum).CoilOutletNodeNum).HumRatMax == SensedNodeFlagValue) {
+      HXUnitOn = true;
+   } else {
+      HXUnitOn = false;
+   }
+} else {
+   HXUnitOn = false;
+}
+```
+
+However, when conditionally assigning a `bool` the conditions inside the `if` statements that lead to assignments of `true` are themselves the value of the `bool` being assigned.  Instead of using the conditions to conditionally assign the `bool` variable to `true`, just directly assign the `bool` variable to the conditions, using `&&` to implement nesting.
+
+```
+auto &windAC(state.dataWindowAC->WindAC(WindACNum));
+HXUnitOn = (windAC.DXCoilType_Num == CoilDX_CoolingHXAssisted && 
+            state.dataLoopNodes->Node(windAC.CoilOutletNodeNum).HumRatMax == SensedNodeFlagValue);
+```
+
+The compiler can often perform this optimization automatically, but in some situations it may not be able to.  Either way, this simplifies the compilers job and is somewhat cleaner code too (in my opinion).
+
+## General Conditional Assignment Using the Conditional Value Operator
+
+In addition to conditional control flow constructs, C also has a conditional value operator: `<condition> ? <true-value> : <false-value>`.  This construct is not a general replacement for if-else control flow because both `<true-value>` and `<false-value>` have to evaluate to values, but it can be useful shorthand if that is what you are doing.   Here is another example from EnergyPlus.  Original code:
+
+```
+if (_Qactual >= 0.0) {
+   _OutletWaterTemp = _InletWaterTemp - _Qactual / MdotCpWater;
+} else {
+   _OutletWaterTemp = _InletWaterTemp;
+}
+```
+
+And conditional value operator form:
+
+```
+_OutletWaterTemp = (_Qactual >= 0.0) ? (_InletWaterTemp - _Qactual / MdotCpWater) : _InletWaterTemp;
+```
+
+
+
+## Converting Conditionals to Data Lookups
+
