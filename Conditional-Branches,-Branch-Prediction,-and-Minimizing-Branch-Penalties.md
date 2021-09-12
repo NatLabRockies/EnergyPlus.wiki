@@ -66,9 +66,9 @@ for (int ZoneNum = 1; ZoneNum <= state.dataGlobals->NumOfZones; ++ZoneNum) {
 }
 ```
 
-This implementation reduces the number of window-related mis-predictions to one per Zone if that Zone actually has windows at all.  It also reduces the total number of loop iterations and instructions, which is also excellent! This pattern has been implemented in EnergyPlus and should be propagated.  
+This implementation reduces the number of window-related mis-predictions to one per Zone if that Zone actually has windows at all.  It also reduces the total number of loop iterations and instructions, which is also excellent! This pattern has been implemented in EnergyPlus for the Surface array ([here](https://github.com/NREL/EnergyPlus/blob/5862971b98e438cc38dbeeebe7f6425e577bd5c5/src/EnergyPlus/HeatBalanceSurfaceManager.cc#L389) is an example) and should be propagated.  
 
-In addition to reducing branch mis-predictions, this idiom has a second benefit--by removing branches from loop bodies it facilitates compiler optimizations including vectorization (see this tutorial about making code more vectorization friendly).
+In addition to reducing branch mis-predictions, this idiom has a second benefit--by removing branches from loop bodies it facilitates compiler optimizations including vectorization (see this page about making code more vectorization friendly).
 
 ## Compound Conditionals
 
@@ -136,3 +136,28 @@ Again, the compiler can often perform the conditional value operator/`CMOV` opti
 
 ## Converting Conditionals to Data Lookups
 
+The most effective code transformation eliminates conditional code in favor of data lookup.  This is not always possible, but when it is ... magic!  Here is a some less-than-optimal code from EnergyPlus:
+
+```
+    constexpr const char *DayTypes(int &d)
+    {
+        switch (d) {
+        case 1:
+            return "Sunday";
+        case 2:
+            return "Monday";
+        case 3:
+            return "Tuesday";
+        case 4:
+            return "Wednesday";
+        ...
+     }
+```
+
+Remember, a `switch` statement is a data-driven branch.  This type of code should be replaced with:
+
+```
+constexpr std::array<std::string_view, 15> DayOfWeekNames = {"", "Sunday", "Monday", "Tuesday", "Wednesday", ... }; 
+```
+
+And references to the `DayOfWeekNames` array.  This idiom has many advantages over the `switch` implementation, elimination of the data-driven branch mis-prediction is just one of them.  These cases are the most obvious but there are other more subtle situations that you should keep an eye out for.  Here is [one](https://github.com/NREL/EnergyPlus/blob/5862971b98e438cc38dbeeebe7f6425e577bd5c5/src/EnergyPlus/ConvectionCoefficients.cc#L6065) from the ConvectionCoefficients module. 
