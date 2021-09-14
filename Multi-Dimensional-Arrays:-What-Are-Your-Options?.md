@@ -23,3 +23,12 @@ What are the disadvantages of array template libraries?
 * Array slicing or subsetting requires at the very least creating a new object and potentially copying data rather than handing off a pointer. UPDATE: the C++20 `std::span` template reduces the cost of slicing substantially. 
 * Compiler hints and directives have to “reach into” the actual data portions of the array and may not work.
 
+## Multi-Dimensional Arrays
+
+So C/C++ barely have language support for 1D arrays, and they certainly do not have language support for multi-dimensional arrays. What options do you have if you need a multi dimensional array? 
+
+* Do you really need a multi dimensional array? Are you sure?
+* A library. Maybe ObjexxFCL , maybe Eigen, maybe something
+* An array of arrays.
+* A multi dimensional indexing scheme (e.g., `Array[JNUM*i + j]` in a 2D array, `Array[KNUM*JNUM*i + KNUM*j + k]` in a 3D array,
+etc.) inside a 1D array of size `INUM*JNUM` or `INUM*JNUM*KNUM`, etc.
