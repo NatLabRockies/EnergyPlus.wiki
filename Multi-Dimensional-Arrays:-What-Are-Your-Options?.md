@@ -32,3 +32,35 @@ So C/C++ barely have language support for 1D arrays, and they certainly do not h
 * An array of arrays.
 * A multi dimensional indexing scheme (e.g., `Array[JNUM*i + j]` in a 2D array, `Array[KNUM*JNUM*i + KNUM*j + k]` in a 3D array,
 etc.) inside a 1D array of size `INUM*JNUM` or `INUM*JNUM*KNUM`, etc.
+
+### Do you really need a multi-dimensional array? 
+
+Consider this array from EnergyPlus:
+
+```
+Array2D<Real64> TodayOutDryBulbTemp;
+TodayOutDryBulbTemp.allocate(state.dataGlobal->NumOfTimeStepInHour, 24);
+```
+
+Ignore for a second that `TimeStepInHour` and `HourInDay` dimensions should be flipped to improve spatial locality, are two dimensions even necessary?  Both dimensions are time after all.  Could this be a valid implementation?
+
+```
+Array1D<Real64> TodayOutDryBulbTemp;
+TodayOutDryBulbTemp.allocate(24 * state.dataGlobal->NumOfTimeStepInHour);
+```
+
+Another example, which is at this point historical, is the array that holds master temperature histories of surfaces.
+
+```
+Array3D<Real64> THM(2, Construction::MaxCTFTerms, TotSurfaces);
+```
+
+The outermost dimension in this array distinguishes the outside of the surface (1) from the inside of the surface (2).  Having this as an extra array dimension doesn’t actually buy you very much, because you treat this dimension as a variable in only one spot, a two-line loop that updates the array `TH` from the array `THM`. The rest of the time, this extra dimension just adds complexity and address calculation overhead. It’s better to just split this array into two 2D arrays. 
+
+```
+Array2D<Real64> THMinside (Construction::MaxCTFTerms, TotSurfaces); 
+Array2D<Real64> THMoutside (Construction::MaxCTFTerms, TotSurfaces);
+```
+
+In this instance, we didn’t successfully convert a multi-dimensional array into a 1D array, but we did reduce the array dimension by one. Which is something. And if you can do this for a 2D array, then …
+
