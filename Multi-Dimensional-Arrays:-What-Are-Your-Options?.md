@@ -90,7 +90,7 @@ Array2D<Real64> THMinside(Constructions::MaxCTFTerms, state.dataSurfaces->TotSur
 You can do:
 
 ```
-std::vector<std::vector<Real64>> THMinside (Constructions::MaxCTFTerms, std::vector<state.dataSurfaces->TotSurfaces>
+std::vector<std::vector<Real64>> THMinside (Constructions::MaxCTFTerms, std::vector<Real64>(state.dataSurfaces->TotSurfaces));
 ```
 
 Your loops then look like this:
