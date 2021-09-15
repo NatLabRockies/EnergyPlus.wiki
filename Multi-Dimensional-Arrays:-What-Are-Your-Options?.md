@@ -96,7 +96,7 @@ std::vector<std::vector<Real64>> THMinside (Constructions::MaxCTFTerms, std::vec
 Your loops then look like this:
 
 ```
-for (int term = 0; term < Construction:: MaxCTFTerms ; ++term) {
+for (int term = 0; term < Construction::MaxCTFTerms ; ++term) {
    for (int surf = 0; surf < TotSurfaces ; ++surf) {
       THMinside[term][surf];
    }
@@ -107,11 +107,11 @@ Actually, you may want to do this to avoid having to do a double dereference eac
 going on with the code the compiler may not be able to figure out that this is an okay thing to do.
 
 ```
-for (int term = 0; term < Construction:: MaxCTFTerms ; ++term) {
-   std::vector<Real64> &THMinsideTerm = THMinside [term];
+for (int term = 0; term < Construction::MaxCTFTerms ; ++term) {
+   std::vector<Real64> &THMinsideTerm(THMinside[term]);
    for (int surf = 0; surf < TotSurfaces ; ++surf) {
       ...
-      THMinsideTerm [surf];
+      THMinsideTerm[surf];
    }
 }
 ```
@@ -121,3 +121,35 @@ Sometimes the compiler can hoist these out of loops. Sometimes you can help the 
 But sometimes you are just stuck with things like `THMinside[term][surf]`. Which is not ideal. For performance, you do not
 want chains of stuff. Especially chains of dereferences. [Ed: this is why linked lists are slow and not used anywhere other
 than as examples in CS101 classes.]
+
+One nice thing about arrays-of-arrays is that you can “shift” rows quickly. This comes into play in the `UpdateThermalHistory` code.
+Rather than copying the contents of every row to the next row over, you can use the fact that the interior arrays contain pointers to the heap element storage to move those pointers around using the move constructor, which is activated using the [`std::move`](https://en.cppreference.com/w/cpp/utility/move) template. 
+
+```
+std::vector<Real64> THMinsideTemp(std::move(THMinside[Constructions::MaxCTFTerms]));
+for (int term = Constructions::MaxCTFTerms; term >= 2; --term) {
+    THMinside[term] = std::move(THMinside[term - 1]);
+}
+THMinside[1] = std::move(THMinsideTemp); 
+```
+
+EnergyPlus [already uses](https://github.com/NREL/EnergyPlus/blob/ea114b8d6a66a50a200ec918d70cdc37d472df77/src/EnergyPlus/HeatBalanceSurfaceManager.cc#L4997) this "trick".
+
+
+### Multi-dimensional Indexing in a 1D Array
+
+Another option for implementing a multi-dimensional array is as a 1D array with multi-dimensional indexing. This is actually what
+ObjexxFCL and other array libraries do internally.
+
+```
+std::vector<Real64> THMinside (Constructions::MaxCTFTerms * state.dataSurfaces->TotSurfaces);
+
+for (int term = 0; term < Construction:: MaxCTFTerms ; ++term) {
+   for (int surf = 0; surf < TotSurfaces ; ++surf) {
+      ... THMinside[state.dataSurfaces->TotSurfaces*term + surf] ...;
+   }
+}
+```
+
+This can be a higher performance option than an array-of-arrays because loading an element requires only a single dereference.
+And after a while, writing down this kind of indexing code becomes almost natural.
