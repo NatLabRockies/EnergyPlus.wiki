@@ -1,3 +1,5 @@
+
+
 ## Native Arrays vs. Array Libraries
 
 Here’s a trivia question. When it comes to arrays, what is the biggest difference between Fortran and C++? The most common answer you will get is “C++ arrays start at 0, Fortran arrays start at 1”. This answer is wrong. Another answer is “Fortran has multi dimensional arrays and C++ does not” and “Fortran arrays are column major and C++ arrays are row major”. These are also wrong.
@@ -20,7 +22,7 @@ The obvious question is "should use an array template library like the C++ stand
 
 What are the disadvantages of array template libraries?
 * The compiler cannot easily optimize across library calls, even for template libraries. This is the most important drawback in my opinion.
-* Array slicing or subsetting requires at the very least creating a new object and potentially copying data rather than handing off a pointer. UPDATE: the C++20 `std::span` template reduces the cost of slicing substantially. 
+* Array slicing or subsetting requires at the very least creating a new object and potentially copying data rather than handing off a pointer. UPDATE: the C++20 [`std::span`](https://en.cppreference.com/w/cpp/container/span) template reduces the cost of slicing substantially. 
 * Compiler hints and directives have to “reach into” the actual data portions of the array and may not work.
 
 ## Multi-Dimensional Arrays
@@ -98,7 +100,7 @@ Your loops then look like this:
 ```
 for (int term = 0; term < Construction::MaxCTFTerms ; ++term) {
    for (int surf = 0; surf < TotSurfaces ; ++surf) {
-      THMinside[term][surf];
+      ... THMinside[term][surf] ...;
    }
 }
 ```
@@ -110,8 +112,7 @@ going on with the code the compiler may not be able to figure out that this is a
 for (int term = 0; term < Construction::MaxCTFTerms ; ++term) {
    std::vector<Real64> &THMinsideTerm(THMinside[term]);
    for (int surf = 0; surf < TotSurfaces ; ++surf) {
-      ...
-      THMinsideTerm[surf];
+      ... THMinsideTerm[surf] ...;
    }
 }
 ```
@@ -127,9 +128,11 @@ Rather than copying the contents of every row to the next row over, you can use 
 
 ```
 std::vector<Real64> THMinsideTemp(std::move(THMinside[Constructions::MaxCTFTerms]));
+
 for (int term = Constructions::MaxCTFTerms; term >= 2; --term) {
     THMinside[term] = std::move(THMinside[term - 1]);
 }
+
 THMinside[1] = std::move(THMinsideTemp); 
 ```
 
