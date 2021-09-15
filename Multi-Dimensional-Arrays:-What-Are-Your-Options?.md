@@ -80,3 +80,42 @@ In this instance, we didn’t successfully convert a multi-dimensional array int
 
 ### Arrays of Arrays
 
+If you have library or language support for 1D arrays, you can create multi-dimensional arrays by making arrays of arrays.
+Let’s go back to the now 2D example of THMinside. Instead of:
+
+```
+Array2D<Real64> THMinside(Constructions::MaxCTFTerms, state.dataSurfaces->TotSurfaces);
+```
+
+You can do:
+
+```
+std::vector<std::vector<Real64>> THMinside (Constructions::MaxCTFTerms, std::vector<state.dataSurfaces->TotSurfaces>
+Your loops then look like this:
+
+```
+for (int term = 0; term < Construction:: MaxCTFTerms ; ++term) {
+   for (int surf = 0; surf < TotSurfaces ; ++surf) {
+      THMinside[term][surf];
+   }
+}
+```
+
+Actually, you may want to do this to avoid having to do a double dereference each time, because depending on what is
+going on with the code the compiler may not be able to figure out that this is an okay thing to do.
+
+```
+for (int term = 0; term < Construction:: MaxCTFTerms ; ++term) {
+   std::vector<Real64> &THMinsideTerm = THMinside [term];
+   for (int surf = 0; surf < TotSurfaces ; ++surf) {
+      ...
+      THMinsideTerm [surf];
+   }
+}
+```
+
+We just hit on the downside of arrays-of-arrays. Each element dereference is essentially a chain of dereferences.
+Sometimes the compiler can hoist these out of loops. Sometimes you can help the compiler as I did in the example above.
+But sometimes you are just stuck with things like `THMinside[term][surf]`. Which is not ideal. For performance, you do not
+want chains of stuff. Especially chains of dereferences. [Ed: this is why linked lists are slow and not used anywhere other
+than as examples in CS101 classes.]
