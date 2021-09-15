@@ -49,18 +49,34 @@ Array1D<Real64> TodayOutDryBulbTemp;
 TodayOutDryBulbTemp.allocate(24 * state.dataGlobal->NumOfTimeStepInHour);
 ```
 
-Another example, which is at this point historical, is the array that holds master temperature histories of surfaces.
+Here is another example, which at this point is historical (i.e., has already been changed in EnergyPlus).
+
+```
+Array2D<Real64> SurfSunCosHourly;
+SurfSunCosHourly.allocate(HoursInDay, 3);
+```
+
+The second dimension of this array are the X,Y,Z axes.  However, there is already an object `Vector3` with X,Y,Z fields.  This code now uses a 1D array of `Vector3` objects.  Note, this can actually be a std::array since HoursInDay is a compile-time constant (I'm 99% sure).
+
+```
+Array1D<Vector3<Real64>> SurfSunCosHourly;
+SurfSunCosHourly.allocate(HoursInDay);
+```
+
+Here is another historical example, the array that holds master temperature histories of surfaces.
 
 ```
 Array3D<Real64> THM(2, Construction::MaxCTFTerms, TotSurfaces);
 ```
 
-The outermost dimension in this array distinguishes the outside of the surface (1) from the inside of the surface (2).  Having this as an extra array dimension doesn’t actually buy you very much, because you treat this dimension as a variable in only one spot, a two-line loop that updates the array `TH` from the array `THM`. The rest of the time, this extra dimension just adds complexity and address calculation overhead. It’s better to just split this array into two 2D arrays. 
+The outermost dimension in this array distinguishes the outside of the surface (1) from the inside of the surface (2).  Having this as an extra array dimension doesn’t buy you very much, because this dimension is treated as a variable in only one spot, a two-line loop that updates the array `TH` from the array `THM`. The rest of the time, this extra dimension just adds complexity and address calculation overhead. It’s better to just split this array into two 2D arrays. 
 
 ```
 Array2D<Real64> THMinside (Construction::MaxCTFTerms, TotSurfaces); 
 Array2D<Real64> THMoutside (Construction::MaxCTFTerms, TotSurfaces);
 ```
 
-In this instance, we didn’t successfully convert a multi-dimensional array into a 1D array, but we did reduce the array dimension by one. Which is something. And if you can do this for a 2D array, then …
+In this instance, we didn’t successfully convert a multi-dimensional array into a 1D array, but we did reduce the array dimension by one. Which is still good.
+
+### Arrays of Arrays
 
