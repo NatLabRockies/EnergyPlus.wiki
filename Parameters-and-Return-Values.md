@@ -30,7 +30,7 @@ struct PlantLocation {
 ```
 
 
-* Same question about output parameters, what if you have many of them?  Should you collect them into an object and pass that single object by reference?  This is actually a much easier question.  If you have multiple output parameters you are already committed to returning them via memory, and so you may as well combine them into an object. 
+* Same question about output parameters, what if you have many of them?  Should you collect them into an object and pass that single object by reference?  This is actually a much easier question.  If you have multiple output parameters, you are already committed to returning them via memory, and so you may as well combine them into an object.  On top of this, you only need to explicitly pass the address of the object rather than the address of every field in the object.  The compiler knows the relative positions of fields in the objects and in `LOAD` and `STORE` instructions constant offset calculations are essentially "free", i.e., it is no more expensive to `STORE` a value at a constant offset to an address than it is to store it at that address directly.  Collecting related fields into objects for input parameter purposes is usually helpful when it reduces the number of parameters over six.  Collecting related fields into objects for output parameter purposes is helpful always. 
 * If you need to return multiple values, which one should you return as the return value?  Should you use `std::pair` or `std::tuple` to return multiple values?  This is a good discussion for a future EnergyPlus Technicalities meeting.  
 
 ## Pointer vs. Reference Arguments
