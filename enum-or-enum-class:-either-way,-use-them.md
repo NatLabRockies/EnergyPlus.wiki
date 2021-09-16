@@ -51,7 +51,7 @@ The [internet](https://stackoverflow.com/questions/18335861/why-is-enum-class-pr
 
 `enum class`es are explicitly not subtypes of `int`, but they _are_ actually implemented as `int`'s and it is often useful to treat them that way.  You can treat a `enum class` as an `int` using `static_cast<int>()`.  `static_cast<>()` does not generate a function call or any other runtime code, it is a way of telling the compiler "I know what I am doing! I know that treating a `enum class` as an `int` is unsafe in the general case, but in this specific case it is safe because I know something about the range of integers that will be generated."
 
-A common reason to use `enum class`es as `int`s is to use them as indices in an array.  A common example: mapping `class enum`'s to strings and back.  (If interested, here are short tutorials on `constexpr[`constexpr`](https://github.com/NREL/EnergyPlus/wiki/constexpr:-your-new-best-friend)` and [`std::string_view`](https://github.com/NREL/EnergyPlus/wiki/std::string_view:-a-nice-new-friend)) 
+A common reason to use `enum class`es as `int`s is to use them as indices in an array.  A common example: mapping `enum class`es to strings and back.  (If interested, here are short tutorials on `constexpr[`constexpr`](https://github.com/NREL/EnergyPlus/wiki/constexpr:-your-new-best-friend)` and [`std::string_view`](https://github.com/NREL/EnergyPlus/wiki/std::string_view:-a-nice-new-friend)) 
 
 ```
 enum class TimeStepType {
@@ -137,4 +137,4 @@ LOAD R2 -> R2
 JUMP-INDIRECT R2
 ```
 
-The `switch` statement is fast and also makes the code look clean, but it has some limitations.  Specifically, the tests can only be on a single `int` (or `enum` or `class enum`) variable and they can only be equality tests.  This restriction is what enables the use of the `int`/`enum`/`class enum` as an index in the jump table.  Incidentally, when you use `class enum` in a `switch` statement the compiler implicitly applies `static_cast<int>` to them.  So much for using `class enum`'s as `int`'s being "type unsafe".  
+The `switch` statement is fast and also makes the code look clean, but it has some limitations.  Specifically, the tests can only be on a single `int`/`enum`/`enum class` variable and they can only be equality tests.  This restriction is what enables the use of the `int`/`enum`/`enum class` as an index in the jump table.  Incidentally, when you use `enum class` in a `switch` statement the compiler implicitly applies `static_cast<int>` to them.  So much for using `enum class` as `int` being "type unsafe".  
