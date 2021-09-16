@@ -38,3 +38,27 @@ A good use of `std::unordered_map` is as a temporary data structure used to link
 
 I honestly cannot think of too many EnergyPlus use cases for these data structures.  If you find yourself using one of them, ask yourself why.
 
+## The mistake we all make eventually: containers do not mirror or propagate element typing relationships
+
+If you've been programming in C++ for a while, you will have been bitten by this counter-intuitive issue.  Don't worry we all have.  Multiple times.  What is "this issue" exactly?  "This" is the fact that C++ has two polymorphism mechanisms, `class` and `template`, and although they can be used together as constructs, their individual polymorphism mechanisms are not compatible and do not compose in the way you would intuitively expect.  Specifically:
+
+```
+struct BaseGlobalStruct {
+};
+
+struct WindowData : BaseGlobalStruct {
+};
+
+std::vector<BaseGlobalStruct> baseGlobalStructVec;
+std::vector<WindowData> windowDataVec;
+```
+
+Forget for a second that `BaseGlobalStruct` is an abstract class (i.e., it has a pure virtual function that cannot be called) and cannot be instantiated.  If it could be, would `windowDataVec` be a subtype of `baseGlobalStructVec`?  Would you be able to write a function that specifies a `std::vector<BaseGlobalStruct> &` as an argument and pass a `std::vector<WindowData>` as a parameter to that function?  No and no.  No `template` instantiation is a subtype of any other `template` instantiation even if the template is identical and the `template` parameters have a subtype relationship.  TANSTATS--there ain't no such thing as `template` subtyping.  
+
+If you want to exploit element polymorphism within a container, the container has to be defined as holding _pointers_ to the base class, even if it only contains pointers to a subclass.
+
+```
+std::vector<BaseGlobalStruct *> baseGlobalStructPVec; 
+std::vector<BaseGlobalStruct *> windowDataPVec; // contains pointers to WindowData objects but defined in terms of the parent BaseGlobalStruct
+```
+
