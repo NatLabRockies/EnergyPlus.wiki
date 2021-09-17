@@ -20,7 +20,7 @@ There are three basic ways to pass parameters, by value, by reference, and by co
 Are we done?  Mostly, but there are some nuances.  
 * What if you have more than six scalar input parameters?  Are you better off collecting some of them into an object and passing that object by constant reference or passing the parameters individually by value understanding that some of them will have to be passed via the stack? This is not empirical but my sense is you are better off collecting some of them into a object--if it makes logical sense to do so--passing that object by reference.  Compilers have no latitude to optimize the calling convention or ABI, it is what it is.  They have more freedom and are getting better at optimizing local object storage.  This would be easier if EnergyPlus classes had better internal organization and made heavier use of "sub-objects" as opposed to be flat lists of fields.  A canonical example of this is the `PlantLocation` struct. This is a logical group of variables, but too often they are represented as individual variables and passed to functions individually rather than by constant reference (or by reference if they need to be written).  Representing these as structures more pervasively would facilitate passing them as a structure, reducing function call cost.
 
-```
+```cpp
 struct PlantLocation {
    int LoopNum;
    int LoopSideNum;
@@ -28,7 +28,6 @@ struct PlantLocation {
    int CompNumNum;
 };
 ```
-
 
 * Same question about output parameters, what if you have many of them?  Should you collect them into an object and pass that single object by reference?  This is actually a much easier question.  If you have multiple output parameters, you are already committed to returning them via memory, and so you may as well combine them into an object.  On top of this, you only need to explicitly pass the address of the object rather than the address of every field in the object.  The compiler knows the relative positions of fields in the objects and in `LOAD` and `STORE` instructions constant offset calculations are essentially "free", i.e., it is no more expensive to `STORE` a value at a constant offset to an address than it is to store it at that address directly.  Collecting related fields into objects for input parameter purposes is usually helpful when it reduces the number of parameters over six.  Collecting related fields into objects for output parameter purposes is helpful always. 
 * If you need to return multiple values, which one should you return as the return value?  Should you use `std::pair` or `std::tuple` to return multiple values?  This is a good discussion for a future EnergyPlus Technicalities meeting.  
@@ -39,7 +38,7 @@ Here's a religious argument for you, the pointer vs. reference argument.  The C-
 
 Although I am against references in general, I am particularly against this specific use of them.  I am fine with local reference variables to shorten what would otherwise be long names, in fact we don't do this enough in EnergyPlus.
 
-```
+```cpp
 ZoneData &zone = state.dataHeatBal->Zone(ZoneNum);
 ```
 
@@ -51,7 +50,7 @@ EnergyPlus makes reasonably heavy use of the `ObjexxFCL::Optional` template and 
 
 In my opinion, they are not.  The C++ language already has a mechanism for optional parameters and that is default values.  
 
-```
+```cpp
 int
 aFunction(int requiredArgument, 
           int optionalArgument = -1); // if an argument is not supplied a default value of -1 will be passed instead
