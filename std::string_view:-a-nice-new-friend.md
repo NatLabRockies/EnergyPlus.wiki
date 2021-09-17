@@ -19,10 +19,10 @@ Also, if you have a function with `std::string const &` parameter, you should re
 
 ```cpp
 int 
-getDayFromName(std::string_view dow)
+getDayFromName(std::string_view dayName)
 {
-   for (int i = 0; i < dowNames.size(); ++i) 
-      if (dowName == dowNames[i])
+   for (int i = 0; i < dayNames.size(); ++i) 
+      if (dayName == dayNames[i])
          return i;
    return -1;
 } 
