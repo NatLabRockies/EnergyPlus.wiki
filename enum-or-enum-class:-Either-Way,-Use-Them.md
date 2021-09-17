@@ -1,6 +1,6 @@
 Enumerations, sometimes called enumerated sets, are an important part of any programming language.  Even Fortran had enumerations starting in 2003, but having started with older versions of Fortran EnergyPlus did not use them.  Enumerations were part of the original C language specifications using the keyword `enum`.  
 
-```
+```cpp
 enum TimeStepType {
    System, // implied value of first element is 0, can be overridden with = <value>
    HVAC, // implied value of element is value of previous element + 1, can be overridden with = <value>
@@ -13,7 +13,7 @@ enum TimeStepType ts = HVAC;
 
 A C-style `enum` is essentially a subtype of `int`.  Because of this, you can also assign `enum` values to `int` variables and compare `enum` variables to `int` values directly.  This is considered "type unsafe" (not by me personally, by the internet) and is therefore frowned upon.  Note, you cannot assign an `int` value to an `enum` because subtyping does not work in that direction, the right-hand side always has to be either the same type or a subtype of the left-hand side in an assignment.  If this were the case, then that would truly be type unsafe, but it is not. 
 
-```
+```cpp
 int tsint = HVAC; // this is allowed but is considered type unsafe
 bool isTSZone = (ts == 3); // this is also allowed and is also considered type unsafe
 enum TimeStepType ts = 3; // this is an error
@@ -21,7 +21,7 @@ enum TimeStepType ts = 3; // this is an error
 
 Before C++-11 there was also the possibility of name clashing between different `enum`s or `enum`'s and variables because `enum`'s were considered part of the enclosing name scope.  Starting in C++-11, `enum`'s are still considered part of the enclosing scope, but they can also be explicitly scope-resolved using the `::` operator to avoid name clashes.  This is good!
 
-```
+```cpp
 enum TimeStepType ts = TimeStepType::HVAC;
 ```
 
@@ -29,7 +29,7 @@ enum TimeStepType ts = TimeStepType::HVAC;
 
 The C++-11 standard introduced the `enum class` construct which is both its own name scope (i.e., explicit scope resolution is required) and not an implicit subtype of `int`.
 
-```
+```cpp
 enum class TimeStepType {
    System, // implied value of first element is 0, can be overridden with = <value>
    HVAC, // implied value of element is value of previous element + 1, can be overridden with = <value>
@@ -45,7 +45,7 @@ TimeStepType ts = 3; // this was an error before and is still an error
 
 Note, putting `: int` after an `enum class` declaration:
 
-```
+```cpp
 enum class TimeStepType : int {
 };
 ```
@@ -60,7 +60,7 @@ Does not make it into a subtype of `int`, it only specifies that the size of the
 
 A common reason to use `enum class`es as `int`s is to use them as indices in an array.  A common example: mapping `enum class`es to strings and back.  (If interested, here are short tutorials on `constexpr[`constexpr`](https://github.com/NREL/EnergyPlus/wiki/constexpr:-your-new-best-friend)` and [`std::string_view`](https://github.com/NREL/EnergyPlus/wiki/std::string_view:-a-nice-new-friend)) 
 
-```
+```cpp
 enum class TimeStepType {
    Invalid = -1, // this is the only "good programming" use of a negative enum, i.e., error
    System, 
@@ -107,7 +107,7 @@ getEnumerationValue(const gsl::span<std::string_view> list, std::string_view nam
 
 Another good use of `enum`'s is in `switch`/`case` statements.  The `switch`/`case` construct is a good (and fast) replacement for `if-else-if logic`, especially when there is not a single dominant case, i.e., one case that occurs at least 80% of the time.  Instead of:
 
-```
+```cpp
 if (shading == WinShadingType::IntShade) {
    ...
 } else if (shading == WinShadingType::ExtShade || shading == WinShadingType::ExtScreen) {
@@ -119,7 +119,7 @@ if (shading == WinShadingType::IntShade) {
 
 You can use:
 
-```
+```cpp
 switch (shading) {
 case WinShadingType::IntShade: {
       ...
