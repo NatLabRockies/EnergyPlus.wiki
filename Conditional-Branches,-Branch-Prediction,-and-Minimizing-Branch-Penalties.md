@@ -27,7 +27,7 @@ Modern processors are actually pretty good at predicting branches, with accuraci
 
 Consider the following loop:
 
-```
+```cpp
 for (int SurfNum = 1; SurfNum <= state.dataSurfaces->TotSurfaces; ++SurfNum) {
    SurfaceData &surf(state.dataSurfaces->Surface(SurfNum);  
    if (surf.Class != DataSurfaces::SurfaceClass::Window) continue;
@@ -57,7 +57,7 @@ There are two branches in this loop: the surface class test branch and the loop 
 
 One way to do this is to sort surfaces so that all window surfaces are adjacent and so window vs. non-window switches from one iteration to the next less frequently.  Now, if you've done that and you know where the window surfaces are you may as well just iterate over that subset explicitly and not even do the check.  
 
-```
+```cpp
 for (int ZoneNum = 1; ZoneNum <= state.dataGlobals->NumOfZones; ++ZoneNum) {
    ZoneData &zone(state.dataGlobals->Zone(ZoneNum);
    for (int SurfNum = zone.SurfWinFirst; SurfNum <= zone.SurfWinLast; ++SurfNum) {
@@ -74,7 +74,7 @@ In addition to reducing branch mis-predictions, this idiom has a second benefit-
 
 There are other idioms that result in data-driven branches that can be modified to reduce or even eliminate their occurrence.  One of these is the compound conditional.
 
-```
+```cpp
 enum WinShadingFlag shading = state.dataSurfaces->SurfWinShadingFlag(SurfNum);
 if (shading == WinShadingFlag::ExtBlind || 
     shading == WinShadingFlag::IntBlind || 
@@ -89,7 +89,7 @@ Using the data dependent branch-to-loop continuation branch conversion trick is 
 
 One common code idiom in EnergyPlus--and in general--is conditional assignment of boolean, i.e, `bool`, variables.  Here is a random example from EnergyPlus.  This nested if-else generates two data-dependent branches.  
 
-```
+```cpp
 if (state.dataWindowAC->WindAC(WindACNum).DXCoilType_Num == CoilDX_CoolingHXAssisted) {
    // Check for a setpoint at the HX outlet node, if it doesn't exist always run the HX                                  
    if (state.dataLoopNodes->Node(state.dataWindowAC->WindAC(WindACNum).CoilOutletNodeNum).HumRatMax == SensedNodeFlagValue) {
@@ -104,7 +104,7 @@ if (state.dataWindowAC->WindAC(WindACNum).DXCoilType_Num == CoilDX_CoolingHXAssi
 
 However, when conditionally assigning a `bool` the conditions inside the `if` statements that lead to assignments of `true` are themselves the value of the `bool` being assigned.  Instead of using the conditions to conditionally assign the `bool` variable to `true`, just directly assign the `bool` variable to the conditions, using `&&` to implement nesting.
 
-```
+```cpp
 auto &windAC(state.dataWindowAC->WindAC(WindACNum));
 HXUnitOn = (windAC.DXCoilType_Num == CoilDX_CoolingHXAssisted && 
             state.dataLoopNodes->Node(windAC.CoilOutletNodeNum).HumRatMax == SensedNodeFlagValue);
@@ -116,7 +116,7 @@ The compiler can often perform this optimization automatically, but in some situ
 
 In addition to conditional control flow constructs, C also has a conditional value operator: `<condition> ? <true-value> : <false-value>`.  This construct is not a general replacement for if-else control flow because both `<true-value>` and `<false-value>` have to evaluate to values, but it can be useful shorthand if that is what you are doing.   Here is another example from EnergyPlus.  Original code:
 
-```
+```cpp
 if (_Qactual >= 0.0) {
    _OutletWaterTemp = _InletWaterTemp - _Qactual / MdotCpWater;
 } else {
@@ -126,7 +126,7 @@ if (_Qactual >= 0.0) {
 
 And conditional value operator form:
 
-```
+```cpp
 _OutletWaterTemp = (_Qactual >= 0.0) ? (_InletWaterTemp - _Qactual / MdotCpWater) : _InletWaterTemp;
 ```
 
@@ -138,7 +138,7 @@ Again, the compiler can often perform the conditional value operator/`CMOV` opti
 
 The most effective code transformation eliminates conditional code in favor of data lookup.  This is not always possible, but when it is ... magic!  Here is a some less-than-optimal code from EnergyPlus:
 
-```
+```cpp
     constexpr const char *DayTypes(int &d)
     {
         switch (d) {
@@ -156,7 +156,7 @@ The most effective code transformation eliminates conditional code in favor of d
 
 Remember, a `switch` statement is a data-driven branch.  This type of code should be replaced with:
 
-```
+```cpp
 constexpr std::array<std::string_view, 15> DayOfWeekNames = {"", "Sunday", "Monday", "Tuesday", "Wednesday", ... }; 
 ```
 
