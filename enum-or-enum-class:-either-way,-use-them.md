@@ -11,7 +11,7 @@ enum TimeStepType {
 enum TimeStepType ts = HVAC;
 ```
 
-A C-style `enum` is essentially a subtype of `int`.  Because of this, you can also assign `enum` values to `int` variables and compare `enum` variables to `int` values directly.  This is considered "type unsafe" by people (not by me, personally, but by people on the internet) and is therefore frowned upon.  Note, you can not assign an `int` value to an `enum` because subtyping does not work in that direction, the right-hand side always has to be either the same type or a subtype of the left-hand side in an assignment.  If this were the case, then that would truly be type unsafe, but it is not. 
+A C-style `enum` is essentially a subtype of `int`.  Because of this, you can also assign `enum` values to `int` variables and compare `enum` variables to `int` values directly.  This is considered "type unsafe" (not by me personally, by the internet) and is therefore frowned upon.  Note, you cannot assign an `int` value to an `enum` because subtyping does not work in that direction, the right-hand side always has to be either the same type or a subtype of the left-hand side in an assignment.  If this were the case, then that would truly be type unsafe, but it is not. 
 
 ```
 int tsint = HVAC; // this is allowed but is considered type unsafe
@@ -19,7 +19,7 @@ bool isTSZone = (ts == 3); // this is also allowed and is also considered type u
 enum TimeStepType ts = 3; // this is an error
 ```
 
-Before C++-11 there was also the possibility of name clashing between different `enum`s or `enum`'s and variables because `enum`'s were considered part of the enclosing scope.  Starting in C++-11, `enum`'s are still considered part of the enclosing scope, but they can also be explicitly scope-resolved (using the `::` operator) to avoid name clashes.  This is good!
+Before C++-11 there was also the possibility of name clashing between different `enum`s or `enum`'s and variables because `enum`'s were considered part of the enclosing name scope.  Starting in C++-11, `enum`'s are still considered part of the enclosing scope, but they can also be explicitly scope-resolved using the `::` operator to avoid name clashes.  This is good!
 
 ```
 enum TimeStepType ts = TimeStepType::HVAC;
@@ -43,7 +43,14 @@ bool isTSZone = (ts == 3); // this is also an error for the same reason
 TimeStepType ts = 3; // this was an error before and is still an error
 ```
 
-The [internet](https://stackoverflow.com/questions/18335861/why-is-enum-class-preferred-over-plain-enum) considers `enum class` to be be preferable to `enum`, so there you have it.
+Note, putting `: int` after an `enum class` declaration:
+
+```
+enum class TimeStepType : int {
+};
+```
+
+Does not make it into a subtype of `int`, it only specifies that the size of the variable has to be the size of `int`.  Since `:` is used to indicated subtyping in the `class` construct, this is confusing.  Anyway, the same [internet](https://stackoverflow.com/questions/18335861/why-is-enum-class-preferred-over-plain-enum) considers `enum class` to be be preferable to `enum`, so there you have it.
 
 `enum`'s of any kind are worlds of fun! Let's see some examples.
 
@@ -75,7 +82,7 @@ for (int i = 0; i < static_cast<int>(TimeStepType::NUM); ++i)
 
 // A function that converts TimeStepType name to the enumeration.
 TimeStepType
-findTimeStepType(std::string_view name)
+getTimeStepType(std::string_view name)
 {
    for (int i = 0; i < static_cast<int>(TimeStepType::NUM); ++i)
       if (TimeStepTypeNamesUC[i] == name) 
@@ -85,7 +92,7 @@ findTimeStepType(std::string_view name)
 
 // A general function that converts any name to the corresponding enumeration.
 int 
-findEnumerationValue(gsl::span<std::string_view> list, std::string_view name)
+getEnumerationValue(const gsl::span<std::string_view> list, std::string_view name)
 {
    for (int i = 0; i < list.size(); ++i)
       if (list[i] == name)
@@ -94,7 +101,7 @@ findEnumerationValue(gsl::span<std::string_view> list, std::string_view name)
 }
 ```
 
-`findEnumerationValue` is an EnergyPlus function and the combination of this function and `constexpr std::array<std::string_view, NUM>` is the preferred way of converting enumeration names to values.  Please do not use a `std::map` to do this.  A `std::map` makes sense for some things , specially large dynamic data sets, but not for this.  A `std::map` is a heap-allocated red-black binary tree and cannot be made `constexpr`. EnergyPlus may spend more time setting up the `std::map` than actually doing lookups in it.  (See short tutorial on containers)
+`getEnumerationValue` is an [EnergyPlus function](https://github.com/NREL/EnergyPlus/blob/bf003fd58693c993617aeaf98797fcccbc994678/src/EnergyPlus/UtilityRoutines.hh#L594) and the combination of this function and `constexpr std::array<std::string_view, NUM>` is the preferred way of converting enumeration names to values.  Please do not use a `std::map` to do this.  A `std::map` makes sense for some things , specially large dynamic data sets, but not for this.  A `std::map` is a heap-allocated red-black binary tree and cannot be made `constexpr`. EnergyPlus may spend more time setting up the `std::map` than actually doing lookups in it.  (See short tutorial on containers)
 
 ## enum's and switch/case
 
