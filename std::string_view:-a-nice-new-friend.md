@@ -2,7 +2,7 @@ C++17 includes a fun new standard library template, [`std::string_view`](https:/
 
 Unlike `std::string`, `std::string_view` does not "own" the memory that holds the string itself.  Instead, it simply points to memory that belongs to another `std::string` object or simply to memory that is known to contain a string.  The latter is very useful for literal strings.  What is the difference between these two variables?
 
-```
+```cpp
 std::string programName1 = "EnergyPlus"; // Points to a heap copy of the "EnergyPlus" string from the .cstring segment in the binary.
 std::string_view programName2 = "EnergyPlus"; // Points directly to the "EnergyPlus" string in .cstring segment, no copy.
 ```
@@ -11,13 +11,13 @@ To understand the difference, we first have to understand where the literal stri
 
 When should you use `std::string_view` vs. `std::string`?  Well, if you need a string that you need to manipulate at runtime, e.g., you need to set the value of the string or modify it in some other way, then you need actual heap storage which means you need a `std::string`.  If you do not need to modify the contents of the string, i.e., you are using a `std::string` const, you should use a `std::string_view` instead.  For example:
 
-```
+```cpp
 constexpr std::array<std::string_view, 7> dowNames = {"Sun, "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
 ```
 
 Also, if you have a function with `std::string const &` parameter, you should replace that parameter with a `std::string_view`.  This will allow you to pass literal strings to the function without copying them. 
 
-```
+```cpp
 int 
 findDowFromName(std::string_view dow)
 {
@@ -32,19 +32,19 @@ Notice, the `std::string_view dow` argument is passed to the function by value. 
 
 One issue with std::string_view is that because it does not have internal storage, it does not support the `+` (i.e., concatenate) operator, so things like this are not allowed.
 
-```
+```cpp
 cout << programName2 + " : an open-source BEM engine from DOE and the national labs."; // This will not compile.  
 ```
 
 There are two ways around this.  One is to construct a `std::string` on the fly.
 
-```
+```cpp
 cout << std::string{programName2} + " : an open-source BEM engine from DOE and the national labs.";   
 ```
 
 But a better and more general one is to use the [`fmt::format`](https://fmt.dev/latest/index.html) function.  This is especially true if you have to concatenate multiple strings together.  `fmt::format` will allocate only a single string object rather than multiple objects which then also have to be reallocated.  [Ed: the whole overloading of `+` to mean string concatenate and `<<` to mean write to stream is too cute by half and should not be used.]
 
-```
+```cpp
 cout << fmt::format("{} : an open-source BEM engine from DOE and the national labs.", programName2);   
 ```
 
