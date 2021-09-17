@@ -20,7 +20,7 @@ If you've read the short tutorial/think-piece on [containers](https://github.com
 
 The basic question is "array of scalars" vs. "array of structures".  Consider the various fields associated with window frames.  Is it better to represent these as a struct and then have a single array of struct's indexed by surface number?
 
-```
+```cpp
 struct WinFrameType {
    Real64 Area;
    Real64 Conductance;
@@ -39,7 +39,7 @@ Array1D<struct WinFrameType> SurfWinFrames;
 
 Or is it better to represent these as individual arrays? 
 
-```
+```cpp
 Array1D<Real64> SurfWinFrameArea;                                                                 
 Array1D<Real64> SurfWinFrameConductance;                                          
 Array1D<Real64> SurfWinFrameSolAbsorp;                            
