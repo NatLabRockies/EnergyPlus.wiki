@@ -24,7 +24,7 @@ AND R1, 1 -> R1
 
 Setting or resetting the bit takes a similar sequences of steps.  The trade-off is essentially 8X in space savings for a 3X in instructions and time.  Is this worth it?  Maybe, maybe not.  Is there a better way?  There is, especially when you are dealing with multiple (arrays of) `bool`'s as one often does.  Consider this realistic example from `DataSurfaces.hh`:
 
-```
+```cpp
 Array1D<bool> SurfEMSConstructionOverrideON;
 Array1D<bool> SurfEMSOverrideIntConvCoef;
 Array1D<bool> SurfEMSOverrideExtConvCoef;
@@ -45,7 +45,7 @@ Ignore the naming inconsistency. If these arrays are accessed in separate contex
 
 Here is an alternative implementation, which also saves space and has a much faster implementation.  Instead of packing `bool`'s corresponding to different surfaces into a single `char`, we pack `bool`'s corresponding to different conditions for the same surface into a single `char`.  This is called the "bitfield" or "flags register" pattern.  Ready?
 
-```
+```cpp
 class enum SurfEMSOverrideType : int {
    Construction = 0,
    IntConvCoef,
@@ -89,7 +89,7 @@ The moral? If you find yourself using a bunch of `bool`'s, either in arrays or e
 
 While we are on the subject of bitfields, here is another fun trick.
 
-```
+```cpp
 enum class WinShadingType {
    IntShade,
    ExtShade, 
@@ -103,7 +103,7 @@ enum class WinShadingType {
 
 This is a simplified version of the `WinShadingType` enumeration from EnergyPlus.  What if you wanted to test the shading variable to see if any type of blind was present?   One way to do this is:
 
-```
+```cpp
 if (shading == WinShadingType::IntBlind || 
     shading == WinShadingType::ExtBlind || 
     shading == WinShadingType::BGBlind)
@@ -123,7 +123,7 @@ BRANCH-IF-TRUE R2, THEN-LABEL: // branch to the "if" block since the BGBlind com
 That's six instructions including three "data-dependent" branches that the processor will have a hard time predicting correctly (here is a tutorial about data-dependent branches, what makes them hard and how to minimize them).  Not great!
 
 You could also do this:
-```
+```cpp
 if (shading >= WinShadingType::IntBlind && shading <= WinShadingType::BGBlind)
 ```
 
@@ -140,7 +140,7 @@ That's somewhat better, but doing arithmetic on `enum` values (i.e., relying on 
 
 Here's an even better solution however that is not frowned upon.  Remember `bitf`?  Check this out:
 
-```
+```cpp
 if (bitf(shading) & (bitf(WinShadingFlag::IntBlind) | bitf(WinShadingFlag::ExtBlind) | bitf(ShadingFlag::BGBlind)) != 0)
 ```
 
