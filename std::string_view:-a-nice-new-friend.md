@@ -12,14 +12,14 @@ To understand the difference, we first have to understand where the literal stri
 When should you use `std::string_view` vs. `std::string`?  Well, if you need a string that you need to manipulate at runtime, e.g., you need to set the value of the string or modify it in some other way, then you need actual heap storage which means you need a `std::string`.  If you do not need to modify the contents of the string, i.e., you are using a `std::string` const, you should use a `std::string_view` instead.  For example:
 
 ```cpp
-constexpr std::array<std::string_view, 7> dowNames = {"Sun, "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+constexpr std::array<std::string_view, 7> dayNames = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
 ```
 
 Also, if you have a function with `std::string const &` parameter, you should replace that parameter with a `std::string_view`.  This will allow you to pass literal strings to the function without copying them. 
 
 ```cpp
 int 
-findDowFromName(std::string_view dow)
+getDayFromName(std::string_view dow)
 {
    for (int i = 0; i < dowNames.size(); ++i) 
       if (dowName == dowNames[i])
