@@ -42,7 +42,7 @@ I honestly cannot think of too many EnergyPlus use cases for these data structur
 
 If you've been programming in C++ for a while, you will have been bitten by this counter-intuitive issue.  Don't worry we all have.  Multiple times.  What is "this issue" exactly?  "This" is the fact that C++ has two polymorphism mechanisms, `class` and `template`, and although they can be used together as constructs, their individual polymorphism mechanisms are not compatible and do not compose in the way you would intuitively expect.  Specifically:
 
-```
+```cpp
 struct BaseGlobalStruct {
 };
 
@@ -57,7 +57,7 @@ Forget for a second that `BaseGlobalStruct` is an abstract class (i.e., it has a
 
 If you want to exploit element polymorphism within a container, the container has to be defined as holding _pointers_ to the base class, even if it only contains pointers to a subclass.
 
-```
+```cpp
 std::vector<BaseGlobalStruct *> baseGlobalStructPVec; 
 std::vector<BaseGlobalStruct *> windowDataPVec; // contains pointers to WindowData objects but defined in terms of the parent BaseGlobalStruct
 ```
