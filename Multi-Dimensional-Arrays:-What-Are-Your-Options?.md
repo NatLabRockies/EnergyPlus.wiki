@@ -39,41 +39,41 @@ etc.) inside a 1D array of size `INUM*JNUM` or `INUM*JNUM*KNUM`, etc.
 
 Consider this array from EnergyPlus:
 
-```
+```cpp
 Array2D<Real64> TodayOutDryBulbTemp;
 TodayOutDryBulbTemp.allocate(state.dataGlobal->NumOfTimeStepInHour, 24);
 ```
 
 Ignore for a second that `TimeStepInHour` and `HourInDay` dimensions should be flipped to improve spatial locality, are two dimensions even necessary?  Both dimensions are time after all.  Could this be a valid implementation?
 
-```
+```cpp
 Array1D<Real64> TodayOutDryBulbTemp;
 TodayOutDryBulbTemp.allocate(24 * state.dataGlobal->NumOfTimeStepInHour);
 ```
 
 Here is another example, which at this point is historical (i.e., has already been changed in EnergyPlus).
 
-```
+```cpp
 Array2D<Real64> SurfSunCosHourly;
 SurfSunCosHourly.allocate(HoursInDay, 3);
 ```
 
 The second dimension of this array are the X,Y,Z axes.  However, there is already an object `Vector3` with X,Y,Z fields.  This code now uses a 1D array of `Vector3` objects.  Note, this can actually be a std::array since HoursInDay is a compile-time constant (I'm 99% sure).
 
-```
+```cpp
 Array1D<Vector3<Real64>> SurfSunCosHourly;
 SurfSunCosHourly.allocate(HoursInDay);
 ```
 
 Here is another historical example, the array that holds master temperature histories of surfaces.
 
-```
+```cpp
 Array3D<Real64> THM(2, Construction::MaxCTFTerms, TotSurfaces);
 ```
 
 The outermost dimension in this array distinguishes the outside of the surface (1) from the inside of the surface (2).  Having this as an extra array dimension doesn’t buy you very much, because this dimension is treated as a variable in only one spot, a two-line loop that updates the array `TH` from the array `THM`. The rest of the time, this extra dimension just adds complexity and address calculation overhead. It’s better to just split this array into two 2D arrays. 
 
-```
+```cpp
 Array2D<Real64> THMinside (Construction::MaxCTFTerms, TotSurfaces); 
 Array2D<Real64> THMoutside (Construction::MaxCTFTerms, TotSurfaces);
 ```
@@ -85,19 +85,19 @@ In this instance, we didn’t successfully convert a multi-dimensional array int
 If you have library or language support for 1D arrays, you can create multi-dimensional arrays by making arrays of arrays.
 Let’s go back to the now 2D example of THMinside. Instead of:
 
-```
+```cpp
 Array2D<Real64> THMinside(Constructions::MaxCTFTerms, state.dataSurfaces->TotSurfaces);
 ```
 
 You can do:
 
-```
+```cpp
 std::vector<std::vector<Real64>> THMinside (Constructions::MaxCTFTerms, std::vector<Real64>(state.dataSurfaces->TotSurfaces));
 ```
 
 Your loops then look like this:
 
-```
+```cpp
 for (int term = 0; term < Construction::MaxCTFTerms ; ++term) {
    for (int surf = 0; surf < TotSurfaces ; ++surf) {
       ... THMinside[term][surf] ...;
@@ -108,7 +108,7 @@ for (int term = 0; term < Construction::MaxCTFTerms ; ++term) {
 Actually, you may want to do this to avoid having to do a double dereference each time, because depending on what is
 going on with the code the compiler may not be able to figure out that this is an okay thing to do.
 
-```
+```cpp
 for (int term = 0; term < Construction::MaxCTFTerms ; ++term) {
    std::vector<Real64> &THMinsideTerm(THMinside[term]);
    for (int surf = 0; surf < TotSurfaces ; ++surf) {
@@ -126,7 +126,7 @@ than as examples in CS101 classes.]
 One nice thing about arrays-of-arrays is that you can “shift” rows quickly. This comes into play in the `UpdateThermalHistory` code.
 Rather than copying the contents of every row to the next row over, you can use the fact that the interior arrays contain pointers to the heap element storage to move those pointers around using the move constructor, which is activated using the [`std::move`](https://en.cppreference.com/w/cpp/utility/move) template. 
 
-```
+```cpp
 std::vector<Real64> THMinsideTemp(std::move(THMinside[Constructions::MaxCTFTerms]));
 
 for (int term = Constructions::MaxCTFTerms; term >= 2; --term) {
@@ -144,7 +144,7 @@ EnergyPlus [already uses](https://github.com/NREL/EnergyPlus/blob/ea114b8d6a66a5
 Another option for implementing a multi-dimensional array is as a 1D array with multi-dimensional indexing. This is actually what
 ObjexxFCL and other array libraries do internally.
 
-```
+```cpp
 std::vector<Real64> THMinside (Constructions::MaxCTFTerms * state.dataSurfaces->TotSurfaces);
 
 for (int term = 0; term < Construction:: MaxCTFTerms ; ++term) {
