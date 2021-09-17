@@ -4,19 +4,19 @@ Starting with C++11, there is a more powerful modifier called [`constexpr`](http
 
 The first thing it allows the compiler to do is hard-code the value into instructions themselves--many instruction sets including x86_64 have "immediate" integer instructions in which one of the inputs is a literal that is hardwired into the instruction rather than a register.  Using immediate/literal instructions saves registers which are a scarce commodity in x86_64.  It also eliminates the need to initialize the variable at runtime.  Even if the compiler cannot hard-code the value into a register (e.g., because the value is a floating-point number and there are no immediate variants of floating-point instructions, the compiler can always load the literal value into a register without using a temporary register to hold the address.  The compiler does this by storing the value in a special subsection of the executable, remembering the address where it stored it, and hardcoding the address into the "load" instruction.  Again, this saves registers.
 
-```
+```cpp
 constexpr Real64 PI = 3.1415926535; // PI does not take any runtime initialization or storage.
 ```
 
 It gets better.  The compiler can evaluate expressions at compile time if the inputs of the expression are themselves `constexpr`.  This allows the compiler to hard-code the result of the expression (or load it from a constant address in the executable) wherever the expression is used.
 
-```
+```cpp
 constexpr Real64 TwoPI = 2.0 * PI; // Neither does TwoPI
 ```
 
 And even better.  Any object or container that is not dynamically allocated can also be declared `constexpr`.  One of the most powerful examples is the `constexpr std::string_view` (here is a little tutorial about [`std::string_view`](https://github.com/NREL/EnergyPlus/wiki/std::string_view:-a-nice-new-friend)). 
 
-```
+```cpp
 constexpr std::string_view programName = "EnergyPlus"; // No runtime initialization here
 ```
 
@@ -24,13 +24,13 @@ Here, not only is the string "EnergyPlus" a compile time constant that is stored
 
 Here is another fun example:
 
-```
+```cpp
 constexpr std::array <std::string_view, 7> dowNames = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}; // Or here
 ```
 
 Remember, `std::array` does not heap allocate storage for its data elements, so this entire data structure is a compile-time constant as is any constant reference to it like:
 
-```
+```cpp
 constexpr monName = dowNames[1];
 ```
 
