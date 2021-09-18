@@ -23,14 +23,15 @@ Are we done?  Mostly, but there are some nuances.
 Here is a canonical example from EnergyPlus:
 
 ```cpp
-void SetComponentFlowRate(EnergyPlusData &state,                                                                                  
-                          Real64 &CompFlow,      // [kg/s]                                                                        
-                          int const InletNode,   // component's inlet node index in node structure                                
-                          int const OutletNode,  // component's outlet node index in node structure                               
-                          int const LoopNum,     // plant loop index for PlantLoop structure                                      
-                          int const LoopSideNum, // Loop side index for PlantLoop structure                                       
-                          int const BranchNum, // branch index for PlantLoop                                                    
-                          int const CompNum)   // component index for PlantLoop                                                                                                      
+void 
+SetComponentFlowRate(class EnergyPlusData &state,                                                                                  
+                     Real64 &CompFlow,      // [kg/s]                                                                        
+                     int const InletNode,   // component's inlet node index in node structure                                
+                     int const OutletNode,  // component's outlet node index in node structure                               
+                     int const LoopNum,     // plant loop index for PlantLoop structure                                      
+                     int const LoopSideNum, // Loop side index for PlantLoop structure                                       
+                     int const BranchNum, // branch index for PlantLoop                                                    
+                     int const CompNum)   // component index for PlantLoop                                                                                                      
 ```
 
 This function has eight parameters which means that the last two, `BranchNum` and `CompNum` have to be pushed to the stack by the caller and that SetComponentFlowRate has to pop them off.  Now, the quartet `LoopNum`, `LoopSideNum`, `BranchNum`, and `CompNum` appear together so often that they are already collected in a `struct`.  
@@ -42,15 +43,17 @@ struct PlantLocation {
    int BranchNum;
    int CompNumNum;
 };
+```
 
 We could reimplement the function this way.
 
-```
-void SetComponentFlowRate(EnergyPlusData &state,                                                                                  
-                          Real64 &CompFlow,      // [kg/s]                                                                        
-                          int const InletNode,   // component's inlet node index in node structure                                
-                          int const OutletNode,  // component's outlet node index in node structure                               
-                          struct PlantLocation const &ploc)    // component index for PlantLoop                                                 
+```cpp
+void 
+SetComponentFlowRate(class EnergyPlusData &state,                                                                                  
+                     Real64 &CompFlow,      // [kg/s]                                                                        
+                     int const InletNode,   // component's inlet node index in node structure                                
+                     int const OutletNode,  // component's outlet node index in node structure                               
+                     struct PlantLocation const &ploc)    // component index for PlantLoop                                                 
 )                                                     
 ```
 
