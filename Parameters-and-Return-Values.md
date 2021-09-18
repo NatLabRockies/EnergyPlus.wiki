@@ -58,11 +58,39 @@ SetComponentFlowRate(class EnergyPlusData &state,
 )                                                     
 ```
 
-But wait a minute, you say.  Now `SetComponentFlowRate` has to load all four members from `PlantLocation`.  Now it has to load four elements, instead of the two it loaded previously off the stack.  That is true.  But in the previous example, the caller had to load four elements into registers whereas in this one it has to load only one into registers, and actually this is just a register-to-register `MOVE` which is cheaper than a memory-to-register `LOAD`.  If you count caller and callee together--and after all you have to, because you need both for a function call--then the example with PlantLocation struct wins four `LOAD`s to six.
+But wait a minute, you say.  Now `SetComponentFlowRate` has to load all four members from `PlantLocation`.  Now it has to load four elements, instead of the two it loaded previously off the stack.  That is true.  But in the previous example, the caller had to load four elements into registers whereas in this one it has to load only one (the address of the `PlantLocation struct`) and actually loading address into a register usually does not require actually loading something from memory, it usually requires adding a constant offset to an address in another register and register-to-register `ADD` is cheaper than a memory-to-register `LOAD`.  If you count caller and callee together--and after all you have to, because you need both for a function call--then the example with PlantLocation struct wins four `LOAD`s plus one `ADD` to six `LOAD`s.
 
+It's even more of a no-brainer to collect a bunch of output parameters into a `struct` and pass it by reference.  If you have multiple output parameters, you are already committed to returning them via memory, and so you may as well combine them into an object.  On top of this, you only need to explicitly pass the address of the object rather than the address of every field in the object.  The compiler knows the relative positions of fields in the objects and in `LOAD` and `STORE` instructions constant offset calculations are essentially "free", i.e., it is no more expensive to `STORE` a value at a constant offset to an address than it is to store it at that address directly.  Collecting related fields into objects for input parameter purposes is usually helpful when it reduces the number of parameters over six.  Collecting related fields into objects for output parameter purposes is helpful always. 
 
-* Same question about output parameters, what if you have many of them?  Should you collect them into an object and pass that single object by reference?  This is actually a much easier question.  If you have multiple output parameters, you are already committed to returning them via memory, and so you may as well combine them into an object.  On top of this, you only need to explicitly pass the address of the object rather than the address of every field in the object.  The compiler knows the relative positions of fields in the objects and in `LOAD` and `STORE` instructions constant offset calculations are essentially "free", i.e., it is no more expensive to `STORE` a value at a constant offset to an address than it is to store it at that address directly.  Collecting related fields into objects for input parameter purposes is usually helpful when it reduces the number of parameters over six.  Collecting related fields into objects for output parameter purposes is helpful always. 
-* If you need to return multiple values, which one should you return as the return value?  Should you use `std::pair` or `std::tuple` to return multiple values?  This is a good discussion for a future EnergyPlus Technicalities meeting.  
+```cpp
+void 
+ScanPlantLoopsForObject(class EnergyPlusData &state,
+                        std::string_view CompName,
+                        int const CompType,
+                        int &LoopNum,
+                        int &LoopSideNum,
+                        int &BranchNum,
+                        int &CompNum,
+                        bool &errFlag)
+```
+
+This function actually has a couple of optional arguments that we are ignoring for now.  In this implementation, the caller has to execute four `ADD`s to place the addresses of `LoopNum`, `LoopSideNum`, `BranchNum`, and `CompNum` into registers.  It then has to store the addresses of `CompNum` and `errFlag` on the stack because those are parameters seven and eight and there are only six parameter registers.  The callee of course, has to `LOAD` the addresses of CompNum and errFlag from the stack.  
+
+In the implementation below, the caller has to execute only one `ADD` to place the address of `ploc` into a register, and the stack is not used at all since the number of parameters is five (which is less than six).  
+
+In both cases, `ScanPlantLoopForObject` has to execute four `STORE`s.
+
+void 
+ScanPlantLoopsForObject(class EnergyPlusData &state,
+                        std::string_view CompName,
+                        int const CompType,
+                        struct PlantLocation &ploc,
+                        bool &errFlag)
+```
+
+## Returning Multiple Values
+
+If you need to return multiple values, which one should you return as the return value?  Should you use `std::pair` or `std::tuple` to return multiple values?  This is a good discussion for a future EnergyPlus Technicalities meeting.  
 
 ## Pointer vs. Reference Arguments
 
