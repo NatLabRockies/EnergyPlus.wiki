@@ -8,7 +8,7 @@ Another  "under the hood" nugget is that passing parameters by pointer/reference
 
 Let's get to the meat and potatoes.
 
-## Value, Reference, and Constant Reference Arguments and Return Values
+## The Basic Rules
 
 There are three basic ways to pass parameters, by value, by reference, and by constant reference, and here are the rules for them.
 
@@ -19,7 +19,7 @@ There are three basic ways to pass parameters, by value, by reference, and by co
 
 Are we done?  Mostly, but there are some nuances.  
 
-### More than six scalar parameters
+### More than Six Scalar Parameters
 
 What if you have more than six scalar (i.e., register eligible) parameters.  If a number of them are input parameters, are you better off collecting some of them into an object and passing that object by constant reference or passing the parameters individually by value understanding that some of them will have to be passed via the stack? This is not empirical but my sense is you are better off collecting some of them into a object--if it makes logical sense to do so--and passing that object by reference.  Compilers have no latitude to optimize the calling convention or ABI, it is what it is.  They have more freedom and are getting better at optimizing local object storage.  This would be easier if EnergyPlus classes had better internal organization and made heavier use of "sub-objects" as opposed to be flat lists of fields.  A canonical example of this is the `PlantLocation` struct. This is a logical group of variables, but too often they are represented as individual variables and passed to functions individually rather than by constant reference (or by reference if they need to be written).  Representing these as structures more pervasively would facilitate passing them as a structure, reducing function call cost.  Here is a canonical example from EnergyPlus:
 
@@ -57,6 +57,9 @@ SetComponentFlowRate(class EnergyPlusData &state,
                      struct PlantLocation const &ploc)    // component index for PlantLoop                                                 
 )                                                     
 ```
+
+But wait a minute, you say.  Now `SetComponentFlowRate` has to load all four members from `PlantLocation`.  Now it has to load four elements, instead of the two it loaded previously off the stack.  That is true.  But in the previous example, the caller had to load four elements into registers whereas in this one it has to load only one into registers, and actually this is just a register-to-register `MOVE` which is cheaper than a memory-to-register `LOAD`.  If you count caller and callee together--and after all you have to, because you need both for a function call--then the example with PlantLocation struct wins four `LOAD`s to six.
+
 
 * Same question about output parameters, what if you have many of them?  Should you collect them into an object and pass that single object by reference?  This is actually a much easier question.  If you have multiple output parameters, you are already committed to returning them via memory, and so you may as well combine them into an object.  On top of this, you only need to explicitly pass the address of the object rather than the address of every field in the object.  The compiler knows the relative positions of fields in the objects and in `LOAD` and `STORE` instructions constant offset calculations are essentially "free", i.e., it is no more expensive to `STORE` a value at a constant offset to an address than it is to store it at that address directly.  Collecting related fields into objects for input parameter purposes is usually helpful when it reduces the number of parameters over six.  Collecting related fields into objects for output parameter purposes is helpful always. 
 * If you need to return multiple values, which one should you return as the return value?  Should you use `std::pair` or `std::tuple` to return multiple values?  This is a good discussion for a future EnergyPlus Technicalities meeting.  
