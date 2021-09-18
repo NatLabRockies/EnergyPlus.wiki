@@ -80,6 +80,7 @@ In the implementation below, the caller has to execute only one `ADD` to place t
 
 In both cases, `ScanPlantLoopForObject` has to execute four `STORE`s.
 
+```cpp
 void 
 ScanPlantLoopsForObject(class EnergyPlusData &state,
                         std::string_view CompName,
@@ -116,7 +117,7 @@ aFunction(int requiredArgument,
           int optionalArgument = -1); // if an argument is not supplied a default value of -1 will be passed instead
 ```
 
-If an `optional` argument is not provided, the function typically adopts some default value.  It is both faster and cleaner (in my opinion) to use parameters with appropriate default values than to use any one of several optional containers.
+If an `optional` argument is not provided, the function typically adopts some default value.  It is both faster and cleaner (in my opinion) to use parameters with appropriate default values than to use any one of several optional containers like `std::optional` or `ObjexxFCL::Optional`.
 
 Avoiding the use of optional containers is another reason to use pointer rather than reference parameters.  A pointer argument can be given the default value of `nullptr`, whereas there is no such thing as a `nullref`.  Ironically, the same mechanism is used to implement  `ObjexxFCL::Optional`.  The container stores a pointer to the optional parameter and the `present()` function checks if that pointer is `nullptr`.  Remember, references are just pointers in syntactic disguise and ObjexxFCL undisguises them for this purpose.
 
