@@ -18,9 +18,10 @@ There are three basic ways to pass parameters, by value, by reference, and by co
 * Scalars that are outputs of a function but cannot be returned via the return value (e.g., because another scalar is already being returned) and non-scalar outputs should be passed as reference (i.e., `&`) parameters.
 
 Are we done?  Mostly, but there are some nuances.  
-* What if you have more than six scalar input parameters?  Are you better off collecting some of them into an object and passing that object by constant reference or passing the parameters individually by value understanding that some of them will have to be passed via the stack? This is not empirical but my sense is you are better off collecting some of them into a object--if it makes logical sense to do so--and passing that object by reference.  Compilers have no latitude to optimize the calling convention or ABI, it is what it is.  They have more freedom and are getting better at optimizing local object storage.  This would be easier if EnergyPlus classes had better internal organization and made heavier use of "sub-objects" as opposed to be flat lists of fields.  A canonical example of this is the `PlantLocation` struct. This is a logical group of variables, but too often they are represented as individual variables and passed to functions individually rather than by constant reference (or by reference if they need to be written).  Representing these as structures more pervasively would facilitate passing them as a structure, reducing function call cost.
 
-Here is a canonical example from EnergyPlus:
+### More than six scalar parameters
+
+What if you have more than six scalar (i.e., register eligible) parameters.  If a number of them are input parameters, are you better off collecting some of them into an object and passing that object by constant reference or passing the parameters individually by value understanding that some of them will have to be passed via the stack? This is not empirical but my sense is you are better off collecting some of them into a object--if it makes logical sense to do so--and passing that object by reference.  Compilers have no latitude to optimize the calling convention or ABI, it is what it is.  They have more freedom and are getting better at optimizing local object storage.  This would be easier if EnergyPlus classes had better internal organization and made heavier use of "sub-objects" as opposed to be flat lists of fields.  A canonical example of this is the `PlantLocation` struct. This is a logical group of variables, but too often they are represented as individual variables and passed to functions individually rather than by constant reference (or by reference if they need to be written).  Representing these as structures more pervasively would facilitate passing them as a structure, reducing function call cost.  Here is a canonical example from EnergyPlus:
 
 ```cpp
 void 
@@ -45,7 +46,7 @@ struct PlantLocation {
 };
 ```
 
-We could reimplement the function this way.
+We could then reimplement the function this way.
 
 ```cpp
 void 
