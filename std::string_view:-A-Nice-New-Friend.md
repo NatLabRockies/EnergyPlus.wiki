@@ -30,7 +30,7 @@ getDayFromName(std::string_view dayName)
 
 Notice, the `std::string_view dow` argument is passed to the function by value.  Shouldn't it be passed by `const &` just like a `std::string` argument would be?  Well, there is some debate about this but the [StackOverflow consensus](https://stackoverflow.com/questions/27256377/c-view-types-pass-by-const-or-by-value) is that `std::string_view` is an exception to the rule, because i) it has only two elements and it is generally slightly cheaper to pass two elements by value than to pass a reference to the structure that contains the two elements; because ii) a `std::string_view` is itself essentially a reference and passing a reference by reference is considered uncool; and because iii) you should pass parameters by value when you can.
 
-One issue with std::string_view is that because it does not have internal storage, it does not support the `+` (i.e., concatenate) operator, so things like this are not allowed.
+One issue with `std::string_view` is that because it does not have internal storage, it does not support the `+` (i.e., concatenate) operator, so things like this are not allowed.
 
 ```cpp
 cout << programName2 + " : an open-source BEM engine from DOE and the national labs."; // This will not compile.  
