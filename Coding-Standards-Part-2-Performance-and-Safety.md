@@ -51,32 +51,6 @@ std::shared_ptr<MyClass> myobj = make_shared<MyClass>();
 // myobj is automatically freed for you whenever it is no longer used.
 ```
 
-## Avoid global data
-... this includes singleton objects
-
-Global data leads to unintended sideeffects between functions and can make code difficult or impossible to parallelize. Even if the code is not intended today for parallelization, there is no reason to make it impossible for the future.
-
-
-## Prefer pre-increment to post-increment 
-... when it is semantically correct. Pre-increment is [faster](http://blog2.emptycrate.com/content/why-i-faster-i-c) then post-increment because it does not require a copy of the object to be made.
-
-```cpp
-// Bad Idea
-for (int i = 0; i < 15; i++)
-{
-  std::cout << i << std::endl;
-}
-
-
-// Good Idea
-for (int i = 0; i < 15; ++i)
-{
-  std::cout << i << std::endl;
-}
-
-```
-[AR] This does not matter. At. All. Any optimizer can do this conversion.
-
 
 ## Const as much as possible
 `const` tells the compiler that a variable or method is immutable. This helps the compiler optimize the code and helps the developer know if a function side effects. Also, using `const &` prevents the compiler from copying data unnecessarily. [Here](http://kotaku.com/454293019) are some comments on const from John Carmack.
@@ -119,12 +93,3 @@ private:
   std::string m_value;
 }
 ```
-
-
-## Prefer Stack Operations to Heap Operations
-
-Heap operations have performance penalties in mulithreaded environments on most platforms and can possibly lead to memory errors if not used carefully.
-
-Modern C++11 has special move operations which are designed to enhances the performance of stack based data by reducing or eliminating copies, which can bring even the single threaded case on par with heap based operations.
-
-[AR] Heap allocation/deallocation is slower than stack allocation/deallocation even in single-threaded code.  Yes, the penalty is larger when you have to use thread-safe heap allocation/deallocation, but it's not zero even when you don't.
