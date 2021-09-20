@@ -50,7 +50,7 @@ A library like `ObjexxFCL` lets you do something like this:
 
 ```cpp
 Real64 A, B;
-Array1D<Real64> X, Y;
+class ObjexxFCL::Array1D<Real64> X, Y;
 Y = A*X + B; 
 ```
 
@@ -58,7 +58,7 @@ This handy little shorthand actually results in suboptimal code, why?  Because i
 
 ```cpp
 Real64 A, B;
-Array1D<Real64> X, Y, T;
+class ObjexxFCL::Array1D<Real64> X, Y, T;
 T = A*X;
 Y = T + B;
 ```
@@ -80,7 +80,7 @@ for (int i = 1; i <= X.size(); ++i)
    Y(i) = A*X(i) + B;
 ```
 
-The lesson here?  Don't use simple arithmetic array operators.  These may work well in Fortran where arrays are part of the language and the compiler understands how to compose them at a high-level, but they don't work nearly as well when implemented as templates.
+The lesson here? <span style="color:red">Don't use simple arithmetic array operators.  These may work well in Fortran where arrays are part of the language and the compiler understands how to compose them at a high-level, but they don't work nearly as well when implemented as templates.</span>
 
 
 ## Multi-Dimensional Arrays
