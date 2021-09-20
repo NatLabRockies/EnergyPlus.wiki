@@ -29,6 +29,10 @@
 - [[Bools, Bool Arrays, and Bitfields|Bools, Bool Arrays, and Bitfields]]
 - [[Parameters and Return Values]]
 
+## High Performance Programming
+- [[Memory Hierarchy, Spatial Locality, and Data Structures|Memory Hierarchy, Spatial Locality, and Data Structures]]
+- [[Conditional Branches, Branch Prediction, and Minimizing Branch Penalties|Conditional Branches, Branch Prediction, and Minimizing Branch Penalties]]
+
 ## Meeting Notes and Other Info
 - [[20140402 SanFrancisco|Meeting 20140402]]
 - [[20140423 IterationDemo|Meeting 20140423]]
