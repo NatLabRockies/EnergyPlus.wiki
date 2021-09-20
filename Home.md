@@ -3,7 +3,7 @@
 ## Project Environment
 
 - [[Git/GitHub Information|Git Page]]
-- [[Building EnergyPlus|BuildingEnergyPlus]]
+- [[Building EnergyPlus|Building EnergyPlus]]
 - [[Documentation|Documentation]]
 - [[Developer Information|Dev Index]]
 - [[Unit Testing|Unit Testing]]
