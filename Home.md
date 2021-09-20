@@ -18,8 +18,6 @@
 - [[Development Tips & Resources|Development-Tips-and-Resources]]
 
 ## Coding Hygiene and Best Practices
-- [[Performance|Performance]]
-- [[Performance Tuning|Performance-Tuning]]
 - [[Constexpr: Your New Best Friend|Constexpr: Your New Best Friend]]
 - [[std::string_view: A Nice New Friend|std::string_view: A Nice New Friend]]
 - [[enum or enum class: Either Way Use Them|enum or enum class: Either Way, Use Them]]
@@ -29,6 +27,8 @@
 - [[Parameters and Return Values]]
 
 ## High Performance Programming
+- [[Performance|Performance]]
+- [[Performance Tuning|Performance-Tuning]]
 - [[Memory Hierarchy, Spatial Locality, and Data Structures|Memory Hierarchy, Spatial Locality, and Data Structures]]
 - [[Conditional Branches, Branch Prediction, and Minimizing Branch Penalties|Conditional Branches, Branch Prediction, and Minimizing Branch Penalties]]
 
