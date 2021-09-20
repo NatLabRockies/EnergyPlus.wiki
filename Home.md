@@ -1,22 +1,25 @@
 # EnergyPlus
 
-## Main Development Topics
+## Project Environment
 
+- [[Git/GitHub Information|Git Page]]
 - [[Building EnergyPlus|BuildingEnergyPlus]]
-- [[Developer Information|Dev Index]]
-- [[Performance|Performance]]
 - [[Documentation|Documentation]]
-- [[String Migration|Migrating to stdstring]]
+- [[Developer Information|Dev Index]]
 - [[Unit Testing|Unit Testing]]
+- [[Continuous Integration|Continuous Integration]]
+- [[External Library Research|External Libs]]
+
+## Coding Standards 
+
+- [[Performance|Performance]]
+- [[String Migration|Migrating to stdstring]]
 - [[Development Tips & Resources|Development-Tips-and-Resources]]
 - [[Performance Tuning|Performance-Tuning]]
-- [[External Library Research|External Libs]]
-- [[Git/GitHub Information|Git Page]]
-- [[Continuous Integration|Continuous Integration]]
 - [[Code Questions|Code Questions]]
 - [[Approach for Refactoring Plant Components|RefactoringPlantComponentApproach]]
 
-## Coding Standards 
+## Coding Hygiene and Best Practices
 
 ## Meeting Notes and Other Info
 - [[20140402 SanFrancisco|Meeting 20140402]]
