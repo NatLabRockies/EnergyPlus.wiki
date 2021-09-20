@@ -26,6 +26,7 @@
 - [[std::string_view: A Nice New Friend|std::string_view: A Nice New Friend]]
 - [[enum or enum class: Either Way Use Them|enum or enum class: Either Way, Use Them]]
 - [[Containers: When to Use Which|Containers: When to Use Which]]
+- [[Arrays: What Are Your Options?|Arrays: What Are Your Options?]]
 - [[Bools, Bool Arrays, and Bitfields|Bools, Bool Arrays, and Bitfields]]
 - [[Parameters and Return Values]]
 
