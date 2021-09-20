@@ -1,9 +1,8 @@
-# Building EnergyPlus
-Now the fun part, building EnergyPlus.  The build process is setup by CMake.  On all platforms, you will need to install [git](https://www.git-scm.com/downloads) and an optional [git GUI client](https://www.git-scm.com/downloads/guis), clone the repository to your machine, then create a folder for building.  This build folder is commonly placed right next to the source folder, but doesn't have to be.   The repository folder will be called the **source tree**, and the build folder is called the **build tree**.  The steps for each platform are described in the following sections, followed by instructions for building installer packages, documentation, and Fortran utilities.
+Now the fun part, building EnergyPlus.  The build process is setup by `CMake`.  On all platforms, you will need to install [git](https://www.git-scm.com/downloads) and an optional [git GUI client](https://www.git-scm.com/downloads/guis), clone the repository to your machine, then create a folder for building.  This build folder is commonly placed right next to the source folder, but doesn't have to be.   The repository folder will be called the **source tree**, and the build folder is called the **build tree**.  The steps for each platform are described in the following sections, followed by instructions for building installer packages, documentation, and Fortran utilities.
 
 ## Windows
 
-When installing git, watch for options about line endings and select "automatic" so that local files will use Windows CRLF line endings and they will be automatically converted to/from the unix-style line endings in the git repository.
+When installing `git`, watch for options about line endings and select "automatic" so that local files will use Windows CRLF line endings and they will be automatically converted to/from the unix-style line endings in the git repository.
 
 The C++ code in EnergyPlus utilizes many modern C++ features, and so a modern compiler is required.  On Windows, as of Spring 2019, the requirement is Visual Studio 2017 or later.  Using GCC on Windows is fine, but instructions aren't provided here.
 
