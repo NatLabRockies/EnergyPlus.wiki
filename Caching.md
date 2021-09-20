@@ -29,7 +29,7 @@ Simple, right? Well, the key obvious is making the array search very efficient. 
 
 ```cpp 
 for (int i = 0; i < tsat_cache_size; ++i) {
-   if (Tsat_cache[i] Pb_tag == Pb) {
+   if (Tsat_cache[i].Pb_tag == Pb) {
       return Tsat_cache[i].Tsat;
    }
 }
@@ -47,4 +47,16 @@ if (Tsat_cache[index].Pb_tag != Pb) {
 }
 return Tsat_cache[index].Tsat;
 ```
+
+## The Cache Indexing Function
+
+So, what is `index_function` in the above example? How do you map a `Real64` input to an integer index? 
+
+Before we do that, we should point out that one aspect of the `index_function` is mapping integers that are larger than `Tsat_cache_size` to an index that is between `0` and `Tsat_cache_size - 1`. This can be done using the modulus operator `%`, `index % Tsat_cache_size`. Integer division is a relatively slow operation (it takes 24 cycles on most x86_64 processors), so a common trick is to make Tsat_cache_size a power of two, because the modulus operator “strength reduces” to `index & (Tsat_cache_size - 1)`.  File this under "fun party tricks with binary arithmetic".  So:
+
+```cpp
+int index = index_function(Pb) & (Tsat_cache_size - 1);
+```
+
+So what is `index_function` really? Well, as we just saw, an aspect of high-performance programming that is sometimes important is understanding the bit representation of different values and knowing tricks for manipulating those bit representations.  The goal of `index_function` is to spread the common entries around in the cache so that we can have as many of them in the cache as possible without too many “collisions” or “conflicts”, i.e., two Pb values that happen to map to the same index. That means you want to exploit the input bits that vary a lot. If `Pb` were a uniformly distributed integer, the bits that would vary most often would be the least significant ones, i.e., the bits corresponding to 1, 2, 4, 8, 16, etc.  In this case, the `index_function` of `Pb` would just be `Pb`. Applying modulus (or `&`) to `Pb` would naturally select these bits. But `Pb` is not an `int`, it’s a `double`, i.e., `Real64`. Where are the action bits in `Real64`?
 
