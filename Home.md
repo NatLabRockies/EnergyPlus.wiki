@@ -13,11 +13,12 @@
 - [[External Library Research|External Libs]]
 
 ## Coding Standards 
-
+- [[Style Guide|Coding Standards Part 1 Style Guide]]
 - [[String Migration|Migrating to stdstring]]
 - [[Development Tips & Resources|Development-Tips-and-Resources]]
 
 ## Coding Hygiene and Best Practices
+- [[Coding Standards Part 2 Performance and Safety]]
 - [[Constexpr: Your New Best Friend|Constexpr: Your New Best Friend]]
 - [[std::string_view: A Nice New Friend|std::string_view: A Nice New Friend]]
 - [[enum or enum class: Either Way Use Them|enum or enum class: Either Way, Use Them]]
