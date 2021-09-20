@@ -22,10 +22,11 @@
 - [[Approach for Refactoring Plant Components|RefactoringPlantComponentApproach]]
 
 ## Coding Hygiene and Best Practices
-- [[Bools, Bool Arrays, and Bitfields|Bools, Bool Arrays, and Bitfields]]
-- [[Containers: When to Use Which|Containers: When to Use Which]]
 - [[Constexpr: Your New Best Friend|Constexpr: Your New Best Friend]]
 - [[std::string_view: A Nice New Friend|std::string_view: A Nice New Friend]]
+- [[enum or enum class: Either Way Use Them|enum or enum class: Either Way, Use Them]]
+- [[Containers: When to Use Which|Containers: When to Use Which]]
+- [[Bools, Bool Arrays, and Bitfields|Bools, Bool Arrays, and Bitfields]]
 - [[Parameters and Return Values]]
 
 ## Meeting Notes and Other Info
