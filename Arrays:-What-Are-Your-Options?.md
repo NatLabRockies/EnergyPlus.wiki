@@ -80,77 +80,75 @@ for (int i = 1; i <= X.size(); ++i)
    Y(i) = A*X(i) + B;
 ```
 
-The lesson here? :bangbang: Don't use simple arithmetic array operators.  These may work well in Fortran where arrays are part of the language and the compiler understands how to compose them at a high-level, but they don't work nearly as well when implemented as templates.
-
+The lesson here? :bangbang: **Don't use simple arithmetic array operators.  These may work well in Fortran where arrays are part of the language and the compiler understands how to compose them at a high-level, but they don't work nearly as well when implemented as templates. Just say no!** :bangbang:
 
 ## Multi-Dimensional Arrays
 
-So C/C++ barely have language support for 1D arrays, and they certainly do not have language support for multi-dimensional arrays. What options do you have if you need a multi dimensional array? 
+We've now reached the final topic, multi-dimensional arrays.  Here are the options.  
 
 * Do you really need a multi dimensional array? Are you sure?
-* A library. Maybe ObjexxFCL, maybe Eigen, maybe something
-* An array of arrays.
-* A multi dimensional indexing scheme (e.g., `Array[JNUM*i + j]` in a 2D array, `Array[KNUM*JNUM*i + KNUM*j + k]` in a 3D array,
-etc.) inside a 1D array of size `INUM*JNUM` or `INUM*JNUM*KNUM`, etc.
+* A library with built-in support for multi-dimensional arrays like ObjexxFCL or Eigen.
+* Nested 1D arrays using a library like `std::vector` or `EPVector`.
+* A multi-dimensional indexing scheme inside a 1D array.
 
-### Do you really need a multi-dimensional array? 
+### Do You Really Need a Multi-Dimensional Array? 
 
 Consider this array from EnergyPlus:
 
 ```cpp
-Array2D<Real64> TodayOutDryBulbTemp;
+ObjexxFCL::Array2D<Real64> TodayOutDryBulbTemp;
 TodayOutDryBulbTemp.allocate(state.dataGlobal->NumOfTimeStepInHour, 24);
 ```
 
 Ignore for a second that `TimeStepInHour` and `HourInDay` dimensions should be flipped to improve spatial locality, are two dimensions even necessary?  Both dimensions are time after all.  Could this be a valid implementation?
 
 ```cpp
-Array1D<Real64> TodayOutDryBulbTemp;
+ObjexxFCL::Array1D<Real64> TodayOutDryBulbTemp;
 TodayOutDryBulbTemp.allocate(24 * state.dataGlobal->NumOfTimeStepInHour);
 ```
 
-Here is another example, which at this point is historical (i.e., has already been changed in EnergyPlus).
+Here is another example, which at this point is historical, i.e., has already been changed in EnergyPlus.
 
 ```cpp
-Array2D<Real64> SurfSunCosHourly;
+ObjexxFCL::Array2D<Real64> SurfSunCosHourly;
 SurfSunCosHourly.allocate(HoursInDay, 3);
 ```
 
-The second dimension of this array are the X,Y,Z axes.  However, there is already an object `Vector3` with X,Y,Z fields.  This code now uses a 1D array of `Vector3` objects.  Note, this can actually be a `std::array` since HoursInDay is a compile-time constant (I'm 99% sure).
+The second dimension of this array are the X,Y,Z axes.  However, there is already an object `ObjexxFCL::Vector3` with X,Y,Z fields.  This code now uses a 1D array of `Vector3` objects.  Note, this can actually be a `std::array` since HoursInDay is a compile-time constant (I'm 99% sure).
 
 ```cpp
-Array1D<Vector3<Real64>> SurfSunCosHourly;
+ObjexxFCL::Array1D<ObjexxFCL::Vector3<Real64>> SurfSunCosHourly;
 SurfSunCosHourly.allocate(HoursInDay);
 ```
 
 Here is another historical example, the array that holds master temperature histories of surfaces.
 
 ```cpp
-Array3D<Real64> THM(2, Construction::MaxCTFTerms, TotSurfaces);
+ObjexxFCL::Array3D<Real64> THM(2, Construction::MaxCTFTerms, state.dataSurface->TotSurfaces);
 ```
 
 The outermost dimension in this array distinguishes the outside of the surface (1) from the inside of the surface (2).  Having this as an extra array dimension doesn’t buy you very much, because this dimension is treated as a variable in only one spot, a two-line loop that updates the array `TH` from the array `THM`. The rest of the time, this extra dimension just adds complexity and address calculation overhead. It’s better to just split this array into two 2D arrays. 
 
 ```cpp
-Array2D<Real64> THMinside (Construction::MaxCTFTerms, TotSurfaces); 
-Array2D<Real64> THMoutside (Construction::MaxCTFTerms, TotSurfaces);
+ObjexxFCL::Array2D<Real64> THMinside (Construction::MaxCTFTerms, state.dataSurface->TotSurfaces); 
+ObjexxFCL::Array2D<Real64> THMoutside (Construction::MaxCTFTerms, state.dataSurface->TotSurfaces);
 ```
 
 In this instance, we didn’t successfully convert a multi-dimensional array into a 1D array, but we did reduce the array dimension by one. Which is still good.
 
-### Arrays of Arrays
+### Nested 1D Arrays
 
 If you have library or language support for 1D arrays, you can create multi-dimensional arrays by making arrays of arrays.
 Let’s go back to the now 2D example of THMinside. Instead of:
 
 ```cpp
-Array2D<Real64> THMinside(Constructions::MaxCTFTerms, state.dataSurfaces->TotSurfaces);
+ObjexxFCL::Array2D<Real64> THMinside(Constructions::MaxCTFTerms, state.dataSurfaces->TotSurfaces);
 ```
 
 You can do:
 
 ```cpp
-std::vector<std::vector<Real64>> THMinside (Constructions::MaxCTFTerms, std::vector<Real64>(state.dataSurfaces->TotSurfaces));
+EPVector<EPVector<Real64>> THMinside (Constructions::MaxCTFTerms, std::vector<Real64>(state.dataSurfaces->TotSurfaces));
 ```
 
 Your loops then look like this:
@@ -158,7 +156,7 @@ Your loops then look like this:
 ```cpp
 for (int term = 0; term < Construction::MaxCTFTerms ; ++term) {
    for (int surf = 0; surf < TotSurfaces ; ++surf) {
-      ... THMinside[term][surf] ...;
+      ... THMinside(term)(surf) ...;
    }
 }
 ```
@@ -168,9 +166,9 @@ going on with the code the compiler may not be able to figure out that this is a
 
 ```cpp
 for (int term = 0; term < Construction::MaxCTFTerms ; ++term) {
-   std::vector<Real64> &THMinsideTerm(THMinside[term]);
+   EPVector<Real64> &THMinsideTerm(THMinside(term));
    for (int surf = 0; surf < TotSurfaces ; ++surf) {
-      ... THMinsideTerm[surf] ...;
+      ... THMinsideTerm(surf) ...;
    }
 }
 ```
@@ -181,23 +179,23 @@ But sometimes you are just stuck with things like `THMinside[term][surf]`. Which
 want chains of stuff. Especially chains of dereferences. [Ed: this is why linked lists are slow and not used anywhere other
 than as examples in CS101 classes.]
 
-One nice thing about arrays-of-arrays is that you can “shift” rows quickly. This comes into play in the `UpdateThermalHistory` code.
+One nice thing about nested arrays is that you can “shift” rows quickly. This comes into play in the `UpdateThermalHistory` code.
 Rather than copying the contents of every row to the next row over, you can use the fact that the interior arrays contain pointers to the heap element storage to move those pointers around using the move constructor, which is activated using the [`std::move`](https://en.cppreference.com/w/cpp/utility/move) template. 
 
 ```cpp
-std::vector<Real64> THMinsideTemp(std::move(THMinside[Constructions::MaxCTFTerms]));
+EPVector<Real64> THMinsideTemp(std::move(THMinside(Constructions::MaxCTFTerms)));
 
 for (int term = Constructions::MaxCTFTerms; term >= 2; --term) {
-    THMinside[term] = std::move(THMinside[term - 1]);
+    THMinside(term) = std::move(THMinside[term - 1]);
 }
 
-THMinside[1] = std::move(THMinsideTemp); 
+THMinside(1) = std::move(THMinsideTemp); 
 ```
 
 EnergyPlus [already uses](https://github.com/NREL/EnergyPlus/blob/ea114b8d6a66a50a200ec918d70cdc37d472df77/src/EnergyPlus/HeatBalanceSurfaceManager.cc#L4997) this "trick".
 
 
-### Multi-dimensional Indexing in a 1D Array
+### Multi-Dimensional Indexing in a 1D Array
 
 Another option for implementing a multi-dimensional array is as a 1D array with multi-dimensional indexing. This is actually what
 ObjexxFCL and other array libraries do internally.
@@ -212,5 +210,9 @@ for (int term = 0; term < Construction:: MaxCTFTerms ; ++term) {
 }
 ```
 
-This can be a higher performance option than an array-of-arrays because loading an element requires only a single dereference.
-And after a while, writing down this kind of indexing code becomes almost natural.
+This can be a higher performance option than nested arrays because loading an element requires only a single dereference.
+And after a while, writing down this kind of indexing code becomes almost natural!
+
+### The Upshot
+
+I would say that the only compelling reason to use a heavyweight array library with built-in support for multi-dimensional arrays is if you are getting some nice optimized implementations of useful algorithms like matrix inversion, LU decomposition, etc.  Given that library implementations of simple array arithmetic operations are not really worthwhile, your best bet subsequently is to build your own multi-dimensional arrays out of a lightweight 1D array template library using either nesting or explicit multi-dimensional indexing. 
