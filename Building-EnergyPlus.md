@@ -1,3 +1,5 @@
+# Building EnergyPlus
+
 Now the fun part, building EnergyPlus.  The build process is setup by `CMake`.  On all platforms, you will need to install [git](https://www.git-scm.com/downloads) and an optional [git GUI client](https://www.git-scm.com/downloads/guis), clone the repository to your machine, then create a folder for building.  This build folder is commonly placed right next to the source folder, but doesn't have to be.   The repository folder will be called the **source tree**, and the build folder is called the **build tree**.  The steps for each platform are described in the following sections, followed by instructions for building installer packages, documentation, and Fortran utilities.
 
 ## Windows
