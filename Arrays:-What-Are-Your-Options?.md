@@ -80,7 +80,7 @@ for (int i = 1; i <= X.size(); ++i)
    Y(i) = A*X(i) + B;
 ```
 
-The lesson here? <span style="color:red">Don't use simple arithmetic array operators.  These may work well in Fortran where arrays are part of the language and the compiler understands how to compose them at a high-level, but they don't work nearly as well when implemented as templates.</span>
+The lesson here? :bangbang: Don't use simple arithmetic array operators.  These may work well in Fortran where arrays are part of the language and the compiler understands how to compose them at a high-level, but they don't work nearly as well when implemented as templates.
 
 
 ## Multi-Dimensional Arrays
