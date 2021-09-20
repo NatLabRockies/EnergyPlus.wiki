@@ -1,1 +1,0 @@
-See [Building EnergyPlus](https://github.com/NREL/EnergyPlus/wiki/BuildingEnergyPlus)
