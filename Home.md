@@ -23,6 +23,8 @@
 
 ## Coding Hygiene and Best Practices
 - [[Bools, Bool Arrays, and Bitfields|Bools, Bool Arrays, and Bitfields]]
+- [[Containers: When to Use Which|Containers: When to Use Which]]
+- [[Constexpr: Your New Best Friend|Constexpr: Your New Best Friend]]
 
 ## Meeting Notes and Other Info
 - [[20140402 SanFrancisco|Meeting 20140402]]
