@@ -15,9 +15,7 @@ for (int SurfNum = 1; SurfNum <= state.dataSurface->TotSurfaces; ++SurfNum) {
 }
 ```
 
-## MCCF Level 1
-
-The first step of MCCF is to move the handling of Movable Insulation code to a separate loop that is guarded by a condition that there is any Movable Insulation in the model.
+To MCCF, you want move the handling of Movable Insulation code to a separate loop that is guarded by a condition that there is _any_ Movable Insulation in the model.
 
 ```cpp
 // main InitSurfaceHeatBalanceLoop
@@ -37,6 +35,17 @@ if (state.dataSurface->AnyMovableInsulation) {
 
 This accomplishes 90% (or maybe 99%) of what we want to do, which is cleaning up the main `InitSurfaceHeatBalance` loop and making the handling of common surface types fast in all models.  
 
-## MCCF Level 2
+## MUCCF: Making the Uncommon Case Fast
 
-If we want to go the last mile (or the last foot maybe) we could make the handling of surfaces with Movable Insulation itself faster by not requiring that code to traverse all surfaces in order to identify those surfaces with Movable Insulation.      
+If we want to go the last mile (or the last foot maybe) we could make the handling of surfaces with Movable Insulation itself faster by not requiring that code to traverse all surfaces in order to identify those surfaces with Movable Insulation.   You can do this by creating a separate list that keeps track of all surfaces that have Movable Insulation attached to them and using that list in the dedicated Movable Insulation loop.  This code itself can now be better optimized because the conditional has been removed from it.  It also executes many fewer iterations.
+
+```cpp
+// dedicated loop for handling Movable Insulation surfaces
+if (state.dataSurface->AnyMovableInsulation) {
+   for (int SurfNum : dataSurface->SurfaceMovInsulIndexList) {
+      ... // Movable Insulation specific code
+   }
+}
+```
+
+
