@@ -13,7 +13,7 @@
 - [[External Library Research|External Libs]]
 
 ## Coding Standards 
-- [[Style Guide|Coding Standards Part 1 Style Guide]]
+- [[Style Guide|Coding Standards Part 1 Style]]
 - [[String Migration|Migrating to stdstring]]
 - [[Development Tips & Resources|Development-Tips-and-Resources]]
 
