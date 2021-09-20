@@ -1,6 +1,6 @@
 Arrays are the most fundamental data structure in computer science and the only data structure that computer hardware explicitly optimizes for.  Computer languages, computer hardware, and arrays evolved together.  It makes sense, therefore, that the choice of array organization and array implementation is an important one.   
 
-## Native Arrays v. Array Template Libraries
+## Native Arrays vs. Array Template Libraries
 
 Here’s a trivia question. When it comes to arrays, what is the biggest difference between Fortran and C++? The most common answer you will get is “C++ arrays start at 0, Fortran arrays start at 1”. This answer is wrong. Another answer is “Fortran has multi dimensional arrays and C++ does not” and “Fortran arrays are column major and C++ arrays are row major”. These are also wrong.
 
@@ -26,20 +26,24 @@ Just so we are clear, what are the disadvantages of array template libraries vis
 * Use of heavier, math-oriented array templates for objects instead of for scalars increases compilation time because the compiler will have to instantiate all operators associated with a template, even the arithmetic ones that don't necessarily make sense.   
 * Array slicing or subsetting requires at the very least creating a new object and potentially copying data rather than handing off a pointer. UPDATE: the C++20 [`std::span`](https://en.cppreference.com/w/cpp/container/span) template reduces the cost of slicing substantially.  This is why this disadvantage is moved to the end.
 
-## Lightweight vs. Heavier Array Libraries
+## Lightweight vs. Heavier Array Template Libraries
 
-If you have a heavier template library that is oriented towards array math, there are also the following advantages, maybe:
+Not all array template libraries are created equal.  `std::vector` and `EPVector` are both lightweight and only give you the basic functionality described above, i.e., allocation/reallocation/deallocation, range checking, and some iterators.  A library like `ObjexxFCL` is heavier because it is designed to emulate Fortran and so it also supports:
  
-* Implementation of arithmetic operators like addition of two arrays.
-* Support for multi-dimensional arrays.
-* Implementation of multi-dimensional array algorithms like matrix multiplication, inversion, decomposition.
+* Simple arithmetic operators like addition of two arrays.
+* Basic allocation/reallocation/deallocation, indexing, range checking and iterators for multi-dimensional arrays.
+* Simple arithmetic operators on multi-dimensional arrays, e.g., scaling multi-dimensional array by constant.
+
+A library like Eigen is even heavier in that it also gives you:
+
+* Multi-dimensional array algorithms like matrix multiplication, inversion, decomposition.
+
+If we agree that we should use array an array template library, which one should we use?  Or rather which one should we use when?  It is of course possible to use multiple array libraries in a single program.
+
+One obvious take away is that you should use a light-weight library like `std::vector` of `EPVector` when dealing with an array of objects where arithmetic operations are not relevant.  There may not be runtime overhead to using a heavier library but there will be compilation overhead for having to instantiate larger templates.
 
 
 
-The obvious question is "should use an array template library like the C++ standard library, EPVector, ObjexxFCL, or Eigen" Or should we just use the minimal built in C/C++ support?  Well, what are the advantages of array libraries?
-
-
-There are two take-aways we 
 
 ## Multi-Dimensional Arrays
 
