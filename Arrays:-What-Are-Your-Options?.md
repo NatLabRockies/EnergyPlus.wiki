@@ -42,7 +42,45 @@ If we agree that we should use array an array template library, which one should
 
 One obvious take away is that you should use a light-weight library like `std::vector` of `EPVector` when dealing with an array of objects where arithmetic operations are not relevant.  There may not be runtime overhead to using a heavier library but there will be compilation overhead for having to instantiate larger templates.
 
+What about for arrays of numbers on which you want to do arithmetic?  Should you use `std::vector`/`EPVector` or something like `ObjexxFCL` or `Eigen`.  The choice comes down to how you feel about array arithmetric operators and multi-dimensional arrays.
 
+## Array Arithmetic Operators
+
+A library like `ObjexxFCL` lets you do something like this:
+
+```cpp
+Real64 A, B;
+Array1D<Real64> X, Y;
+Y = A*X + B; 
+```
+
+This handy little shorthand actually results in suboptimal code, why?  Because it requires a temporary array `T` to hold the results of `A*X`.   This code is essentially equivalent to:
+
+```cpp
+Real64 A, B;
+Array1D<Real64> X, Y, T;
+T = A*X;
+Y = T + B;
+```
+
+Which expands to:
+
+```cpp
+for (int i = 1; i <= X.size(); ++i)
+   T(i) = A*X(i);
+
+for (int i = 1; i <= Y.size(); ++i)
+   Y(i) = T(i) + B;
+```
+
+Two loops instead of one and an extra array.  You are much better off doing this by hand:
+
+```cpp
+for (int i = 1; i <= X.size(); ++i)
+   Y(i) = A*X(i) + B;
+```
+
+The lesson here?  Don't use simple arithmetic array operators.  These may work well in Fortran where arrays are part of the language and the compiler understands how to compose them at a high-level, but they don't work nearly as well when implemented as templates.
 
 
 ## Multi-Dimensional Arrays
