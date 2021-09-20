@@ -8,6 +8,7 @@
 - [[Developer Information|Dev Index]]
 - [[Unit Testing|Unit Testing]]
 - [[Continuous Integration|Continuous Integration]]
+- [[Automated Code Analysis|Coding Standards Part 0 Automated Analysis]]
 - [[Code Review|Code Review]]
 - [[External Library Research|External Libs]]
 
