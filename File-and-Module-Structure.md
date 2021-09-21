@@ -3,33 +3,6 @@
 C++ source file should be named `.cpp` or `.cc` NOT `.c`
 C++ header files should be named `.hpp` NOT `.h`
 
-## Use `nullptr`
-
-C++11 introduces `nullptr` which is a special type denoting a null pointer value. This should be used instead of 0 or NULL to indicate a null pointer.
-
-## Comments
-
-Comment blocks should use `//`, not `/* */`. Using `//` makes it much easier to comment out a block of code while debugging.
-
-```cpp
-// this function does something
-int myFunc()
-{
-}
-```
-
-To comment out this function block during debugging we might do:
-
-```cpp
-/*
-// this function does something
-int myFunc()
-{
-}
-*/
-```
-
-which would be impossible if the function comment header used `/* */`
 
 ## Never Use `using` In a Header File
 
@@ -88,3 +61,25 @@ class MyClass {
 ## Always Use Namespaces
 
 There is almost never a reason to declare an identifier in the global namespaces. Instead, functions and classes should exist in an appropriately named namespaces or in a class inside of a namespace. Identifiers which are placed in the global namespace risk conflicting with identifiers from other (mostly C, which doesn't have namespaces) libraries.
+
+## Forward Declare when Possible
+
+This:
+```cpp
+// some header file
+class MyClass;
+
+void doSomething(const MyClass &);
+```
+
+instead of:
+
+```cpp
+// some header file
+#include "MyClass.hpp"
+
+void doSomething(const MyClass &);
+```
+
+This is a proactive approach to simplify compilation time and rebuilding dependencies.
+
