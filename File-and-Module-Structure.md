@@ -49,7 +49,7 @@ It's good hygiene to add a comment at the end of `#endif` lines to document whic
 
 [JT] *Having just grepped through the boost source: there is a surprising amount of inconsistency within boost. Practically speaking, I have never seen a portability issue with using* `""` *for includes, and have seen it solve far more problems then it has created.* However *if we do use the* `<>` *includes as you suggest, we need to be consistent and use fully scoped paths, like boost does, (real world example)* `boost/log/expressions/predicates.hpp:#include <boost/log/expressions/predicates/channel_severity_filter.hpp>`
 
-## Avoid Including Header Files from Other Header Files
+## Avoid Including Header Files in Other Header Files
 
 Including header files from other header files increases compilation time and is considered bad practice.  Better practice is to include header files in code files in "topological order" such that header files are always included _after_ the header files that they themselves need.
 
@@ -66,6 +66,10 @@ namespace MYMODULE {
 struct EnergyPlusData; // No need to include the header file that defines this if all you are doing is declaring it as a reference argument
 
 void myFunction(struct EnergyPlusData & state);
+
+} // namespace MYMODULE
+
+#endif // MYPROJECT_MYMODULE_HPP
 ```
 
 Note, this does not work if you actually have to include an instance of `EnergyPlusData` as a field in another type, if you had to create a variable of type `EnergyPlusData`, or if `EnergyPlusData` were a template.  If either of these were the case, the compiler would have to know the size and structure of `EnergyPlusData` and you would have to include the `Data/EnergyPlusData.hh` header in this header. 
