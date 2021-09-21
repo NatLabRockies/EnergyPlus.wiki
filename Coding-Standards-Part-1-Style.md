@@ -180,10 +180,3 @@ namespace my_project {
 // Bad Idea
 #define PI 3.14159;
 ```
-
-[AR] Certainly this is a good idea for constants, but are other uses of the preprocessor also frowned upon?  What about DEBUG wrappers?
-
-## Use `nullptr`
-
-C++11 introduces `nullptr` which is a special type denoting a null pointer value. This should be used instead of 0 or NULL to indicate a null pointer.
-
