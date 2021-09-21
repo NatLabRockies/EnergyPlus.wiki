@@ -4,7 +4,7 @@ So ... what is up with this “caching” business? You know, the thing we do fo
 * Do enough work such that looking up a precomputed value in a table is significantly faster than re-computing.
 * Have relatively few inputs, the more inputs, the more difficult it is to organize a table to hold computed results.
 
-The psychrometric functions are good examples of this, so we will use them as “mules”.  One of the simplest mules is `PsyTsatFnPb`, which has a single input, the barometric pressure:
+The psychrometric functions are good examples of this, so we will use them as “mules”.  One of the simplest mules is `PsyTsatFnPb`, which has a single input, pressure:
 
 ```cpp
 Real64 PsyTsatFnPb(Real64 Pb);
@@ -60,3 +60,38 @@ int index = index_function(Pb) & (Tsat_cache_size - 1);
 
 So what is `index_function` really? Well, as we just saw, an aspect of high-performance programming that is sometimes important is understanding the bit representation of different values and knowing tricks for manipulating those bit representations.  The goal of `index_function` is to spread the common entries around in the cache so that we can have as many of them in the cache as possible without too many “collisions” or “conflicts”, i.e., two Pb values that happen to map to the same index. That means you want to exploit the input bits that vary a lot. If `Pb` were a uniformly distributed integer, the bits that would vary most often would be the least significant ones, i.e., the bits corresponding to 1, 2, 4, 8, 16, etc.  In this case, the `index_function` of `Pb` would just be `Pb`. Applying modulus (or `&`) to `Pb` would naturally select these bits. But `Pb` is not an `int`, it’s a `double`, i.e., `Real64`. Where are the action bits in `Real64`?
 
+### Quick Aside: Bit Representation of Reals
+
+The bit representation of real numbers is defined by standard IEEE 754. It’s basically scientific notation, modulo the whole binary thing and some representational weirdness for exponents, but for 64 bit reals, the representation is as follows:
+
+* Most significant bit is the sign.
+* The next 11 bits are the exponent.
+* The 52 least significant bits are the mantissa or significand, where the less significant bits represent more precision.
+
+FWIW, 3 bits of binary precision is slightly less than 1 digit of decimal precision. So 52 significant bits is about 16 digits of decimal precision. 11 exponent bits gives you a range of E-308 to E+308. Also FWIW, 32-bit reals have 8 bits of exponent (range of E-38 to E+38) and 23 bits of mantissa (7 decimal digits). One wonders why EnergyPlus use 64-bit reals everywhere.
+
+## We're Back: Cache Indexing Using Reals
+
+Whereas for integers, all the action is in the least significant bits, for reals all the action is in the most significant bits. Because the ultimate index is an integer which essentially uses the least significant bits we have to “right shift”
+the bits of the real that we want into that least significant position.  Which bits we want depends on the “precision” of the caching that we are willing to tolerate. 
+
+This is a precision-speed tradeoff.  Let’s say we agree that if two `Pb` values are equal up to the `X` significant
+digit, we will consider them the same regardless of differences in lower significance digits. The smaller `X` is the less
+precision we will have because more pairs of `Pb` will count as being the same. However, the more performance we will
+have because the greater the likelihood that the function would have already been computed for a `Pb` that is “close
+enough”. Let’s set the number of precision digits to 5 which means the number of precision bits is 16 (or so). This means
+we have to shift to the right by 52 - 16. Since you can’t really shift a `Real64`, you have to tell the compiler that you want to
+treat those bits as an `int`. You can’t do this using ordinary casting, because ordinary casting will round the `Real64` to
+the nearest `int` which is not what you want. You need to tell the compiler to treat the memory address as an address
+of an `int` and this is done using a `reinterpret_cast`.
+
+```cpp
+int Pb_tag = *reinterpret_cast<int*>(&Pb);
+Pb_tag >>= (52 - 16);
+int index = Pb_tag & (Tsat_cache_size - 1);
+if (Tsat_cache[index].Pb_tag != Pb_tag ) { // important to use Pb_tag and not Pb here
+   Tsat_cache[index].Pb_tag = Pb_tag; // same here
+   Tsat_cache[index].Tsat = PsyTsatFnPb(Pb);
+}
+return Tsat_cache[index].Tsat;
+```
