@@ -1,17 +1,7 @@
 ## Distinguish C++ Files From C Files
 
-C++ source file should be named `.cpp` or `.cc` NOT `.c`
-C++ header files should be named `.hpp` NOT `.h`
-
-
-## Never Use `using` In a Header File
-
-This causes the name space you are `using` to be pulled into the namespace of the header file.  
-
-## Avoid `using` In C++ Implementation Files
-
-This reduces the code readability.
-
+* C++ source file should be named `.cpp` or `.cc` NOT `.c`
+* C++ header files should be named `.hpp` or `.hh` NOT `.h`
 
 ## Include Guards
 
@@ -82,4 +72,13 @@ void doSomething(const MyClass &);
 ```
 
 This is a proactive approach to simplify compilation time and rebuilding dependencies.
+
+## Never Use `using` In a Header File
+
+This causes the name space you are `using` to be pulled into the namespace of the header file.  
+
+## Avoid `using` In C++ Implementation Files
+
+This reduces the code readability.
+
 
