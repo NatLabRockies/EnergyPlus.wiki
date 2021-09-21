@@ -1,4 +1,4 @@
-## Distinguish C++ Files From C Files
+## File Extensions
 
 * C++ source file should be named `.cpp` or `.cc` NOT `.c`
 * C++ header files should be named `.hpp` or `.hh` NOT `.h`
@@ -49,7 +49,7 @@ It's good hygiene to add a comment at the end of `#endif` lines to document whic
 
 [JT] *Having just grepped through the boost source: there is a surprising amount of inconsistency within boost. Practically speaking, I have never seen a portability issue with using* `""` *for includes, and have seen it solve far more problems then it has created.* However *if we do use the* `<>` *includes as you suggest, we need to be consistent and use fully scoped paths, like boost does, (real world example)* `boost/log/expressions/predicates.hpp:#include <boost/log/expressions/predicates/channel_severity_filter.hpp>`
 
-## Avoid Including Header Files in Other Header Files
+## Including Header Files in Other Header Files
 
 Including header files from other header files increases compilation time and is considered bad practice.  Better practice is to include header files in code files in "topological order" such that header files are always included _after_ the header files that they themselves need.
 
@@ -58,25 +58,19 @@ There is another good way to minimize the inclusion of header files from other f
 For example, EnergyPlus now passes a `struct EnergyPlusData & state` parameter to essentially every function and method call.  It would stand to reason therefore that every header file needs to include `Data/EnergyPlusData.hh` where the `struct EnergyPlusData` is defined.  However, this is sufficient.
 
 ```cpp
-#ifndef MYPROJECT_MYMODULE_HPP
-#define MYPROJECT_MYMODULE_HPP
-
-namespace MYMODULE {
-
 struct EnergyPlusData; // No need to include the header file that defines this if all you are doing is declaring it as a reference argument
 
 void myFunction(struct EnergyPlusData & state);
-
-} // namespace MYMODULE
-
-#endif // MYPROJECT_MYMODULE_HPP
 ```
 
 Note, this does not work if you actually have to include an instance of `EnergyPlusData` as a field in another type, if you had to create a variable of type `EnergyPlusData`, or if `EnergyPlusData` were a template.  If either of these were the case, the compiler would have to know the size and structure of `EnergyPlusData` and you would have to include the `Data/EnergyPlusData.hh` header in this header. 
 
-## Use Namespaces
+## Namespaces and Namespace Resolution
 
-There is almost never a reason to declare an identifier in the global namespaces. Instead, functions and classes should exist in an appropriately named namespaces or in a class inside of a namespace. Identifiers which are placed in the global namespace risk conflicting with identifiers from other (mostly C, which doesn't have namespaces) libraries.
+EnergyPlus has the `namespace` construct which helps in large projects by de-conflicting type and variable names that may recur in different modules.  Namespaces are commonly used in libraries for the same reason.  The C++ standard library uses the namespace `std` which is why its types have to be resolved with a `std::`, e.g., `std::string`, `std::array`, etc.  EnergyPlus defines a project-wide `EnergyPlus` namespace because it itself can can be used as a library by external programs. 
+
+Namespaces nest. It's a good idea to have sub-namespaces within EnergyPlus. There is no fixed one-to-one mapping between namespaces and files.  A file can contain multiple namespaces and a namespace may encompass multiple files.  Namespaces are logical entities that should encompass logical collections of definitions, data, and functionality.  
+
 
 ## Name Resolution and the `using` Statement 
 
