@@ -95,3 +95,14 @@ if (Tsat_cache[index].Pb_tag != Pb_tag ) { // important to use Pb_tag and not Pb
 }
 return Tsat_cache[index].Tsat;
 ```
+
+### Quick Aside: Locally Disabling Compiler Warnings
+
+`reinterpret_cast` is an inherently "type unsafe" feature--it allows you to treat a type as another type.  It is also sometimes a necessary feature, which is why C++ exists.  Converting a `Real64` to an `int` for cache indexing--or other hash-function--purposes is one of the legitimate uses of `reinterpret_cast`.  However, the compiler does not have AI and cannot tell what you are trying to do at a high level so it will warn you that you are doing something that is potentially unsafe.  There are compiler specific pragma's for locally disabling warnings and EnergyPlus uses pre-processor macros to define these portably across compilers.  Here's how to use them.
+
+```cpp
+DISABLE_WARNING_PUSH                        // Begin a new disable-warning context
+DISABLE_WARNING_STRICT_ALIASING             // Disable the strict-aliasing warning 
+int Pb_tag = *reinterpret_cast<int*>(&Pb);  // Do the type-unsafe thing
+DISABLE_WARNING_POP                         // End the disable-warning context, warning now re-enabled
+```
