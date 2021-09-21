@@ -183,3 +183,31 @@ namespace my_project {
 ```
 
 [AR] Certainly this is a good idea for constants, but are other uses of the preprocessor also frowned upon?  What about DEBUG wrappers?
+
+## Use `nullptr`
+
+C++11 introduces `nullptr` which is a special type denoting a null pointer value. This should be used instead of 0 or NULL to indicate a null pointer.
+
+## Comments
+
+Comment blocks should use `//`, not `/* */`. Using `//` makes it much easier to comment out a block of code while debugging.
+
+```cpp
+// this function does something
+int myFunc()
+{
+}
+```
+
+To comment out this function block during debugging we might do:
+
+```cpp
+/*
+// this function does something
+int myFunc()
+{
+}
+*/
+```
+
+which would be impossible if the function comment header used `/* */`
