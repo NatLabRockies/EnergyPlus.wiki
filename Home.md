@@ -14,7 +14,8 @@
 
 ## Coding Standards 
 - [[File and Module Structure|File and Module Structure]]
-- [[Style Guide|Coding Standards Part 1 Style]]
+- [[Code Formatting|Coding Standards Part 1 Style]]
+- [[Naming Conventions|Naming Conventions]]
 - [[String Migration|Migrating to stdstring]]
 - [[Development Tips & Resources|Development-Tips-and-Resources]]
 
