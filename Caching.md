@@ -13,17 +13,17 @@ Real64 PsyTsatFnPb(Real64 Pb);
 A cached version of `PsyTsatFnPb` uses of an array of structs:
 
 ```cpp
-struct TsatCache_t { Real64 Pb_tag; Real 64 Tsat; }
+struct Tsat_cache_t { int Pb_tag; Real 64 Tsat; }
 
-int constexpr tsat_cache_size = 1024 * 1024;
-std::array<struct TsatCache_t, tsat_cache_size> Tsat_cache;
+int constexpr Tsat_cache_size = 1024 * 1024;
+std::array<struct Tsat_cache_t, Tsat_cache_size> Tsat_cache;
 ```
 
 And the logic of the function is:
 
-* Search the array for an entry in which Pb_Tag matches the Pb input
-* If found return Tsat from same entry
-* If not found, create new entry where `Pb_Tag` is `Pb` and `Tsat` is computed using the existing `PsyTsatFnPb` function
+* Search the array for an entry in which `Pb_Tag` matches the `Pb` input.
+* If found return `Tsat` from same entry.
+* If not found, create new entry where `Pb_Tag` is `Pb` and `Tsat` is computed using the existing `PsyTsatFnPb` function.
 
 Simple, right? Well, the key obvious is making the array search very efficient. This:
 
@@ -42,7 +42,7 @@ maps the inputs to the index in the cache array where the entry is found. The ac
 ```cpp
 int index = index_function(Pb);
 if (Tsat_cache[index].Pb_tag != Pb) {
-   Tsat_cache[index].Pb_tag = Pb
+   Tsat_cache[index].Pb_tag = Pb;
    Tsat_cache[index].Tsat = PsyTsatFnPb(Pb);
 }
 return Tsat_cache[index].Tsat;
@@ -62,7 +62,7 @@ So what is `index_function` really? Well, as we just saw, an aspect of high-perf
 
 ### Quick Aside: Bit Representation of Reals
 
-The bit representation of real numbers is defined by standard IEEE 754. It’s basically scientific notation, modulo the whole binary thing and some representational weirdness for exponents, but for 64 bit reals, the representation is as follows:
+The bit representation of real numbers is defined by standard [IEEE 754](https://en.wikipedia.org/wiki/IEEE_754). It’s basically scientific notation, modulo the whole binary thing and some representational weirdness for exponents, but for 64 bit reals, the representation is as follows:
 
 * Most significant bit is the sign.
 * The next 11 bits are the exponent.
@@ -89,8 +89,8 @@ of an `int` and this is done using a `reinterpret_cast`.
 int Pb_tag = *reinterpret_cast<int*>(&Pb);
 Pb_tag >>= (52 - 16);
 int index = Pb_tag & (Tsat_cache_size - 1);
-if (Tsat_cache[index].Pb_tag != Pb_tag ) { // important to use Pb_tag and not Pb here
-   Tsat_cache[index].Pb_tag = Pb_tag; // same here
+if (Tsat_cache[index].Pb_tag != Pb_tag) { // important to use Pb_tag and not Pb here
+   Tsat_cache[index].Pb_tag = Pb_tag;      // same here
    Tsat_cache[index].Tsat = PsyTsatFnPb(Pb);
 }
 return Tsat_cache[index].Tsat;
@@ -106,3 +106,36 @@ DISABLE_WARNING_STRICT_ALIASING             // Disable the strict-aliasing warni
 int Pb_tag = *reinterpret_cast<int*>(&Pb);  // Do the type-unsafe thing
 DISABLE_WARNING_POP                         // End the disable-warning context, warning now re-enabled
 ```
+
+## Caching Functions with Multiple Inputs
+
+That’s the basics. Things get more difficult when you need to cache functions with multiple inputs. For instance, the
+function `PsyTwbFnTdbWPb` has three inputs: `Tdb`, `W`, and `Pb`. The code for that looks like:
+
+```cpp
+struct Twb_cache_t { int Tdb_tag, W_tag, Pb_tag; Real64 Twb; }
+constexpr int Twb_cache_size = 1024 * 1024;
+std::array<struct Twb_cache_t, Twb_cache_size> Twb_cache;
+ 
+int Tdb_tag = *reinterpret_cast<int*>(&Tdb) >> (52 - Twb_precision_bits);
+int W_tag = *reinterpret_cast<int*>(&Tdb) >> (52 - Twb_precision_bits);
+int Pb_tag = *reinterpret_cast<int*>(&Tdb) >> (52 - Pb_precision_bits);
+int index = ( Tdb_tag ^ W_tag ^ Pb_tag ) & (Twb_cache_size - 1); // ^ is XOR
+
+if (Twb_cache[index].Tdb_tag != Tdb_tag ||
+    Twb_cache[index].W_tag != W_tag ||
+    Twb_cache[index].Pb_tag != Pb_tag ) 
+{
+   Twb_cache[index].Tdb_tag = Tdb_tag;
+   Twb_cache[index].W_tag = W_tag;
+   Twb_cache[index].Pb_tag = Pb_tag;
+   Twb_cache[index].Twb = PsyTwbFnTdbWPb(Tdb, W, Pb);
+}
+return Twb_cache[index].Twb;
+```
+
+## Some Generalizations
+
+The example we used here is dynamic caching of small, single valued functions within a single run. Because in this case, the uncached functions are (relatively) fast, this type of caching relies on a highly optimized indexing function that leverages individual bits from the function inputs.
+
+Caching is somewhat more general than this. One generalization is caching of multi-value results from larger functions (e.g., CTF coefficients for constructions). Another generalization is caching results across runs. These results can be model-independent (e.g., CTF coefficients, psychrometrics) or model dependent (e.g., shading fraction schedules). This can be combined with dynamic caching by pre loading the contents of a dynamic cache from a file (e.g., psychrometrics).  Depending on the runtime of the uncached version of the function, a highly optimized cache organization, indexing function, and tagging scheme may not be necessary. For some types of results (e.g., CTF coefficients), a tag consisting of a string and an indexing function that searches the cache serially and matches the string tag may be sufficient.
