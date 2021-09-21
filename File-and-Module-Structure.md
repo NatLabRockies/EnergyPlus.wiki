@@ -110,4 +110,4 @@ A better approach is to use short `namespace` names and to remove naming redunda
 For instances `Pyschrometrics` is not a good `namespace` name, a better name is `Psy` or maybe `Psych`.  Given the `namespace` name `Psy` and avoidance of `using`, the names of the psychrometric functions themselves are also redundant.  There is no need to write `Psy::PsyTsatFnPb(Pb)`, `Psy::TsatFnPb(Pb)` is sufficient.  This is the same pattern one should follow with enum class, each of which is its own sub-`namespace`.  There is no need to repeat the name of the `enum class` in each of the enumerated values since the name of the `enum class` in needed for name resolution anyway. 
 
 
-Note, if `Psychrometrics ` is a bad namepsace name , then names likes `ZoneContanmination`PredictorCorrector` and `HeatPumpWaterToWaterHeating` are even worse!
+Note, if `Psychrometrics` is a bad `namepsace` name, then names likes `ZoneContaminantPredictorCorrector` and `HeatPumpWaterToWaterHEATING` are even worse!
