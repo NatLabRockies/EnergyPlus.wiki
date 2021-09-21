@@ -163,26 +163,6 @@ private:
 };
 ```
 
-## Forward Declare when Possible
-
-This:
-```cpp
-// some header file
-class MyClass;
-
-void doSomething(const MyClass &);
-```
-
-instead of:
-
-```cpp
-// some header file
-#include "MyClass.hpp"
-
-void doSomething(const MyClass &);
-```
-
-This is a proactive approach to simplify compilation time and rebuilding dependencies.
 
 
 ## Avoid Compiler Macros
