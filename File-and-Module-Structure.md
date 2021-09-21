@@ -69,15 +69,45 @@ Note, this does not work if you actually have to include an instance of `EnergyP
 
 EnergyPlus has the `namespace` construct which helps in large projects by de-conflicting type and variable names that may recur in different modules.  Namespaces are commonly used in libraries for the same reason.  The C++ standard library uses the namespace `std` which is why its types have to be resolved with a `std::`, e.g., `std::string`, `std::array`, etc.  EnergyPlus defines a project-wide `EnergyPlus` namespace because it itself can can be used as a library by external programs. 
 
-Namespaces nest. It's a good idea to have sub-namespaces within EnergyPlus. There is no fixed one-to-one mapping between namespaces and files.  A file can contain multiple namespaces and a namespace may encompass multiple files.  Namespaces are logical entities that should encompass logical collections of definitions, data, and functionality.  
+Namespaces nest. It's a good idea to have sub-namespaces within EnergyPlus. There is no fixed one-to-one mapping between namespaces and files.  A file can contain multiple namespaces and a namespace may encompass multiple files.  Namespaces are logical entities that should encompass logical collections of definitions, data, and functionality.  Here is an example, first the `.hh` file: 
+
+```cpp
+// Psychrometrics.hh
+#ifndef PSYCHROMETRICS_HH
+#define PSYCHROMETRICS_HH
+
+namespace EnergyPlus {
+namespace Psychrometrics {
+   ...
+} // namespace Psychrometrics
+} // namespace Psychrometrics
+
+#endif // PSYCHROMETRICS_HH
+```
+And now the `.cc` file.
+
+```cpp
+// Psychrometrics.cc
+#include "Psychrometrics.hh"
+
+namespace EnergyPlus {
+namespace Psychrometrics {
+   ...
+} // namespace Psychrometrics
+} // namespace EnergyPlus
+```
+
+An important thing about `namespace` names is that they should be short.  Code would be much less readable if the C++ standard library `namespace` was named `CppStandardLibrary` and all strings had to be defined as `CppStandardLibary::string`.  Explicit name resolution can be avoided within a translation unit (i.e., a file or a function) using the `using` statement. 
+
+```cpp
+using std;
+string myString;
+```
+
+However, this is also frowned upon because it hides the origins of types, variables, and functions from other `namespace`s and removes a layer of documentation that the `namespace` name provides.  You should certainly not use using in header (`.hh`) files and you should migrate away from this practice in code (`.cc`) files too.
+
+A better approach is to use short `namespace` names and to remove naming redundancy between the `namespace` and types and functions within it. 
+For instances `Pyschrometrics` is not a good `namespace` name, a better name is `Psy` or maybe `Psych`.  Given the `namespace` name `Psy` and avoidance of `using`, the names of the psychrometric functions themselves are also redundant.  There is no need to write `Psy::PsyTsatFnPb(Pb)`, `Psy::TsatFnPb(Pb)` is sufficient.  This is the same pattern one should follow with enum class, each of which is its own sub-`namespace`.  There is no need to repeat the name of the `enum class` in each of the enumerated values since the name of the `enum class` in needed for name resolution anyway. 
 
 
-## Name Resolution and the `using` Statement 
-
-This causes the name space you are `using` to be pulled into the namespace of the header file.  
-
-## Avoid `using` In C++ Implementation Files
-
-This reduces the code readability.
-
-
+Note, if `Psychrometrics ` is a bad namepsace name , then names likes `ZoneContanmination`PredictorCorrector` and `HeatPumpWaterToWaterHeating` are even worse!
