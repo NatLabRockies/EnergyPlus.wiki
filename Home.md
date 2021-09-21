@@ -33,6 +33,7 @@
 - [[Memory Hierarchy, Spatial Locality, and Data Structures|Memory Hierarchy, Spatial Locality, and Data Structures]]
 - [[Conditional Branches, Branch Prediction, and Minimizing Branch Penalties|Conditional Branches, Branch Prediction, and Minimizing Branch Penalties]]
 - [[MCCF: Make the Common Case Fast|MCCF: Make the Common Case Fast]]
+- [[Caching|Caching]]
 
 ## Scratchpad
 - [[Code Questions|Code Questions]]
