@@ -18,10 +18,8 @@ int myFunction(bool b)
 
 [JT] *Consistency is the most important thing here. Tabs seem to have stuck at this point, so that is where we are*
 
-## Code Blocks 
+## Code Blocks and Braces
 Code blocks must be enclosed by braces, i.e., `{}`.  C/C++ allow one-line code blocks to be used without braces, but this can sometimes lead to hard-to-find bugs.  So braces it is.
-
-Leaving them off can lead to semantic errors in the code.
 
 ```cpp
 // Bad Idea
@@ -38,7 +36,7 @@ for (int i = 0; i < 15; ++i) {
 
 ## Line Length
 
-Keep lines to a reasonable length
+Keep lines to a reasonable length.
 
 ```cpp
 // Bad Idea: hard to follow
@@ -76,8 +74,58 @@ int myFunc()
 */
 ```
 
-which would be impossible if the function comment header used `/* */`
+which would be impossible if the function comment header used `/* */`.
 
+## Comments and Braces
+
+For large code blocks, it's good to add a comment to the closing brace to identify the code block that it is closing.  Here are some examples.
+
+```cpp
+int myFunction() 
+{
+    for (int i = 0; i < max_i; ++i) {
+        for (int j = 0; j < max_j; ++j) {
+            for (int k = 0; k < max_k; ++k) {
+                if (array[i*max_k*max_j + j*max_k + k] > 0) {
+                    // do a bunch of stuff
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                } // if (array[] > 0)
+            } // for (k)
+        } // for (j) 
+    } // for (i)
+} // myFunction
+```
+
+Isn't that better?
 
 ## Initialize Member Variables
 ...with the member initializer list
