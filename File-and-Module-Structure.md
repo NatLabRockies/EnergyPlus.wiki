@@ -49,26 +49,26 @@ It's good hygiene to add a comment at the end of `#endif` lines to document whic
 
 [JT] *Having just grepped through the boost source: there is a surprising amount of inconsistency within boost. Practically speaking, I have never seen a portability issue with using* `""` *for includes, and have seen it solve far more problems then it has created.* However *if we do use the* `<>` *includes as you suggest, we need to be consistent and use fully scoped paths, like boost does, (real world example)* `boost/log/expressions/predicates.hpp:#include <boost/log/expressions/predicates/channel_severity_filter.hpp>`
 
-## Forward Declare when Possible
+## Avoid Including Header Files from Other Header Files
 
-This:
-```cpp
-// some header file
-class MyClass;
+Including header files from other header files increases compilation time and is considered bad practice.  Better practice is to include header files in code files in "topological order" such that header files are always included _after_ the header files that they themselves need.
 
-void doSomething(const MyClass &);
-```
+There is another good way to minimize the inclusion of header files from other files.  If you only need to _reference_ a type that is defined in another header file, i.e., you are declaring a function that has a reference or pointer parameter of that type, then you can simply "forward declare" that type without including the header file itself.  If you are only using a pointer or a reference to a type and never using it by value or looking into it, then the compiler doesn't actually need to know the definition of the object.
 
-instead of:
+For example, EnergyPlus now passes a `struct EnergyPlusData & state` parameter to essentially every function and method call.  It would stand to reason therefore that every header file needs to include `Data/EnergyPlusData.hh` where the `struct EnergyPlusData` is defined.  However, this is sufficient.
 
 ```cpp
-// some header file
-#include "MyClass.hpp"
+#ifndef MYPROJECT_MYMODULE_HPP
+#define MYPROJECT_MYMODULE_HPP
 
-void doSomething(const MyClass &);
+namespace MYMODULE {
+
+struct EnergyPlusData; // No need to include the header file that defines this if all you are doing is declaring it as a reference argument
+
+void myFunction(struct EnergyPlusData & state);
 ```
 
-This is a proactive approach to simplify compilation time and rebuilding dependencies.
+Note, this does not work if you actually have to include an instance of `EnergyPlusData` as a field in another type, if you had to create a variable of type `EnergyPlusData`, or if `EnergyPlusData` were a template.  If either of these were the case, the compiler would have to know the size and structure of `EnergyPlusData` and you would have to include the `Data/EnergyPlusData.hh` header in this header. 
 
 ## Use Namespaces
 
