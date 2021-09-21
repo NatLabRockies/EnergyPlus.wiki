@@ -1,71 +1,16 @@
-# C++ Coding Standards Part 1: Style
+Formatting guidelines are not overly strict. The important thing is that code is clear and readable with an appropriate amount of whitespace and reasonable length lines. A few best practices are also mentioned.
 
-Style guidelines are not overly strict. The important thing is that code is clear and readable with an appropriate amount of whitespace and reasonable length lines. A few best practices are also mentioned.
+## Indentation
 
-## Descriptive and Consistent Naming
-
-C++ allows for arbitrary length identifier names, so there's no reason to be terse when naming variables. Use descriptive names, and be consistent in the style
-
- * `CamelCase`
- * `snake_case`
- 
-are common examples. snake_case has the advantage that it can also work with spell checkers, if desired.
-
-### Common C++ Naming Conventions
-
- * Types start with capitals: `MyClass`
- * functions and variables start with lower case: `myMethod`
-   * [SM] *Do we want to specify a preference for my_method over myMethod? The former is probably more common now. Qt and some libs use the latter. An exclusion when the case is vital to the meaning should be allowed.*
- * constants are all capital: `const int PI=3.14159265358979323;`
-   * [SM] *That is more common for macros. Could be informative to readers on the other hand sometimes the constness is an implementation detail that shouldn't leak into the point of use. Also, it emphasizes the constants visually when they may be relatively unimportant:* `foo( arg, ROUTINENAME )` *is not lovely.*
-
-*Note that the C++ standard does not follow any of these guidelines. Everything in the standard is lowercase only.*
-
-### Distinguish Private Object Data
-
-Name private data with a `m_` prefix to distinguish it from public data.
-* [SM] *Name decorating by storage type is needed to distinguish the data from its accessors but putting the decoration at the front of the name obscures readability. Suggest `x` for public data, `x_` for private data, `x()` for accessors for readability.*
-
-### Distinguish Function Parameters
-
-Name function parameters with an `t_` prefix.
-* [SM] *Suggest we reconsider this. Overemphasizes source of variable and sort of anti-OO in the sense that in a local scope the source of a variables is an external implementation detail.*
-
-* [JT] *I hold no real strong preference for how variables are named, just attempting to have had something to start the discussion.*
-
-### Well formed example
+Tabs are not allowed, and a mixture of tabs and spaces is strictly forbidden. Modern autoindenting IDEs and editors require a consistent standard to be set.  In EnergyPlus, we are using *4 spaces per indentation level*.  Set your IDE appropriately.
 
 ```cpp
-class MyClass
+int myFunction(bool b) 
 {
-public:
-  MyClass(int t_data)
-    : m_data(t_data)
-  {
-  }
-  
-  int getData() const
-  {
-    return m_data;
-  }
-  
-private:
-  int m_data;
-};
-```
-
-## 2 spaces indent level. 
-
-Tabs are not allowed, and a mixture of tabs and spaces is strictly forbidden. Modern autoindenting IDEs and editors require a consistent standard to be set.
-
-```cpp
-// Good Idea
-int myFunction(bool t_b)
-{
-  if (t_b)
-  {
-    // do something
-  }
+    if (b)
+    {
+        // do something
+    }
 }
 ```
 
@@ -73,43 +18,34 @@ int myFunction(bool t_b)
 
 [JT] *Consistency is the most important thing here. Tabs seem to have stuck at this point, so that is where we are*
 
-## {} are required for blocks. 
+## Code Blocks 
+Code blocks must be enclosed by braces, i.e., `{}`.  C/C++ allow one-line code blocks to be used without braces, but this can sometimes lead to hard-to-find bugs.  So braces it is.
+
 Leaving them off can lead to semantic errors in the code.
 
 ```cpp
 // Bad Idea
-// this compiles and does what you want, but can lead to confusing
-// errors if close attention is not paid.
+// this compiles and does what you want, but can lead to confusing errors if close attention is not paid.
 for (int i = 0; i < 15; ++i)
-  std::cout << i << std::endl;
+    std::cout << i << std::endl;
 
-// Bad Idea
-// the cout is not part of the loop in this case even though it appears to be
-int sum = 0;
-for (int i = 0; i < 15; ++i)
-  ++sum;
-  std::cout << i << std::endl;
-  
-  
-// Good Idea
+// Much better and readability is not impacted
 // It's clear which statements are part of the loop (or if block, or whatever)
-int sum = 0;
 for (int i = 0; i < 15; ++i) {
-  ++sum;
-  std::cout << i << std::endl;
+    std::cout << i << std::endl;
 }
 ```
 
-## Keep lines a reasonable length
+## Line Length
+
+Keep lines to a reasonable length
 
 ```cpp
-// Bad Idea
-// hard to follow
+// Bad Idea: hard to follow
 if (x && y && myFunctionThatReturnsBool() && caseNumber3 && (15 > 12 || 2 < 3)) { 
 }
 
-// Good Idea
-// Logical grouping, easier to read
+// Good Idea: logical grouping, easier to read
 if (x && y && myFunctionThatReturnsBool() 
     && caseNumber3 
     && (15 > 12 || 2 < 3)) { 
@@ -117,6 +53,30 @@ if (x && y && myFunctionThatReturnsBool()
 ```
 
 [SM] *Converted code is currently unwrapped pending decision on line wrapping. Since IDEs can soft-wrap for you one option is to leave lines unwrapped and let the user control visual wrapping to make best use of their display and preferences. Wrapping lines is hard to do nicely and some editors (looking at you, emacs!) do silly things with aligning wrapped lines on function parentheses that creates a maintenance burden.*
+
+## Comments
+
+Comment blocks should use `//`, not `/* */`. Using `//` makes it much easier to comment out a block of code while debugging.
+
+```cpp
+// this function does something
+int myFunc()
+{
+}
+```
+
+To comment out this function block during debugging we might do:
+
+```cpp
+/*
+// this function does something
+int myFunc()
+{
+}
+*/
+```
+
+which would be impossible if the function comment header used `/* */`
 
 
 ## Initialize Member Variables
@@ -179,26 +139,3 @@ namespace my_project {
 
 C++11 introduces `nullptr` which is a special type denoting a null pointer value. This should be used instead of 0 or NULL to indicate a null pointer.
 
-## Comments
-
-Comment blocks should use `//`, not `/* */`. Using `//` makes it much easier to comment out a block of code while debugging.
-
-```cpp
-// this function does something
-int myFunc()
-{
-}
-```
-
-To comment out this function block during debugging we might do:
-
-```cpp
-/*
-// this function does something
-int myFunc()
-{
-}
-*/
-```
-
-which would be impossible if the function comment header used `/* */`
