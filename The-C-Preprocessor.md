@@ -1,4 +1,4 @@
-This is going to be a short one.  With the introduction of `constexpr` "variables" and more recently `constexpr` functions (see this [page](https://github.com/NREL/EnergyPlus/wiki/constexpr%3A-Your-New-Best-Friend) for how to use these), there are very few remaining reasons to use the C preprocessor.  The legitimate remaining reasons are:
+This is going to be a short one.  With the introduction of `constexpr` "variables" and more recently `constexpr` functions (see this [page](https://github.com/NREL/EnergyPlus/wiki/constexpr%3A-Your-New-Best-Friend) for how to use these), there is no more need to use the C-preprocessor to define compile-time constants or helper functions that inline arguments if those are compile-time constants.  In fact, there are only two legitimate remaining reasons to use the C preprocessor:
 
 * Conditional compilation, i.e., you want to `#ifdef` some code based on definitions that are passed to the compiler via `-D` flags.  Here is an example. 
 
@@ -33,3 +33,4 @@ This is going to be a short one.  With the introduction of `constexpr` "variable
 #endif // defined(_MSC_VER)
 ```
 
+* That's about it.
