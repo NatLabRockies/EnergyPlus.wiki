@@ -5,26 +5,35 @@ C++ allows for arbitrary length identifier names, so there's no reason to be ter
  * `CamelCase`
  * `snake_case`
  
-The C/C++ libraries use `snake_case` (think `size_type` or `std::unordered_map`) which has the advantage that it can also work with spell checkers.  `CamelCase` is more common with Java.  I personally prefer `snake_case`, but all of those underscores can really do a number on your right pinky!
+The C/C++ libraries use `snake_case` (think `size_type` or `std::unordered_map`) which has the advantage that it can also work with spell checkers.  `CamelCase` is more common with Java.  I personally prefer `snake_case`, but all of those underscores can really do a number on your right pinky!  I have seen both in EnergyPlus.
 
 ## Distinguishing Types from Variables
 
-One important aspect of a naming convention is distinguishing types from variables.  There are a few options here:
+One aspect of a naming convention is distinguishing types from variables.  There are a few options here:
 
 * One somewhat common convention is for types start with capital letters (e.g., `MyClass`) and variable (and function) names start with lower-case letters (e.g., `myVariable`).
    * [SM] *Do we want to specify a preference for my_method over myMethod? The former is probably more common now. Qt and some libs use the latter. An exclusion when the case is vital to the meaning should be allowed.*
 * Another convention I have seen is for types to start or end with a certain character group.  For instance, all `struct`/`class` types either start with `C_` or end with `_c` and all enumerated types start with `T_` or end with `_t` (e.g., `C_MyClass` or `MyClass_c`).
 * Another possibility is to use the keywords `struct`, `class`, and `enum` whenever declaring a variable of the appropriate type (e.g., `class MyClass object`).  C++ does not require this, but it can help with "self documentation".  And sometimes syntax coloring too!
 
-## Distinguishing Different Kinds of Variables
+EnergyPlus does not currently follow any standard practice here, not even the lower-case/upper-case split.
 
+## Distinguishing Variables of Different Scopes
 
- * constants are all capital: `const int PI=3.14159265358979323;`
+Another aspect of a naming convention is distinguishing variables of different scopes, i.e., local, global, object, and (since C++14) compile-time constants.  EnergyPlus doesn't actually use global variables anymore (see this page for an explanation) so this is really just for local and object variables and compile time constants.  Here are some possibilities:
+
+* One way to distinguish object variable names is to prepend references to them with `this->` if the object name is not otherwise explicit.  C++ does not require this because it has a precedence/shadowing rule for variable resolution and so it assumes (`this->`) if the variable is not declared locally, but this is a possibility.
+* Another mechanism for distinguishing object variable names is to prepend them with `m_` (which is short for `member`). 
+   * [SM] *Name decorating by storage type is needed to distinguish the data from its accessors but putting the decoration at the front of the name obscures readability. Suggest `x` for public data, `x_` for private data, `x()` for accessors for readability.*
+* One convention for distinguishing constants is by making them all-caps, e.g., `constexpr int PI=3.14159265358979323`.
    * [SM] *That is more common for macros. Could be informative to readers on the other hand sometimes the constness is an implementation detail that shouldn't leak into the point of use. Also, it emphasizes the constants visually when they may be relatively unimportant:* `foo( arg, ROUTINENAME )` *is not lovely.*
+   * [AR] *This has been my experience as well.*
+* Local variables (including function parameters, which are technically local to the function) are typically not decorated in any special way, and so are identified by this lack of decoration.
 
-*Note that the C++ standard does not follow any of these guidelines. Everything in the standard is lowercase only.*
+EnergyPlus does not follow any consistent practice here either!
 
-## Distinguish Private Object Data
+## Hungarian Notation
 
-Name private data with a `m_` prefix to distinguish it from public data.
-* [SM] *Name decorating by storage type is needed to distinguish the data from its accessors but putting the decoration at the front of the name obscures readability. Suggest `x` for public data, `x_` for private data, `x()` for accessors for readability.*
+Back in the day (it was a Wednesday) there was this practice called [Hungarian Notation](https://en.wikipedia.org/wiki/Hungarian_notation) (named after Microsoft Word developer and Chief Architect Charles Simonyi) that prepended every variable with a signature corresponding to its type, e.g., `szName` (`sz` is the signature for zero/null-terminated string) and `arriZones` (`arri` is the signature for array of `int`).   I have seen a bit of this in EnergyPlus, specifically type names or type values starting with `i` (indicating `int`).  But it is not pervasive and I don't believe Hungarian is used much these days.
+
+## Arrays and Array Indices
