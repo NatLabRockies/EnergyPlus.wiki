@@ -34,6 +34,15 @@ EnergyPlus does not follow any consistent practice here either!
 
 ## Hungarian Notation
 
-Back in the day (it was a Wednesday) there was this practice called [Hungarian Notation](https://en.wikipedia.org/wiki/Hungarian_notation) (named after Microsoft Word developer and Chief Architect Charles Simonyi) that prepended every variable with a signature corresponding to its type, e.g., `szName` (`sz` is the signature for zero/null-terminated string) and `arriZones` (`arri` is the signature for array of `int`).   I have seen a bit of this in EnergyPlus, specifically type names or type values starting with `i` (indicating `int`).  But it is not pervasive and I don't believe Hungarian is used much these days.
+Back in the day (it was a Wednesday) there was this practice called [Hungarian Notation](https://en.wikipedia.org/wiki/Hungarian_notation) (named after Microsoft Word developer and Chief Architect Charles Simonyi) that prepended every variable with a signature corresponding to its type, e.g., `szName` (`sz` is the signature for zero/null-terminated string) and `arriZones` (`arri` is the signature for array of `int`).   I have seen a bit of this in EnergyPlus, specifically type names or type values starting with `i` (indicating `int`), but it is not pervasive.  I don't believe Hungarian is used much these days and I don't think there is much value in using it in EnergyPlus.
 
-## Arrays and Array Indices
+## Array (or Collection) Variables
+
+A pervasive pattern in EnergyPlus is to give arrays and other collections singular names, e.g., `EPVector<DataHeatBalance::ZoneData> Zone` or `EPVector<DataSurfaces::SurfaceData> Surface`.  A better practice is to use plural names or names that at least suggest that this is a collection of more than one object, e.g., `EPVector<DataHeatBalance::ZoneData> zones` or `EPVector<DataSurfaces::SurfaceData> surfaceVec`.
+
+Actually there are a few other naming problems with these declarations.  First, `DataHeatBalance` and `DataSurfaces` are not good `namespace` names, `HBal` and `Surf` are better (see this [[page|File and Module Structure]] for an explanation).  Second, `ZoneData` and `SurfaceData` are not good type names.  So, what you're telling me is that these classes contain ... data?  Stop it!  `Zone_c` and `Surface_c` or even just `Zone` and `Surface` (with the `struct` modifier).  `EPVector<HBal::Zone_c> zones;` or `EPVector<struct Surf::Surface> surfaceList;`.  Isn't that better?
+
+## Loop Induction Variables
+
+
+
