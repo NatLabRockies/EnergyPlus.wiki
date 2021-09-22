@@ -1,13 +1,13 @@
-## Descriptive and Consistent Naming
+## Casing
 
 C++ allows for arbitrary length identifier names, so there's no reason to be terse when naming variables. Use descriptive names, and be consistent in the style
 
  * `CamelCase`
  * `snake_case`
  
-are common examples. snake_case has the advantage that it can also work with spell checkers, if desired.
+The C/C++ libraries use `snake_case` (think `size_type` or `std::unordered_map`) which has the advantage that it can also work with spell checkers.
 
-### Common C++ Naming Conventions
+## Common C++ Naming Conventions
 
  * Types start with capitals: `MyClass`
  * functions and variables start with lower case: `myMethod`
