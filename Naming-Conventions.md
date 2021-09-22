@@ -40,10 +40,29 @@ Back in the day (it was a Wednesday) there was this practice called [Hungarian N
 
 A pervasive pattern in EnergyPlus is to give arrays and other collections singular names, e.g., `EPVector<DataHeatBalance::ZoneData> Zone` or `EPVector<DataSurfaces::SurfaceData> Surface`.  A better practice is to use plural names or names that at least suggest that this is a collection of more than one object, e.g., `EPVector<DataHeatBalance::ZoneData> zones` or `EPVector<DataSurfaces::SurfaceData> surfaceVec`.
 
-Actually there are a few other naming problems with these declarations.  First, `DataHeatBalance` and `DataSurfaces` are not good `namespace` names, `HBal` and `Surf` are better (see this [page](https://github.com/NREL/EnergyPlus/wiki/File-and-Module-Structure#namespaces-and-namespace-resolution) for an explanation).  Second, `ZoneData` and `SurfaceData` are not good type names.  So, what you're telling me is that these classes contain ... data?  Get out of here!  `Zone_c` and `Surface_c` or even just `Zone` and `Surface` (with the `struct` modifier).  `EPVector<HBal::Zone_c> zones;` or `EPVector<struct Surf::Surface> surfaceList;`.  Isn't that better?
+Actually there are a few other naming problems with these declarations.  First, `DataHeatBalance` and `DataSurfaces` are not good `namespace` names, `HBal` and `Surf` are better (see this [page](https://github.com/NREL/EnergyPlus/wiki/File-and-Module-Structure#namespaces-and-namespace-resolution) for an explanation).  Second, `ZoneData` and `SurfaceData` are not good type names.  So, what you're telling me is that these classes contain ... data?  Get out of here!  `Zone_c` and `Surface_c` or even just `Zone` and `Surface` (with the `struct` modifier) is better.  `EPVector<HBal::Zone_c> zones;` or `EPVector<struct Surf::Surface> surfaceVec;`.  Isn't that better?
 
 ## Loop Induction Variables
 
-The canonical loop induction variable is `i`.  If you have nested loops, the convention is to use `j`, `k`, etc. for the second, third, and so on loop levels.  
+The canonical loop induction variable is `i`.  If you have nested loops, the convention is to use `j`, `k`, etc. for the second-level loop, third-level loop, and so on.  `i`, `j`, `k`, provide some level of documentation by at least telling you what loop nesting level you are in, but not much else.  It's better to give the induction variable a logically meaningful name like `surfNum` or `spaceIdx`.  An no, `Loop` is not a logically meaningful name.  So, what you're telling me is ... this is a loop?  Stop it!  Where?
+
+The whole `surfNum` thing brings up the question of what is the right convention for the array index of object `X` as well as for the total number of `X` in the array.  EnergyPlus actually uses a mix of styles:
+
+* `SurfNum` and `TotSurfaces`.  Hmmmmm.
+* `ZoneNum` and `NumOfZones`.  The use of `Of` in variable names really irks me especially if other parts of the variable name are contracted. Feels very "penny-wise, pound-foolish" if you know what I mean.
+* `spaceIndex` and `numSpaces`.  This one is my favorite although I would have preferred `idxSpace`. 
+* There is also frequent use of `Ptr` as in `SchedPtr` which is strange because we don't really reference objects by pointer in EnergyPlus. 
+
+I think I have made my preference clear here.  
+* `Xs` for an array of `X`. 
+* `idxX` for an index into `Xs`.  
+* `numXs` for the number of `X` in `Xs`.
+* `XIndices` for an array of indices into `Xs`.
+* `idxXIndices` for an index into an array of indices.  
+* And so on.
+
+YMMV.  
+
+
 
 
