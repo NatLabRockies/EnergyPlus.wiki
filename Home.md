@@ -10,7 +10,6 @@
 - [[Continuous Integration|Continuous Integration]]
 - [[Automated Code Analysis|Coding Standards Part 0 Automated Analysis]]
 - [[Code Review|Code Review]]
-- [[External Library Research|External Libs]]
 
 ## Coding Standards 
 - [[File and Module Structure|File and Module Structure]]
@@ -41,7 +40,7 @@
 ## Scratchpad
 - [[Code Questions|Code Questions]]
 - [[Approach for Refactoring Plant Components|RefactoringPlantComponentApproach]]
-
+- [[External Library Research|External Libs]]
 
 ## Meeting Notes and Other Info
 - [[20140402 SanFrancisco|Meeting 20140402]]
