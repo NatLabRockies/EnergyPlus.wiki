@@ -40,9 +40,10 @@ Back in the day (it was a Wednesday) there was this practice called [Hungarian N
 
 A pervasive pattern in EnergyPlus is to give arrays and other collections singular names, e.g., `EPVector<DataHeatBalance::ZoneData> Zone` or `EPVector<DataSurfaces::SurfaceData> Surface`.  A better practice is to use plural names or names that at least suggest that this is a collection of more than one object, e.g., `EPVector<DataHeatBalance::ZoneData> zones` or `EPVector<DataSurfaces::SurfaceData> surfaceVec`.
 
-Actually there are a few other naming problems with these declarations.  First, `DataHeatBalance` and `DataSurfaces` are not good `namespace` names, `HBal` and `Surf` are better (see this [[page|File and Module Structure]] for an explanation).  Second, `ZoneData` and `SurfaceData` are not good type names.  So, what you're telling me is that these classes contain ... data?  Stop it!  `Zone_c` and `Surface_c` or even just `Zone` and `Surface` (with the `struct` modifier).  `EPVector<HBal::Zone_c> zones;` or `EPVector<struct Surf::Surface> surfaceList;`.  Isn't that better?
+Actually there are a few other naming problems with these declarations.  First, `DataHeatBalance` and `DataSurfaces` are not good `namespace` names, `HBal` and `Surf` are better (see this [page](https://github.com/NREL/EnergyPlus/wiki/File-and-Module-Structure#namespaces-and-namespace-resolution) for an explanation).  Second, `ZoneData` and `SurfaceData` are not good type names.  So, what you're telling me is that these classes contain ... data?  Get out of here!  `Zone_c` and `Surface_c` or even just `Zone` and `Surface` (with the `struct` modifier).  `EPVector<HBal::Zone_c> zones;` or `EPVector<struct Surf::Surface> surfaceList;`.  Isn't that better?
 
 ## Loop Induction Variables
 
+The canonical loop induction variable is `i`.  If you have nested loops, the convention is to use `j`, `k`, etc. for the second, third, and so on loop levels.  
 
 
