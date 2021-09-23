@@ -54,7 +54,7 @@ Does not make it into a subtype of `int`, it only specifies that the size of the
 
 `enum`'s of any kind are worlds of fun! Let's see some examples.
 
-## enum's as array indices
+## enum's as Array Indices
 
 `enum class`es are explicitly not subtypes of `int`, but they _are_ actually implemented as `int`'s and it is often useful to treat them that way.  You can treat a `enum class` as an `int` using `static_cast<int>()`.  `static_cast<>()` does not generate a function call or any other runtime code, it is a way of telling the compiler "I know what I am doing! I know that treating a `enum class` as an `int` is unsafe in the general case, but in this specific case it is safe because I know something about the range of integers that will be generated."
 
@@ -101,7 +101,11 @@ getEnumerationValue(const gsl::span<std::string_view> list, std::string_view nam
 }
 ```
 
-`getEnumerationValue` is an [EnergyPlus function](https://github.com/NREL/EnergyPlus/blob/bf003fd58693c993617aeaf98797fcccbc994678/src/EnergyPlus/UtilityRoutines.hh#L594) and the combination of this function and `constexpr std::array<std::string_view, NUM>` is the preferred way of converting enumeration names to values.  Please do not use a `std::map` to do this.  A `std::map` makes sense for some things , specially large dynamic data sets, but not for this.  A `std::map` is a heap-allocated red-black binary tree and cannot be made `constexpr`. EnergyPlus may spend more time setting up the `std::map` than actually doing lookups in it.  (See short tutorial on containers)
+`getEnumerationValue` is an [EnergyPlus function](https://github.com/NREL/EnergyPlus/blob/bf003fd58693c993617aeaf98797fcccbc994678/src/EnergyPlus/UtilityRoutines.hh#L594) and the combination of this function and `constexpr std::array<std::string_view, NUM>` is the preferred way of converting enumeration names to values.  Please do not use a `std::map` to do this.  A `std::map` makes sense for some things , specially large dynamic data sets, but not for this.  A `std::map` is a heap-allocated red-black binary tree and cannot be made `constexpr`. EnergyPlus may spend more time setting up the `std::map` than actually doing lookups in it.  (See this [page](https://github.com/NREL/EnergyPlus/wiki/containers:-when-to-use-which) on different C++ standard library containers and when to use which)
+
+## enum's as Array Indices: Part 2 (Electric Boogaloo)
+
+
 
 ## enum's and switch/case
 
