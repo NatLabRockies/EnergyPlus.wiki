@@ -152,31 +152,12 @@ private:
 class MyClass
 {
 public:
-  MyClass(int t_value)
-    : m_value(t_value)
+  MyClass(int value)
+    : m_value(value)
   {
   }
 
 private:
   int m_value;
 };
-```
-
-
-
-## Avoid Compiler Macros
-
-Compiler definitions and macros are replaced by the pre-processor before the compiler is ever run. This can make debugging very difficult because the debugger doesn't know where the source came from.
-
-```cpp
-// Good Idea
-namespace my_project {
-  class Constants {
-  public:
-    static const double PI = 3.14159;
-  }
-}
-
-// Bad Idea
-#define PI 3.14159;
 ```
