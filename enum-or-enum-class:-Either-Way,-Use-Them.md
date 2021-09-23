@@ -142,6 +142,32 @@ std::string ImbalancedMassFlowBuffer3; // - buffer for imbalanced regen and proc
 Real64 ImbalancedMassFlowLast;              // - last value of heat exchanger mass flow rate imbalance                         ```
 ```
 
+Here is the code file:
+
+```cpp
+// print error when regeneration inlet relative humidity is outside model boundaries                      
+if (state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataIndex).PrintRegenInRelHumTempMess) {
+    ++state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataIndex).RegenInRelHumTempErrorCount;
+    if (state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataIndex).RegenInRelHumTempErrorCount < 2)              {
+        ShowWarningError(state,
+                         state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataIndex)
+. RgeenInRelHumTempBuffer1);
+                    ShowContinueError(state,
+                                      state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataInde\
+x)
+                                          .RegenInRelHumTempBuffer2);
+                    ShowContinueError(state,
+                                      state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataInde\
+x)
+                                          .RegenInRelHumTempBuffer3);
+                    ShowContinueError(state,
+                                      "...Using regeneration inlet air relative humidities that are outside the regeneration outlet temp\
+erature "
+                                      "equation model boundaries may adversely affect desiccant model performance. Verify correct model \
+"
+                                      "coefficients.");
+                } else {
+
 Consider this implementation instead:
 
 ```cpp
