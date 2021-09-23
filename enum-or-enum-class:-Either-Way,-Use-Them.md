@@ -132,6 +132,14 @@ std::string RegenOutHumRatFailedBuffer1; // - buffer for RegenOutHumRat warn mes
 std::string RegenOutHumRatFailedBuffer2; // - buffer for RegenOutHumRat warn mess on following timstep                    
 std::string RegenOutHumRatFailedBuffer3; // - buffer for RegenOutHumRat warn mess on following timstep                    
 Real64 RegenOutHumRatFailedLast;         // - last value of regen outlet humidity ratio                                   
+// used when regen and process mass flow rates are not equal to within 2%                                                 
+bool PrintImbalancedMassFlowMess;      // - flag for imbalanced regen and process mass flow rate                          
+int ImbalancedFlowErrIndex;            // - index to recurring error struc for imbalanced flow                            
+int ImbalancedMassFlowErrorCount;      // - counter for imbalanced regen and process mass flow rate                       
+std::string ImbalancedMassFlowBuffer1; // - buffer for imbalanced regen and process mass flow rate                        
+std::string ImbalancedMassFlowBuffer2; // - buffer for imbalanced regen and process mass flow rate                        
+std::string ImbalancedMassFlowBuffer3; // - buffer for imbalanced regen and process mass flow rate                        
+Real64 ImbalancedMassFlowLast;              // - last value of heat exchanger mass flow rate imbalance                         ```
 ```
 
 Consider this implementation instead:
@@ -142,6 +150,7 @@ enum class HeatRecoveryError_t : int {
     RegenInRelHumTemp, 
     ProcInRelHumTemp, 
     RegenOutHumRatFailed,
+    ImbalancedMassFlow,
     NUM
 };
 
