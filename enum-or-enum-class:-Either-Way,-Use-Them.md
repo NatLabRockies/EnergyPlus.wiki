@@ -58,7 +58,7 @@ Does not make it into a subtype of `int`, it only specifies that the size of the
 
 `enum class`es are explicitly not subtypes of `int`, but they _are_ actually implemented as `int`'s and it is often useful to treat them that way.  You can treat a `enum class` as an `int` using `static_cast<int>()`.  `static_cast<>()` does not generate a function call or any other runtime code, it is a way of telling the compiler "I know what I am doing! I know that treating a `enum class` as an `int` is unsafe in the general case, but in this specific case it is safe because I know something about the range of integers that will be generated."
 
-A common reason to use `enum class`es as `int`s is to use them as indices in an array.  A common example: mapping `enum class`es to strings and back.  (If interested, here are short tutorials on `constexpr[`constexpr`](https://github.com/NREL/EnergyPlus/wiki/Constexpr:-Your-New-Best-Friend)` and [`std::string_view`](https://github.com/NREL/EnergyPlus/wiki/std::string_view:-a-nice-new-friend)) 
+A common reason to use `enum class`es as `int`s is to use them as indices in an array.  A common example: mapping `enum class`es to strings and back.  (If interested, here are short tutorials on [`constexpr`](https://github.com/NREL/EnergyPlus/wiki/Constexpr:-Your-New-Best-Friend)` and [`std::string_view`](https://github.com/NREL/EnergyPlus/wiki/std::string_view:-a-nice-new-friend)) 
 
 ```cpp
 enum class TimeStepType {
