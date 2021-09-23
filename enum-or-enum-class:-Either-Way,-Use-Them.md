@@ -150,25 +150,40 @@ if (state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond
     ++state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataIndex).RegenInRelHumTempErrorCount;
     if (state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataIndex).RegenInRelHumTempErrorCount < 2)              {
         ShowWarningError(state,
-                         state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataIndex)
-. RgeenInRelHumTempBuffer1);
-                    ShowContinueError(state,
-                                      state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataInde\
-x)
-                                          .RegenInRelHumTempBuffer2);
-                    ShowContinueError(state,
-                                      state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataInde\
-x)
-                                          .RegenInRelHumTempBuffer3);
-                    ShowContinueError(state,
-                                      "...Using regeneration inlet air relative humidities that are outside the regeneration outlet temp\
-erature "
-                                      "equation model boundaries may adversely affect desiccant model performance. Verify correct model \
-"
-                                      "coefficients.");
-                } else {
+                         state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataIndex).RegenInRelHumTempBuffer1);
+        ShowContinueError(state,
+                          state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataIndex).                                          .RegenInRelHumTempBuffer2);
+        ShowContinueError(state,
+                          state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataIndex).RegenInRelHumTempBuffer3);
+        ShowContinueError(state,
+                          "...Using regeneration inlet air relative humidities that are outside the regeneration outlet temperature "
+                          "equation model boundaries may adversely affect desiccant model performance. Verify correct model"
+                          "coefficients.");
+    } 
+}
+```
 
-Consider this implementation instead:
+Here's a slightly more readable version of the code file that uses a local reference variable to shorten the chain of indexed array lookups:
+
+```cpp
+// print error when regeneration inlet relative humidity is outside model boundaries                      
+auto &balDesDehumPerfData(state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataIndex));
+ 
+if (balDesDehumPerfData.PrintRegenInRelHumTempMess) {
+    ++balDesDehumPerfData.RegenInRelHumTempErrorCount;
+    if (balDesDehumPerfData.RegenInRelHumTempErrorCount < 2)              {
+        ShowWarningError(state, balDesDehumPerfData.RegenInRelHumTempBuffer1);
+        ShowContinueError(state, balDesDehumPerfData.RegenInRelHumTempBuffer2);
+        ShowContinueError(state, balDesDehumPerfData.RegenInRelHumTempBuffer3);
+        ShowContinueError(state,
+                          "...Using regeneration inlet air relative humidities that are outside the regeneration outlet temperature "
+                          "equation model boundaries may adversely affect desiccant model performance. Verify correct model"
+                          "coefficients.");
+    } 
+}
+```
+
+Now, that we have a more readable code, consider this `enum`-based implementation instead:
 
 ```cpp
 enum class HeatRecoveryError_t : int { 
@@ -191,6 +206,28 @@ struct HeatRecoveryError_c {
 std::array<HeatRecoveryError_c, HeatRecoveryError_c::NUM> errors;
 ```
 
+And here is the code file:
+
+```cpp
+// print error when regeneration inlet relative humidity is outside model boundaries                      
+auto &balDesDehumPerfData(state.dataHeatRecovery->BalDesDehumPerfData(state.dataHeatRecovery->ExchCond(ExchNum).PerfDataIndex));
+auto &balDesDehumPerfDataError(balDesDehumPerfData.errors[static_cast<int>(HeatRecoveryError_t::RegenInRelHumTemp)]);
+ 
+if (balDesDehumPerfDataError.PrintMess) {
+    ++balDesDehumPerfDataError.ErrorCount;
+    if (balDesDehumPerfDataError.ErrorCount < 2)              {
+        ShowWarningError(state, balDesDehumPerfDataError.buffer1);
+        ShowContinueError(state, balDesDehumPerfDataError.buffer2);
+        ShowContinueError(state, balDesDehumPerfDataError.buffer3);
+        ShowContinueError(state,
+                          "...Using regeneration inlet air relative humidities that are outside the regeneration outlet temperature "
+                          "equation model boundaries may adversely affect desiccant model performance. Verify correct model"
+                          "coefficients.");
+    } 
+}
+```
+
+This is now a very generic piece of code that can be encapsulated in a function or loop rather than copy-pasted fifteen times.
 
 ## enum's and switch/case
 
