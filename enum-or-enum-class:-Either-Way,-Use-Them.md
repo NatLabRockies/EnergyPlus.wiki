@@ -105,7 +105,42 @@ getEnumerationValue(const gsl::span<std::string_view> list, std::string_view nam
 
 ## enum's as Array Indices: Part 2 (Electric Boogaloo)
 
+Check out this error-tracking/printing example from the `EnergyRecovery` module.  This is actually a subset of the machinery, but you will get the idea.
 
+```cpp
+        // for model bound checking                                                                                               
+        // regen inlet relative humidity for temperature equation                                                                 
+        bool PrintRegenInRelHumTempMess;      // - flag to print regen in RH error message for temp eq                            
+        int RegenInRelHumTempErrIndex;        // - index to recurring error struc for regen outlet hum rat                        
+        int RegenInRelHumTempErrorCount;      // - counter if regen outlet temp limits are exceeded                               
+        std::string RegenInRelHumTempBuffer1; // - buffer for RegenOutHumRat warn mess on following timstep                       
+        std::string RegenInRelHumTempBuffer2; // - buffer for RegenOutHumRat warn mess on following timstep                       
+        std::string RegenInRelHumTempBuffer3; // - buffer for RegenOutHumRat warn mess on following timstep                       
+        Real64 RegenInRelHumTempLast;         // - last value of regen outlet humidity ratio                                      
+        // process inlet relative humidity for temperature equation                                                               
+        bool PrintProcInRelHumTempMess;      // - flag to print regen in RH error message for temp eq                             
+        int ProcInRelHumTempErrIndex;        // - index to recurring error struc for regen outlet hum rat                         
+        int ProcInRelHumTempErrorCount;      // - counter if regen outlet temp limits are exceeded                                
+        std::string ProcInRelHumTempBuffer1; // - buffer for RegenOutHumRat warn mess on following timstep                        
+        std::string ProcInRelHumTempBuffer2; // - buffer for RegenOutHumRat warn mess on following timstep                        
+        std::string ProcInRelHumTempBuffer3; // - buffer for RegenOutHumRat warn mess on following timstep                        
+        Real64 ProcInRelHumTempLast;         // - last value of regen outlet humidity ratio                                       
+        // used when regen outlet humrat is below regen inlet humrat, verify coefficients warning issued                          
+        bool PrintRegenOutHumRatFailedMess;      // - flag for regen outlet hum rat error message                                 
+        int RegenOutHumRatFailedErrIndex;        // - index to recurring error struc for regen outlet hum rat                     
+        int RegenOutHumRatFailedErrorCount;      // - counter if regen outlet temp limits are exceeded                            
+        std::string RegenOutHumRatFailedBuffer1; // - buffer for RegenOutHumRat warn mess on following timstep                    
+        std::string RegenOutHumRatFailedBuffer2; // - buffer for RegenOutHumRat warn mess on following timstep                    
+        std::string RegenOutHumRatFailedBuffer3; // - buffer for RegenOutHumRat warn mess on following timstep                    
+        Real64 RegenOutHumRatFailedLast;         // - last value of regen outlet humidity ratio                                   
+        // used when regen and process mass flow rates are not equal to within 2%                                                 
+        bool PrintImbalancedMassFlowMess;      // - flag for imbalanced regen and process mass flow rate                          
+        int ImbalancedFlowErrIndex;            // - index to recurring error struc for imbalanced flow                            
+        int ImbalancedMassFlowErrorCount;      // - counter for imbalanced regen and process mass flow rate                       
+        std::string ImbalancedMassFlowBuffer1; // - buffer for imbalanced regen and process mass flow rate                        
+        std::string ImbalancedMassFlowBuffer2; // - buffer for imbalanced regen and process mass flow rate                        
+        std::string ImbalancedMassFlowBuffer3; // - buffer for imbalanced regen and process mass flow rate                        
+```
 
 ## enum's and switch/case
 
