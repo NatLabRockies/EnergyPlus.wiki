@@ -95,6 +95,6 @@ void sSort2(bool case_insensitive)
 }
 ```
 
-`[case_insensitive]` binds the value of `case_insensitive` from the surrounding context (i.e., the `sSort2` function) and allows it to be used in the body of `sCompare2`.  This works even though the `std::sort` function that `sCompare2` is being passed to does not have the `case_sensitive` variable in _its_ scope. 🤯  This bit of magic is the "next-level" power of the lambda construct and what you cannot do with normal functions.  
+`[case_insensitive]` binds the value of `case_insensitive` from the surrounding context (i.e., the `sSort2` function) and allows it to be used in the body of `sCompare2`.  This works even though the `std::sort` function that `sCompare2` is being passed to does not have the `case_sensitive` variable in _its_ scope. 🤯   This bit of magic is the "next-level" power of the lambda construct and what you cannot do with normal functions.  
 
 Lambda constructs are not needed very often, but when they are needed they are magical.  Trying to fake this type of functionality in some other way gets nasty and complicated in a hurry.  
