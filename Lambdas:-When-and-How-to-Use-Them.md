@@ -79,7 +79,7 @@ This is not going to work.  First, `sCompare2` has the wrong signature for a com
 
 A lambda is more than a just-in-time function definition, it is what is called a "lexical closure" or just "closure" for short.  A closure is a function definition _plus_ the binding of all free variables in that function from the enclosing (i.e., defining) scope.  
 
-You see that `[]` at the beginning of the lambda function definition?  Those brackets contain the names of free variables in the enclosing scope that around bound to the body of the lambda.  By placing a variable in that list, you are effectively "capturing" it and allowing it to be used in the body of the lambda without passing it as a parameter.  We can now do this with `case_insensitive`.  Let's go straight to the example.
+You see that `[]` at the beginning of the lambda function definition?  Those brackets contain the names of free variables in the lambda function that are to be "bound" or "captured" from the enclosing scope. By placing a variable in that list, you are "binding" or "capturing" it and allowing it to be used in the body of the lambda without passing it as a parameter.  We can now do this with `case_insensitive`.  Let's go straight to the example.
 
 ```cpp
 void sSort2(bool case_insensitive)
@@ -95,7 +95,6 @@ void sSort2(bool case_insensitive)
 }
 ```
 
-`[case_insensitive]` binds the value of `case_insensitive` from the surrounding context and allows it to be used in the body of `sCompare2`.  This the "next-level" power of the lambda construct and what you cannot do with normal function pointers.  
+`[case_insensitive]` binds the value of `case_insensitive` from the surrounding context (i.e., the `sSort2` function) and allows it to be used in the body of `sCompare2`.  This works even though the `std::sort` function that `sCompare2` is being passed to does not have the `case_sensitive` variable in _its_ scope. 🤯  This bit of magic is the "next-level" power of the lambda construct and what you cannot do with normal functions.  
 
 Lambda constructs are not needed very often, but when they are needed they are magical.  Trying to fake this type of functionality in some other way gets nasty and complicated in a hurry.  
-  
