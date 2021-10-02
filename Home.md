@@ -28,6 +28,7 @@
 - [[Arrays: What Are Your Options?|Arrays: What Are Your Options?]]
 - [[Bools, Bool Arrays, and Bitfields|Bools, Bool Arrays, and Bitfields]]
 - [[Parameters and Return Values]]
+- [[Lambdas: When and How to Use Them]]
 
 ## High Performance Programming
 - [[Performance|Performance]]
