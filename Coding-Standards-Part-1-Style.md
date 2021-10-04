@@ -142,7 +142,7 @@ void CalcSecondaryAirOutletCondition(EnergyPlusData &state, // this format also 
 
 You can also do this with function arguments when calling a function, although this should be necessary in fewer places since when calling a function, arguments don't have type signatures.
 
-### Put individual conditions in a compound conditional on separate lines.
+### Put individual conditions in a compound conditional on separate lines
 
 Similarly, this:
 
@@ -154,7 +154,7 @@ if (x && y && myFunctionThatReturnsBool() && caseNumber3 && (15 > 12 || 2 < 3)) 
 
 Is also less readable than this:
 
-// Good Idea: logical grouping, easier to read
+```cpp
 if (x && y && myFunctionThatReturnsBool() 
     && caseNumber3 
     && (15 > 12 || 2 < 3)) { 
@@ -162,10 +162,43 @@ if (x && y && myFunctionThatReturnsBool()
 }
 ```
 
-### Use `break`, `continue`, and `return` to avoid deep conditional nesting
-
 ### Use local reference variables to shorten nested array lookups
 
+This example is from the `WindowAC` module.  Here is the current code:
+
+```cpp
+        // These initializations are done every iteration                                                                                
+        InletNode = state.dataWindowAC->WindAC(WindACNum).AirInNode;
+        OutsideAirNode = state.dataWindowAC->WindAC(WindACNum).OutsideAirNode;
+        AirRelNode = state.dataWindowAC->WindAC(WindACNum).AirReliefNode;
+        // Set the inlet node mass flow rate                                                                                             
+        if (GetCurrentScheduleValue(state, state.dataWindowAC->WindAC(WindACNum).SchedPtr) <= 0.0 ||
+            (GetCurrentScheduleValue(state, state.dataWindowAC->WindAC(WindACNum).FanAvailSchedPtr) <= 0.0 && !ZoneCompTurnFansOn) ||
+            ZoneCompTurnFansOff) {
+            state.dataWindowAC->WindAC(WindACNum).PartLoadFrac = 0.0;
+            state.dataLoopNodes->Node(InletNode).MassFlowRate = 0.0;
+            state.dataLoopNodes->Node(InletNode).MassFlowRateMaxAvail = 0.0;
+            state.dataLoopNodes->Node(InletNode).MassFlowRateMinAvail = 0.0;
+            state.dataLoopNodes->Node(OutsideAirNode).MassFlowRate = 0.0;
+            state.dataLoopNodes->Node(OutsideAirNode).MassFlowRateMaxAvail = 0.0;
+            state.dataLoopNodes->Node(OutsideAirNode).MassFlowRateMinAvail = 0.0;
+            state.dataLoopNodes->Node(AirRelNode).MassFlowRate = 0.0;
+            state.dataLoopNodes->Node(AirRelNode).MassFlowRateMaxAvail = 0.0;
+            state.dataLoopNodes->Node(AirRelNode).MassFlowRateMinAvail = 0.0;
+        } else {
+            state.dataWindowAC->WindAC(WindACNum).PartLoadFrac = 1.0;
+            state.dataLoopNodes->Node(InletNode).MassFlowRate = state.dataWindowAC->WindAC(WindACNum).MaxAirMassFlow;
+            state.dataLoopNodes->Node(InletNode).MassFlowRateMaxAvail = state.dataLoopNodes->Node(InletNode).MassFlowRate;
+            state.dataLoopNodes->Node(InletNode).MassFlowRateMinAvail = state.dataLoopNodes->Node(InletNode).MassFlowRate;
+            state.dataLoopNodes->Node(OutsideAirNode).MassFlowRate = state.dataWindowAC->WindAC(WindACNum).OutAirMassFlow;
+            state.dataLoopNodes->Node(OutsideAirNode).MassFlowRateMaxAvail = state.dataWindowAC->WindAC(WindACNum).OutAirMassFlow;
+            state.dataLoopNodes->Node(OutsideAirNode).MassFlowRateMinAvail = 0.0;
+            state.dataLoopNodes->Node(AirRelNode).MassFlowRate = state.dataWindowAC->WindAC(WindACNum).OutAirMassFlow;
+            state.dataLoopNodes->Node(AirRelNode).MassFlowRateMaxAvail = state.dataWindowAC->WindAC(WindACNum).OutAirMassFlow;
+            state.dataLoopNodes->Node(AirRelNode).MassFlowRateMinAvail = 0.0;
+        }
+
+### Use `break`, `continue`, and `return` to avoid deep conditional nesting
 
 
 ## Initialize Member Variables
