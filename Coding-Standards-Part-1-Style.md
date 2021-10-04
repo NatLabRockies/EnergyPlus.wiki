@@ -197,6 +197,45 @@ This example is from the `WindowAC` module.  Here is the current code:
             state.dataLoopNodes->Node(AirRelNode).MassFlowRateMaxAvail = state.dataWindowAC->WindAC(WindACNum).OutAirMassFlow;
             state.dataLoopNodes->Node(AirRelNode).MassFlowRateMinAvail = 0.0;
         }
+```
+
+Here is a modified version with local reference variables.  This is also a good way to reduce some of the verbosity associated with the state parameter.  For what it's worth, this is one of the few uses of both references and the auto keyword that I consider "not terrible" programming.
+
+```cpp
+        // These initializations are done every iteration                                                                                
+        auto &windowAC(state.dataWindowAC->WindAC(WinACNum));
+        auto &inletAirNode(state.dataLoopNodes->Node(windowAc.AirInNode));
+        auto &outsideAirNode(state.dataLoopNodes->Node(windowAc.OutsideAirNode));
+        auto &reliefAirNode(state.dataLoopNodes->Node(windowAC.AirReliefNode));
+
+        // Set the inlet node mass flow rate                                                                                             
+        if (GetCurrentScheduleValue(state, windowAC.SchedPtr) <= 0.0 ||
+            (GetCurrentScheduleValue(state, windowAC.FanAvailSchedPtr) <= 0.0 && !ZoneCompTurnFansOn) ||
+            ZoneCompTurnFansOff) {
+            windowAC.PartLoadFrac = 0.0;
+            inletAirNode.MassFlowRate = 0.0;
+            inletAirNode.MassFlowRateMaxAvail = 0.0;
+            inletAirNode.MassFlowRateMinAvail = 0.0;
+            outsizeAirNode.MassFlowRate = 0.0;
+            outsideAirNode.MassFlowRateMaxAvail = 0.0;
+            outsideAirNode.MassFlowRateMinAvail = 0.0;
+            reliefAirNode.MassFlowRate = 0.0;
+            reliefAirNode.MassFlowRateMaxAvail = 0.0;
+            reliefAirNode.MassFlowRateMinAvail = 0.0;
+        } else {
+            windowAC.PartLoadFrac = 1.0;
+            inletAirNode.MassFlowRate = windowAC.MaxAirMassFlow;
+            inletAirNode.MassFlowRateMaxAvail = inletAirNode.MassFlowRate;
+            inletAirNode.MassFlowRateMinAvail = inletAirNode.MassFlowRate;
+            outsideAirNode.MassFlowRate = windowAC.OutAirMassFlow;
+            outsideAirNode.MassFlowRateMaxAvail = windowAC.OutAirMassFlow;
+            outsideAirNode.MassFlowRateMinAvail = 0.0;
+            reliefAirNode.MassFlowRate = windowAC.OutAirMassFlow;
+            reliefAirNode.MassFlowRateMaxAvail = windowAC.OutAirMassFlow;
+            reliefAirNode.MassFlowRateMinAvail = 0.0;
+        }
+```
+
 
 ### Use `break`, `continue`, and `return` to avoid deep conditional nesting
 
