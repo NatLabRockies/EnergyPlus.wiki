@@ -34,23 +34,6 @@ for (int i = 0; i < 15; ++i) {
 }
 ```
 
-## Line Length
-
-Keep lines to a reasonable length.
-
-```cpp
-// Bad Idea: hard to follow
-if (x && y && myFunctionThatReturnsBool() && caseNumber3 && (15 > 12 || 2 < 3)) { 
-}
-
-// Good Idea: logical grouping, easier to read
-if (x && y && myFunctionThatReturnsBool() 
-    && caseNumber3 
-    && (15 > 12 || 2 < 3)) { 
-}
-```
-
-[SM] *Converted code is currently unwrapped pending decision on line wrapping. Since IDEs can soft-wrap for you one option is to leave lines unwrapped and let the user control visual wrapping to make best use of their display and preferences. Wrapping lines is hard to do nicely and some editors (looking at you, emacs!) do silly things with aligning wrapped lines on function parentheses that creates a maintenance burden.*
 
 ## Comments
 
@@ -126,6 +109,64 @@ int myFunction()
 ```
 
 Isn't that better?
+
+## Line Length
+
+Keep lines to a reasonable length to avoid wrapping and improve readability.  
+
+[SM] *Converted code is currently unwrapped pending decision on line wrapping. Since IDEs can soft-wrap for you one option is to leave lines unwrapped and let the user control visual wrapping to make best use of their display and preferences. Wrapping lines is hard to do nicely and some editors (looking at you, emacs!) do silly things with aligning wrapped lines on function parentheses that creates a maintenance burden.*
+
+There are several "rules of thumb" for helping with this.
+
+### Put function parameters on separate lines
+
+If a function has more than one or two parameters, it is a good idea to put each parameter on a separate line.  For example, this is not very readable:
+
+```cpp
+void CalcSecondaryAirOutletCondition(EnergyPlusData &state, int EvapCoolNum, OperatingMode OperatingMode, Real64 AirMassFlowSec, Real64 EDBTSec, Real64 EWBTSec, Real64 EHumRatSec, Real64 QHXTotal, Real64 &QHXLatent);
+```
+
+This is much better:
+
+```cpp
+void CalcSecondaryAirOutletCondition(EnergyPlusData &state, // this format also lets you use end-of-line comments to document the parameters
+                                     int EvapCoolNum,
+                                     OperatingMode OperatingMode, // using a variable name that is the same name as a type is not great
+                                     Real64 AirMassFlowSec,
+                                     Real64 EDBTSec,
+                                     Real64 EWBTSec,
+                                     Real64 EHumRatSec,
+                                     Real64 QHXTotal,
+                                     Real64 &QHXLatent); // This should probably be a return value rather than a parameter
+```
+
+You can also do this with function arguments when calling a function, although this should be necessary in fewer places since when calling a function, arguments don't have type signatures.
+
+### Put individual conditions in a compound conditional on separate lines.
+
+Similarly, this:
+
+```cpp
+if (x && y && myFunctionThatReturnsBool() && caseNumber3 && (15 > 12 || 2 < 3)) { 
+    ...
+}
+```
+
+Is also less readable than this:
+
+// Good Idea: logical grouping, easier to read
+if (x && y && myFunctionThatReturnsBool() 
+    && caseNumber3 
+    && (15 > 12 || 2 < 3)) { 
+    ...
+}
+```
+
+### Use `break`, `continue`, and `return` to avoid deep conditional nesting
+
+### Use local reference variables to shorten nested array lookups
+
+
 
 ## Initialize Member Variables
 ...with the member initializer list
