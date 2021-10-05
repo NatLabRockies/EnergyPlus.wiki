@@ -162,7 +162,7 @@ if (x && y && myFunctionThatReturnsBool()
 }
 ```
 
-### Use local reference variables to shorten nested array lookups
+### Use local reference variables 
 
 This example is from the `WindowAC` module.  Here is the current code:
 
@@ -236,41 +236,4 @@ Here is a modified version with local reference variables.  This is also a good 
         }
 ```
 
-
-### Use `break`, `continue`, and `return` to avoid deep conditional nesting
-
-
-## Initialize Member Variables
-...with the member initializer list
-
-```cpp
-// Bad Idea
-class MyClass
-{
-public:
-  MyClass(int t_value)
-  {
-    m_value = t_value;
-  }
-
-private:
-  int m_value;
-};
-
-
-// Good Idea
-// C++'s memeber initializer list is unique to the language and leads to
-// cleaner code and potential performance gains that other languages cannot 
-// match
-class MyClass
-{
-public:
-  MyClass(int value)
-    : m_value(value)
-  {
-  }
-
-private:
-  int m_value;
-};
-```
+This is especially handy for "nested" array lookups of which EnergyPlus has many.
