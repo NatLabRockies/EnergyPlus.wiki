@@ -37,4 +37,9 @@ constexpr monName = dowNames[1];
 Finally, starting with C++14, the `constexpr` modifier can be used instead of the `inline` modifier.  This tells the compiler to (partially) evaluate the function if any of the arguments are `constexpr`.  Fun times!
 
 ## Where should you define `constexpr` arrays and strings? ##
- 
+
+Should `constexpr` "variables" be defined in `.hh` files or should they be declared `extern` in `.hh` files and then defined in `.cc` files?  Well, it depends on what kind of variable they are!  
+
+Scalar `constexpr` variables (e.g., `int` and `Real64` variables) can be inlined into machine instructions by the compiler and so you want their actual values to be available in all compilation units, which means they should be fully defined in `.hh` files.
+
+Non-scalar `constexpr` variables (e.g., `std::array`, `std::string_view`, and `struct` variables) cannot be inlined into machine instructions and have to be stored in the `.text` segment.  Defining these in `.hh` files can create multiple copies of them, and can also slow down compilation by making commonly included `.hh` files larger than they otherwise would be.  These variables should be declared `extern const` in `.hh` files and then defined in `.cc` files. 
