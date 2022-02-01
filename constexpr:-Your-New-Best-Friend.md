@@ -25,7 +25,7 @@ Here, not only is the string "EnergyPlus" a compile time constant that is stored
 Here is another fun example:
 
 ```cpp
-constexpr std::array <std::string_view, 7> dowNames = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}; // Or here
+constexpr std::array <std::string_view, 7> dowNames = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}; // No runtime initialization here either
 ```
 
 Remember, `std::array` does not heap allocate storage for its data elements, so this entire data structure is a compile-time constant as is any constant reference to it like:
@@ -36,4 +36,5 @@ constexpr monName = dowNames[1];
 
 Finally, starting with C++14, the `constexpr` modifier can be used instead of the `inline` modifier.  This tells the compiler to (partially) evaluate the function if any of the arguments are `constexpr`.  Fun times!
 
+## Where should you define `constexpr` arrays and strings? ##
  
