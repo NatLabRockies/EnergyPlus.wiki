@@ -1,0 +1,5 @@
+We have been working in the C++ version of EnergyPlus for almost ten years now, but the code still has a lot of "Fortran" in it.  There have been a few targeted refactoring efforts focused on specific areas (e.g., plant) and there will be more, but a few sweeps through the code to remove some old idioms and replace with new and better ones will create a better environment in which to perform those future efforts and establish new patterns that new and updated code can mimic.  I estimate that we need to do about 12-15 passes of various "sizes".  The way I would characterize the size of a pass is:
+* **small**: can be done by one person in two months or less.
+* **medium**: can be done by two people in one iteration or less.
+* **large**: requires more than two people and/or more than one iteration.
+Here are the passes that I am thinking of along with my effort estimates, which may be completely off.  I've tried to order them "topologically", i.e., the ones that don't depend on other passes first.
