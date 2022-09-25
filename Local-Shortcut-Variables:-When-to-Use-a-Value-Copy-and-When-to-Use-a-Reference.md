@@ -110,3 +110,17 @@ And let's look at the generated code, this time I will annotate only the lines t
    MULT R5, 3600 -> R5   
    STORE R5 -> R3, 104   
 ```
+
+What happened here?  Well, when `TimeStepSys` was declared as a value it was loaded from memory into a register once, and then used "for free" three times.  When it was declared as a reference, its address was loaded (actually added, which is slightly cheaper than a load) into a register once, but then its value was loaded three times.  Why could the compiler not have just loaded its value once and then reused it?  Well, maybe it could have, but to do so it would have had to figure out that the value did not change between uses and the more pointers and references you use the more difficult that becomes, because the value could have been over-written through any of the pointers.  This may be counter-intuitive, but making something into a reference does not give the compiler more options to optimize.  In fact, it makes it more difficult for the compiler to optimize.  This is the "fourth" nuance we talked about at the beginning.  
+
+And we've already seen the other three.  The third nuance is the difference between scalars and non-scalars.  Scalars can be copied locally into registers, non-scalars cannot be held in registers and so they are copied onto the stack and this doesn't actually save anything because rather than loading members from heap memory, you are copying heap memory to stack memory and then loading from stack memory--you've actually made things worse by introducing a memory copy.
+
+The first and second nuances have to do with scalar values.  Addresses are also scalars and so saving an address locally into a register is not really any more cheaper than saving the value, but then every time you need the value you have to do an additional load.
+
+## The Rules
+
+So what are the rules for local shortcut variables?
+* A local shortcuts to a scalar should be a value copy unless you need to write into the scalar, in which case don't use a shortcut at all because it's confusing!
+* A local shortcut to a non-scalar, e.g., `struct` should be a reference to avoid making a memory copy of the `struct`.  If you need to write into a member of the `struct`, it should be a plain reference, otherwise it should be a `const` reference.
+
+Notice, these are basically the same rules as we use for [passing parameters](https://github.com/NREL/EnergyPlus/wiki/Parameters-and-Return-Values).
