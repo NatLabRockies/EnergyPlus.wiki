@@ -29,6 +29,7 @@
 - [[Bools, Bool Arrays, and Bitfields|Bools, Bool Arrays, and Bitfields]]
 - [[Parameters and Return Values]]
 - [[Lambdas: When and How to Use Them]]
+- [[Local Shortcut Variables: When to Use a Value Copy and When to Use a Reference]]
 
 ## High Performance Programming
 - [[Performance|Performance]]
