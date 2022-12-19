@@ -30,6 +30,7 @@
 - [[Parameters and Return Values]]
 - [[Lambdas: When and How to Use Them]]
 - [[Local Shortcut Variables: When to Use a Value Copy and When to Use a Reference]]
+- [[Move Constructors (i.e., std::move): When and How to Use Them]]
 
 ## High Performance Programming
 - [[Performance|Performance]]
