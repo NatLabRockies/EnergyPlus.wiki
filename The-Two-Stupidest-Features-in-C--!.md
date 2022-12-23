@@ -58,7 +58,7 @@ C and C++ are both "statically typed" languages.  What does that mean?  It means
 
 Which brings us to `auto`.  What does `auto` mean?  It doesn't mean "decide the type at runtime" like Python.  C++ doesn't have dynamic typing.  It means "I'm too cool and/or lazy to write down the type.  Compiler, you figure it out from context."  It may sound strange that the compiler can figure out variable types from context, but it shouldn't be because this ability is equivalent to static type checking.  Figuring out the type of a variable from scratch is not too different than figuring out whether the type that was assigned to it is appropriate or not given its use.  So, what's the problem then?  The problem is that while compilers are good at figuring out types from context, you know who isn't always so good?  Other programmers. 
 
-# References and auto Together: Evil
+## References and auto Together: Evil
  
 What happens when you multiply the root of evil by the root of evil?  You get evil.  With references, we have pointers that in context look just like direct accesses.  And with `auto`, we have lazy programmers that tell the compiler to figure out the types of variables from context. I don't know, what could possibly go wrong here? 
 
