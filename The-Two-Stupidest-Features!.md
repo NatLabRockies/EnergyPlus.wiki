@@ -80,13 +80,19 @@ In this example, the compiler can figure out from context that `xyz1` is of type
 
 There is a huge number of references in EnergyPlus, and we will not get rid of them overnight.  I believe we should start moving away from them, especially for output parameters to functions, but even that will take time.  There is also a significant number of uses of `auto` in EnergyPlus, although not nearly as many as references.  And this we can and will do something about.  This doesn't mean that we need to scrub all uses of `auto`, but there are degrees of evil with `auto` we do need to scrub the more dangerous uses.
 
-I suggest the following "rules".  There two acceptable uses of `auto`:
+I suggest the following "rules".  There are three acceptable uses of `auto`:
 * `auto` for pairs and iterators (which are pairs).
 
 ```cpp
 auto instance = instances.begin();
 ```
 
+* `auto` for lambdas.
+
+```cpp
+auto f = [&state, this, FirstHVACIteration](Real64 partLoadRatio) { };
+```
+ 
 * `auto &`, `auto const &`, `auto *` and `auto const *` for local shortcut variables to objects.  These cannot be just `auto` which means you are making a local copy of an object, a trap several of you have already fallen into.
 
 ```cpp
