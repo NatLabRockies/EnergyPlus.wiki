@@ -96,9 +96,19 @@ auto f = [&state, this, FirstHVACIteration](Real64 partLoadRatio) { };
 * `auto &`, `auto const &`, `auto *` and `auto const *` for local shortcut variables to objects.  These cannot be just `auto` which means you are making a local copy of an object, a trap several of you have already fallen into.
 
 ```cpp
-auto const &thisCurve = state.dataCurve->Curves(curveNum);`
+auto const &thisCurve = state.dataCurve->Curves(curveNum);
 ```
 
-That is it.  Scalars cannot be `auto` or `auto &`.  See this page about [local shortcut rules](https://github.com/NREL/EnergyPlus/wiki/Local-Shortcut-Variables%3A-When-to-Use-a-Value-Copy-and-When-to-Use-a-Reference).  Strings should also not be `auto` because many of them should really be `string_view`.  We should be able to write a script that searches for `auto` and makes sure that it is used in one of these two allowed ways.
+Incidentally, you should use assignment rather than construction (i.e., `auto const &thisCurve(state.dataCurve->Curves(curveNum));`) for this type of initialization.  There is no difference between an in-place construction vs. an assignment for any scalars including pointers.  An parentheses are used in many other ways in C++ (not to mention in the ObjexxFCL library) which makes searching for code patterns more difficult.  We should be able to write a script that searches for `auto` and makes sure that it is used in one of these two allowed ways.
+
+This is another sanctioned use of `auto &` for object references.
+
+```cpp
+for (auto &surf : state.dataSurface->Surfaces) {}
+```
+
+That's it.  Scalars cannot be `auto` or `auto &`.  See this page about [local shortcut rules](https://github.com/NREL/EnergyPlus/wiki/Local-Shortcut-Variables%3A-When-to-Use-a-Value-Copy-and-When-to-Use-a-Reference).  
+
+Strings should also not be `auto` because many of them should really be `std::string_view` and `auto` always defaults to `std::string`.  
 
 And of course, you don't *have* to use `auto` in these two semi-tolerable.  If you want to use the explicit type, please do!
