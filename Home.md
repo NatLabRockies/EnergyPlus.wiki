@@ -32,6 +32,7 @@
 - [[Local Shortcut Variables: When to Use a Value Copy and When to Use a Reference]]
 - [[Move Constructors (i.e., std::move): When and How to Use Them]]
 - [[The Two Stupidest Features!]]
+- [["Smart Pointers": Why Are You Using Them?]]
 
 ## High Performance Programming
 - [[Performance|Performance]]
