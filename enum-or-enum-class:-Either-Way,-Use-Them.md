@@ -70,11 +70,12 @@ enum class TimeStepType {
    NUM // good hygiene to name the last member of the enum NUM so that it can be used as the number of elements in the enum
 };
 
-constexpr std::array<std::string_view, TimeStepType::NUM> TimeStepTypeNamesUC = { // notice how NUM is used here
-   "SYSTEM", 
-   "HVAC", 
-   "ZONE", 
-   "PLANT"};
+constexpr std::array<std::string_view, static_cast<int>(TimeStepType::NUM)> // NUM is used to size the array, must be cast to int
+   TimeStepTypeNamesUC = { 
+      "SYSTEM", 
+      "HVAC", 
+      "ZONE", 
+      "PLANT"};
 
 // Print out all TimeStepTypes, note use of NUM and static_cast<int>
 for (int i = 0; i < static_cast<int>(TimeStepType::NUM); ++i)
@@ -203,7 +204,7 @@ struct HeatRecoveryError_c {
     Real64 lastValue;
 };
 
-std::array<HeatRecoveryError_c, HeatRecoveryError_c::NUM> errors;
+std::array<HeatRecoveryError_c, static_cast<int>(HeatRecoveryError_c::NUM)> errors;
 ```
 
 And here is the code file:
