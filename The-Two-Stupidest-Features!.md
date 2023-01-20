@@ -62,6 +62,8 @@ Which brings us to `auto`.  What does `auto` mean?  It doesn't mean "this variab
 
 So, what's the problem then?  The problem is that while compilers are good at figuring out types from context, you know who isn't always so good?  Other programmers. 
 
+Here's an [echo of the same sentiment](https://qr.ae/prFACO) from a "professional".
+
 ## References and auto Together: Evil
  
 What happens when you multiply the root of evil by the root of evil?  You get evil.  With references, we have pointers that in context look just like direct accesses.  And with `auto`, we have lazy programmers that tell the compiler to figure out the types of variables from context. What could possibly go wrong? 
