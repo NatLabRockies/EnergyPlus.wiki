@@ -83,10 +83,16 @@ In this example, the compiler can figure out from context that `xyz1` is of type
 There is a huge number of references in EnergyPlus, and we will not get rid of them overnight.  I believe we should start moving away from them, especially for output parameters to functions, but even that will take time.  There is also a significant number of uses of `auto` in EnergyPlus, although not nearly as many as references.  And this we can and will do something about.  This doesn't mean that we need to scrub all uses of `auto`, but there are degrees of evil with `auto` we do need to scrub the more dangerous uses.
 
 I suggest the following "rules".  There are three acceptable uses of `auto`:
-* `auto` for pairs and iterators (which are pairs).
+* `auto` for iterators.  How do you know what is an iterator and what isn't?  Well, in the C++ standard template library the iteration functions (e.g., `.begin()`, `.end()`), the modifier functions (e.g., `.insert()`, `emplace()`) and `.find()` return iterators.  Other functions (e.g., `.at()` and `operator[]`) return object references and should be declared as `auto &` or `auto const &`.  The way to retrieve the object reference from the iterator is using `.value()`.
 
 ```cpp
-auto instance = instances.begin();
+auto it = instances.begin(); // iterator, so use auto
+auto &instance = it.value(); // object reference, so auto &
+
+auto it2 = instances.find("x");
+auto &instance2 = it2.value();
+
+auto &instance3 = instances.at("y"); // object reference again, so auto &
 ```
 
 * `auto` for lambdas.
