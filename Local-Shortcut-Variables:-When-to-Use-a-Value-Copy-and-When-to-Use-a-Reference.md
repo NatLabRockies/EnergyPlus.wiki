@@ -119,7 +119,7 @@ The first nuance has to do with addresses.  Addresses are also scalars and so sa
 ## The Rules
 
 So what are the rules for local shortcut variables?
-* A local shortcuts to a scalar should be a value copy unless you need to write into the scalar, in which case don't use a shortcut at all because it's confusing!
+* A local shortcut to a scalar should be a value copy unless you need to write into the scalar, in which case don't use a shortcut at all because it's confusing!
 * A local shortcut to a non-scalar, e.g., `struct` should be a reference to avoid making a memory copy of the `struct`.  If you need to write into a member of the `struct`, it should be a plain reference, otherwise it should be a `const` reference.
 
 Notice, these are basically the same rules as we use for [passing parameters](https://github.com/NREL/EnergyPlus/wiki/Parameters-and-Return-Values).
