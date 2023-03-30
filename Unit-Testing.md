@@ -46,7 +46,19 @@ EnergyPlus_tests.exe --gtest_filter="MyClassTest.*"
 ```
 
 to run all tests within one test case. Other wildcard usage is supported to run, for example, a set of tests with similar test names.  
-When on Windows and running in Visual Studio debugger, the `--gtest_filter` can be passed as Command Argument so the debugger will startup at the desired unit test -- see Propeties->Configuration Properties->Debugging-Command Arguments. 
+When on Windows and running in Visual Studio debugger, the `--gtest_filter` can be passed as Command Argument so the debugger will startup at the desired unit test -- see Properties->Configuration Properties->Debugging-Command Arguments.
+
+For example, you can run:
+
+```
+EnergyPlus_tests.exe --gtest_filter="EnergyPlusFixture.HeatBalanceKiva*"
+```
+
+To get the full list of available tests:
+
+```
+EnergyPlus_tests.exe --gtest_list_tests
+```
 
 ## Getting Fancier
 
