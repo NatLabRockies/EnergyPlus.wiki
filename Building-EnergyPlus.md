@@ -36,7 +36,7 @@ At the completion of this process, the **build tree** will contain a subdirector
 
 ## Mac
 
-These instructions were written for Mac OS X Version 10.9.  Newer versions of OS X are expected to work, but not yet tested.  Older versions of Mac OS X may work with some tweaking of the project configuration, but are not supported at this time.
+These instructions were written for Mac OS X Version 10.15.  Newer versions of OS X are expected to work, but not yet tested.  Older versions of Mac OS X may work with some tweaking of the project configuration, but are not supported at this time.
 
 1. Install Xcode which is available on the App Store.
 2. Install the latest [Python 3 release](https://www.python.org/downloads/).
