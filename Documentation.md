@@ -48,7 +48,7 @@ There are many editors available for LaTeX with varying capabilities.  Developer
 
 ## Building Documentation
 
-Tips for building the documentation can be found on the [[Building EnergyPlus|BuildingEnergyPlus]] page.
+Tips for building the documentation can be found on the [[Building EnergyPlus|Building-EnergyPlus]] page.
 
 ## Automatically Created PDFs
 
