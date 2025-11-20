@@ -4,8 +4,8 @@ There are many alternatives for working with Git and remotes such as GitHub.  So
 
 ## Available Clients
 - Command Line
-  - Linux (git-core)
-  - Mac (git package name?)
+  - Linux (git)
+  - Mac (git)
   - Windows (git bash)
 - Windows
   - TortoiseGit
