@@ -9,11 +9,16 @@ There are many alternatives for working with Git and remotes such as GitHub.  So
   - Windows (git bash)
 - Windows
   - TortoiseGit
-  - GitHub for Windows
+  - GitHub Desktop
   - EclipseGit
   - Visual Studio Git Integration
+  - GitKraken
+- Mac
+  - Github Desktop
+  - GitKraken
 - Linux
   - RabbitVCS (Tortoise-like Nautilus integration)
+  - GitKraken
 
 ## Misc notes to be sorted out nicely later
 
