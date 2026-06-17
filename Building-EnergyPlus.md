@@ -6,7 +6,7 @@ Now the fun part, building EnergyPlus.  The build process is setup by `CMake`.  
 
 When installing `git`, watch for options about line endings and select "automatic" so that local files will use Windows CRLF line endings and they will be automatically converted to/from the unix-style line endings in the git repository.
 
-The C++ code in EnergyPlus utilizes many modern C++ features, and so a modern compiler is required.  On Windows, as of Spring 2019, the requirement is Visual Studio 2017 or later.  Using GCC on Windows is fine, but instructions aren't provided here.
+The C++ code in EnergyPlus utilizes many modern C++ features, and so a modern compiler is required.  On Windows, as of Summer 2026, the requirement is Visual Studio 2022 or later.  Using GCC on Windows is fine, but instructions aren't provided here.
 
 1. Install Visual Studio Community. For best results use VS Community 2022 17.14.34 or later which includes ClangFormat support.  This is available [here](https://www.visualstudio.com/downloads/) or [here](https://aka.ms/vs/17/release/vs_community.exe). The installer presents several "Workloads" to choose from, select "Desktop development with C++".
 2. Install the latest [Python 3 release](https://www.python.org/downloads/).
