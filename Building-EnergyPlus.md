@@ -8,7 +8,7 @@ When installing `git`, watch for options about line endings and select "automati
 
 The C++ code in EnergyPlus utilizes many modern C++ features, and so a modern compiler is required.  On Windows, as of Spring 2019, the requirement is Visual Studio 2017 or later.  Using GCC on Windows is fine, but instructions aren't provided here.
 
-1. Install Visual Studio Community. For best results use VS Community 2017 15.7.0 or later which includes ClangFormat support.  This is available [here](https://www.visualstudio.com/downloads/). The installer presents several "Workloads" to choose from, select "Desktop development with C++".
+1. Install Visual Studio Community. For best results use VS Community 2022 17.14.34 or later which includes ClangFormat support.  This is available [here](https://www.visualstudio.com/downloads/) or [here](https://aka.ms/vs/17/release/vs_community.exe). The installer presents several "Workloads" to choose from, select "Desktop development with C++".
 2. Install the latest [Python 3 release](https://www.python.org/downloads/).
 3. Install cmake from [here](http://www.cmake.org/cmake/resources/software.html).  This includes a GUI.  From the start menu, you should be able to launch the gui (it is called cmake-gui).  You should use at least CMake 3.10+.
 4. Point cmake source code to the root of the repository, the root of the source tree. e.g. C:\GitHubClones\EnergyPlus
